@@ -201,15 +201,15 @@ export class CampusWeatherSystem {
         this.hemiLight.intensity = 0.62;
         this.renderer.toneMappingExposure = 0.92;
       } else {
-        // 广州正午晴空
+        // 广州正午晴空：降低高空俯瞰粉白灰雾，强化阳光受光面与阴影面立体对比
         this.scene.background = null;
-        this.scene.fog = new THREE.FogExp2(0xd8e4ee, 0.00042);
-        this.sunLight.color.setHex(0xfff8ec);
-        this.sunLight.intensity = 2.4;
-        this.hemiLight.color.setHex(0xe3edf7);
-        this.hemiLight.groundColor.setHex(0x505a4a);
-        this.hemiLight.intensity = 0.66;
-        this.renderer.toneMappingExposure = 0.96;
+        this.scene.fog = new THREE.FogExp2(0xcfe0f0, 0.00018);
+        this.sunLight.color.setHex(0xfff4e2);
+        this.sunLight.intensity = 2.18;
+        this.hemiLight.color.setHex(0xd8e8f8);
+        this.hemiLight.groundColor.setHex(0x3a4634);
+        this.hemiLight.intensity = 0.54;
+        this.renderer.toneMappingExposure = 0.94;
       }
     }
 

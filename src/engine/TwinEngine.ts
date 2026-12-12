@@ -169,7 +169,7 @@ export class TwinEngine {
 
     // 构建 1:1 广州大学（大学城校区）全场景
     const campusRoot = new THREE.Group();
-    const envRes = buildTerrainWaterAndRoads(campusRoot, this.pbr, this.pickables);
+    const envRes = buildTerrainWaterAndRoads(campusRoot, this.pbr, this.pickables, this.collisions);
     this.swans = envRes.swans;
     this.traffic = envRes.traffic;
 
@@ -678,11 +678,35 @@ export class TwinEngine {
     ctx.closePath();
     ctx.fill();
 
-    // 至善湖
-    ctx.fillStyle = '#2d8da0';
+    // 至善湖（非规则多湾蓝色水体轮廓 + 横跨湖腰的博雅桥）
+    ctx.fillStyle = '#2574aa';
     ctx.beginPath();
-    ctx.ellipse(mapX(8), mapY(152), 10, 5.5, 0, 0, Math.PI * 2);
+    const miniLake: Array<[number, number]> = [
+      [-70, 21],
+      [-73, -19],
+      [-66, -61],
+      [-93, -110],
+      [-124, -138],
+      [-147, -79],
+      [-128, -34],
+      [-127, -21],
+      [-139, 18],
+      [-117, 30],
+      [-89, 24]
+    ];
+    miniLake.forEach(([lx, lz], idx) => {
+      if (idx === 0) ctx.moveTo(mapX(lx), mapY(lz));
+      else ctx.lineTo(mapX(lx), mapY(lz));
+    });
+    ctx.closePath();
     ctx.fill();
+
+    ctx.strokeStyle = '#f5deb3';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(mapX(-70), mapY(-19.5));
+    ctx.lineTo(mapX(-128), mapY(-21.5));
+    ctx.stroke();
 
     // 真实三级校道与环岛路网分层绘制
     for (const road of CAMPUS_ROADS) {

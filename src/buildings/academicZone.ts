@@ -1,6 +1,10 @@
 import * as THREE from 'three';
 import { BUILDING_MAP, BuildingRecord } from '../data/buildingRegistry';
-import { PbrMaterialLibrary, getArchitecturalPlaqueMaterial } from '../materials/pbrLibrary';
+import {
+  PbrMaterialLibrary,
+  getArchitecturalPlaqueMaterial,
+  getShopSignMaterial
+} from '../materials/pbrLibrary';
 import { CollisionWorld } from '../navigation/collisionWorld';
 import { tagBuildingPickable } from './glbLoader';
 
@@ -23,8 +27,33 @@ function box(
 }
 
 /**
+ * 教学楼与实验楼屋顶通用机电设备组件（电梯机房、排风风柜、多联机空调外机阵列）
+ * 彻底消除鸟瞰视角下屋顶空无一物的“白模纸盒顶”观感
+ */
+function addRooftopMepCluster(
+  g: THREE.Group,
+  roofY: number,
+  centerX: number,
+  centerZ: number,
+  pbr: PbrMaterialLibrary
+) {
+  // 电梯机房与楼梯出屋面间
+  box(g, 5.8, 2.7, 6.2, centerX - 8, roofY + 1.35, centerZ, pbr.graniteLight);
+  box(g, 6.2, 0.28, 6.6, centerX - 8, roofY + 2.82, centerZ, pbr.graniteWarm);
+  box(g, 1.2, 2.0, 0.2, centerX - 8, roofY + 1.0, centerZ + 3.15, pbr.structuralSteelDark);
+
+  // VRV 中央空调室外机阵列与金属百叶围挡
+  box(g, 11.5, 1.65, 4.4, centerX + 7, roofY + 0.85, centerZ, pbr.structuralSteelDark);
+  for (let ux = -4.2; ux <= 4.2; ux += 2.8) {
+    box(g, 2.1, 1.45, 1.15, centerX + 7 + ux, roofY + 0.8, centerZ - 0.8, pbr.titaniumSilverRoof);
+    box(g, 2.1, 1.45, 1.15, centerX + 7 + ux, roofY + 0.8, centerZ + 0.8, pbr.titaniumSilverRoof);
+  }
+}
+
+/**
  * 文科教学楼群各栋独立差异化建模：
- * 文清楼(U形合院+1F架空)、文新楼(合院+阶梯大教室凸体)、文俊西楼(L形实验翼)、文俊东楼(全通透架空层)、文逸楼(6F回字内院)
+ * 文清楼(U形合院+1F通透架空+社团宣传栏与自助饮水角)、文新楼(合院+北侧阶梯大教室凸体)、
+ * 文俊西楼(L形实验翼)、文俊东楼(全通透架空迎新大厅)、文逸楼(6F回字内院+陶土门廊)
  */
 function buildHumanitiesBuilding(
   id: 'wenqing' | 'wenxin' | 'wenjun-west' | 'wenjun-east' | 'wenyi',
@@ -36,66 +65,120 @@ function buildHumanitiesBuilding(
   const W = rec.dimensions.width;
   const H = rec.dimensions.height;
 
-  box(g, L + 6, 0.25, W + 6, 0, 0.12, 0, pbr.granitePlaza);
+  // 建筑台基散水与深灰防潮勒脚
+  box(g, L + 6, 0.26, W + 6, 0, 0.13, 0, pbr.granitePlaza);
+  box(g, L + 0.8, 0.55, W + 0.8, 0, 0.35, 0, pbr.graniteWarm);
 
   if (id === 'wenyi') {
-    // 文逸楼：6层回字形围合内院
+    // 文逸楼：6层回字形围合内院 + 首层石材基座 + 陶土红通高门框与内院外廊栏板
     const wingD = 14.5;
-    box(g, L, H, wingD, 0, H * 0.5, W * 0.5 - wingD * 0.5, pbr.facadeHumanities);
+    box(g, L + 0.4, 3.8, wingD + 0.4, 0, 2.0, W * 0.5 - wingD * 0.5, pbr.graniteWarm);
+    box(g, L, H - 3.8, wingD, 0, 3.8 + (H - 3.8) * 0.5, W * 0.5 - wingD * 0.5, pbr.facadeHumanities);
     box(g, L, H, wingD, 0, H * 0.5, -W * 0.5 + wingD * 0.5, pbr.facadeHumanities);
     box(g, 15, H, W - wingD * 2, -L * 0.5 + 7.5, H * 0.5, 0, pbr.facadeHumanities);
     box(g, 15, H, W - wingD * 2, L * 0.5 - 7.5, H * 0.5, 0, pbr.facadeHumanities);
-    // 南立面中央6层玻璃门厅与陶土门框
-    box(g, 18, H + 0.8, 3.2, 0, (H + 0.8) * 0.5, W * 0.5 + 0.6, pbr.terracottaCladding);
-    box(g, 14, H - 1.5, 3.6, 0, H * 0.5 + 0.5, W * 0.5 + 0.7, pbr.curtainGlassCoated);
+
+    // 内院采光连廊护栏与庭院绿树花池
+    for (let fy = 4.6; fy < H - 1; fy += 3.9) {
+      box(g, L - 30, 1.05, 0.25, 0, fy, W * 0.5 - wingD - 0.6, pbr.graniteLight);
+      box(g, L - 30, 1.05, 0.25, 0, fy, -W * 0.5 + wingD + 0.6, pbr.graniteLight);
+    }
+    box(g, 24, 0.45, 10, 0, 0.35, 0, pbr.graniteWarm);
+    box(g, 22, 0.55, 8, 0, 0.42, 0, pbr.hedgeFoliage);
+
+    // 南立面中央6层玻璃门厅、陶土门框与入口雨棚台阶
+    box(g, 18.5, H + 1.0, 3.4, 0, (H + 1.0) * 0.5, W * 0.5 + 0.6, pbr.terracottaCladding);
+    box(g, 14.0, H - 1.6, 3.8, 0, H * 0.5 + 0.5, W * 0.5 + 0.7, pbr.curtainGlassCoated);
+    box(g, 16.0, 0.42, 4.4, 0, 4.4, W * 0.5 + 3.4, pbr.titaniumSilverRoof);
+    addRooftopMepCluster(g, H + 0.65, 18, -W * 0.5 + 7.5, pbr);
   } else if (id === 'wenjun-west') {
-    // 文俊西楼：L形院落实验教学楼
-    box(g, L, H, 16, 0, H * 0.5, -W * 0.5 + 8, pbr.facadeHumanities);
+    // 文俊西楼：L形院落实验教学楼 + 首层架空柱廊 + 陶土红电梯塔
+    box(g, L, H - 3.6, 16, 0, 3.6 + (H - 3.6) * 0.5, -W * 0.5 + 8, pbr.facadeHumanities);
+    for (let px = -L * 0.44; px <= L * 0.32; px += 6.5) {
+      box(g, 0.85, 3.6, 0.85, px, 1.8, -W * 0.5 + 14.5, pbr.graniteWarm);
+      box(g, 0.85, 3.6, 0.85, px, 1.8, -W * 0.5 + 1.5, pbr.graniteWarm);
+    }
     box(g, 18, H, W - 16, -L * 0.5 + 9, H * 0.5, 8, pbr.facadeHumanities);
-    box(g, 12, H + 1.4, 17, L * 0.5 - 6, (H + 1.4) * 0.5, -W * 0.5 + 8, pbr.terracottaCladding);
+    box(g, 12.5, H + 1.5, 17.2, L * 0.5 - 6, (H + 1.5) * 0.5, -W * 0.5 + 8, pbr.terracottaCladding);
+    box(g, 12.5, H + 1.2, 8.0, -L * 0.5 + 9, (H + 1.2) * 0.5, W * 0.5 - 3, pbr.terracottaCladding);
+    addRooftopMepCluster(g, H + 0.65, -8, -W * 0.5 + 8, pbr);
   } else {
-    // 文清 / 文新 / 文俊东：岭南底层3.8m通透架空柱廊 + 南北双排教室合院 + 水平遮阳百叶
+    // 文清 / 文新 / 文俊东：岭南底层3.8m全通透架空柱廊 + 南北双排教室合院 + 外廊栏杆 + 水平遮阳百叶
     const wingD = 15.0;
     const southZ = W * 0.5 - wingD * 0.5;
     const northZ = -W * 0.5 + wingD * 0.5;
 
-    // 一楼架空柱列
-    for (let px = -L * 0.44; px <= L * 0.44; px += 6.8) {
-      box(g, 0.85, 3.8, 0.85, px, 1.9, southZ + 5.5, pbr.graniteWarm);
-      box(g, 0.85, 3.8, 0.85, px, 1.9, southZ - 5.5, pbr.graniteWarm);
-      box(g, 0.85, 3.8, 0.85, px, 1.9, northZ + 5.5, pbr.graniteWarm);
+    // 一楼岭南通透架空层：柱列、梁格、架空层玻璃党建/教务公告栏与自助售货饮水服务角（真实学生日常场景）
+    for (let px = -L * 0.42; px <= L * 0.42; px += 6.8) {
+      box(g, 0.88, 3.8, 0.88, px, 1.9, southZ + 5.8, pbr.graniteWarm);
+      box(g, 0.88, 3.8, 0.88, px, 1.9, southZ - 5.8, pbr.graniteWarm);
+      box(g, 0.88, 3.8, 0.88, px, 1.9, northZ + 5.8, pbr.graniteWarm);
+      box(g, 0.88, 3.8, 0.88, px, 1.9, northZ - 5.8, pbr.graniteWarm);
     }
-    // 2-5层主体
+    // 架空层中央值班室与自助饮料机/校园公告栏
+    box(g, 11.0, 3.5, 8.5, -14, 1.85, southZ, pbr.lobbyWarmGlass);
+    box(
+      g,
+      4.6,
+      2.1,
+      0.35,
+      14,
+      1.45,
+      southZ + 3.2,
+      getShopSignMaterial('教务与考场公告栏', '四六级 · 考研考场指引 · 智慧课室排课表', '#1e3a5f', '#ffffff', '#e63946')
+    );
+
+    // 内庭院景观灌木花坛与步砖汀步
+    box(g, L - 26, 0.35, 8.2, 0, 0.28, 0, pbr.graniteWarm);
+    box(g, L - 28, 0.48, 6.6, 0, 0.36, 0, pbr.hedgeFoliage);
+
+    // 2-5层教室主体 + 朝向内庭院的敞开式外廊混凝土栏板与扶手
     box(g, L, H - 3.8, wingD, 0, 3.8 + (H - 3.8) * 0.5, southZ, pbr.facadeHumanities);
     box(g, L, H - 3.8, wingD, 0, 3.8 + (H - 3.8) * 0.5, northZ, pbr.facadeHumanities);
+    for (let fy = 4.5; fy < H - 0.5; fy += 4.1) {
+      // 内院走道挑板与栏杆
+      box(g, L - 14, 0.26, 2.1, 0, fy - 0.6, southZ - wingD * 0.5 - 1.0, pbr.graniteLight);
+      box(g, L - 14, 1.02, 0.22, 0, fy, southZ - wingD * 0.5 - 1.95, pbr.graniteWarm);
+      box(g, L - 14, 0.26, 2.1, 0, fy - 0.6, northZ + wingD * 0.5 + 1.0, pbr.graniteLight);
+      box(g, L - 14, 1.02, 0.22, 0, fy, northZ + wingD * 0.5 + 1.95, pbr.graniteWarm);
+      // 外立面岭南水平遮阳挑板
+      box(g, L - 14, 0.3, 1.25, 0, fy + 2.6, southZ + wingD * 0.5 + 0.55, pbr.graniteLight);
+      box(g, L - 14, 0.3, 1.15, 0, fy + 2.6, northZ - wingD * 0.5 - 0.5, pbr.graniteLight);
+    }
 
-    // 东西两端陶土红楼梯电梯核贯通落地
+    // 东西两端标志性陶土红楼梯电梯核贯通落地 + 竖向采光高窗
     for (const side of [-1, 1]) {
-      box(g, 6.5, H + 1.2, W, side * (L * 0.5 - 3.25), (H + 1.2) * 0.5, 0, pbr.terracottaCladding);
+      const tx = side * (L * 0.5 - 3.6);
+      box(g, 7.2, H + 1.4, W + 0.6, tx, (H + 1.4) * 0.5, 0, pbr.terracottaCladding);
+      box(g, 7.6, 0.45, W + 1.0, tx, H + 1.55, 0, pbr.graniteLight);
+      box(g, 2.6, H - 2.4, W + 1.0, tx, H * 0.5 + 0.8, 0, pbr.curtainGlassCoated);
     }
-    // 中央跨庭院连廊与水平遮阳板
-    box(g, 10, H - 3.8, W - wingD * 2, 0, 3.8 + (H - 3.8) * 0.5, 0, pbr.curtainGlassCoated);
-    for (let fy = 7.4; fy < H; fy += 4.0) {
-      box(g, L - 13, 0.28, 1.1, 0, fy, southZ + wingD * 0.5 + 0.45, pbr.graniteLight);
-    }
+
+    // 南立面中央陶土红门头框架 + 跨庭院玻璃共享中庭 + 入口雨棚
+    box(g, 13.5, H + 0.9, 2.2, 0, (H + 0.9) * 0.5, W * 0.5 + 0.5, pbr.terracottaCladding);
+    box(g, 10.5, H - 3.8, W - wingD * 2 + 2.4, 0, 3.8 + (H - 3.8) * 0.5, 0, pbr.curtainGlassCoated);
+    box(g, 14.5, 0.38, 4.2, 0, 4.1, W * 0.5 + 2.6, pbr.titaniumSilverRoof);
 
     // 文新楼特有：北侧外凸扇形阶梯合班大教室体块
     if (id === 'wenxin') {
-      box(g, 24, 11.5, 12, 0, 5.75, -W * 0.5 - 5.5, pbr.graniteWarm);
-      box(g, 20, 7.5, 12.4, 0, 6.2, -W * 0.5 - 5.5, pbr.curtainGlassCoated);
+      box(g, 25, 11.8, 12.5, 0, 5.9, -W * 0.5 - 5.8, pbr.graniteWarm);
+      box(g, 21, 7.6, 13.0, 0, 6.3, -W * 0.5 - 5.8, pbr.curtainGlassCoated);
+      box(g, 26.2, 0.55, 13.4, 0, 12.0, -W * 0.5 - 5.8, pbr.terracottaCladding);
     }
+
+    addRooftopMepCluster(g, H + 0.65, 16, southZ, pbr);
   }
 
-  // 挑檐平顶 + 局部屋顶绿化
-  box(g, L + 1.6, 0.65, 16.4, 0, H + 0.32, W * 0.5 - 7.5, pbr.graniteLight);
-  box(g, L + 1.6, 0.65, 16.4, 0, H + 0.32, -W * 0.5 + 7.5, pbr.graniteLight);
-  box(g, L * 0.65, 0.22, 11, 0, H + 0.72, -W * 0.5 + 7.5, pbr.roofGardenLawn);
+  // 挑檐平顶 + 局部屋顶生态绿化池
+  box(g, L + 1.8, 0.65, 16.6, 0, H + 0.32, W * 0.5 - 7.5, pbr.graniteLight);
+  box(g, L + 1.8, 0.65, 16.6, 0, H + 0.32, -W * 0.5 + 7.5, pbr.graniteLight);
+  box(g, L * 0.58, 0.26, 11.2, -6, H + 0.74, -W * 0.5 + 7.5, pbr.roofGardenLawn);
 
   const plaque = new THREE.Mesh(
-    new THREE.PlaneGeometry(8.6, 1.9),
-    getArchitecturalPlaqueMaterial(rec.shortName, rec.englishName.toUpperCase())
+    new THREE.PlaneGeometry(9.2, 2.0),
+    getArchitecturalPlaqueMaterial(rec.shortName, rec.englishName.toUpperCase(), '#7a2828', '#f6f1e6')
   );
-  plaque.position.set(0, H - 1.6, W * 0.5 + 0.9);
+  plaque.position.set(0, H - 1.4, W * 0.5 + 1.72);
   g.add(plaque);
 
   return g;
@@ -114,40 +197,61 @@ function buildModern2024Complex(
   const W = rec.dimensions.width;
   const H = rec.dimensions.height;
 
-  box(g, L + 8, 0.32, W + 8, 0, 0.16, 0, pbr.granitePlaza);
+  box(g, L + 8, 0.34, W + 8, 0, 0.17, 0, pbr.plazaInlayGranite);
 
   if (id === 'innovation-bldg') {
-    // 创新大楼：A栋地上8层高耸铝板幕墙科研主楼 + 2层挑高智能制造机器人实验裙房
-    box(g, L * 0.68, H, W * 0.62, -L * 0.14, H * 0.5, -W * 0.12, pbr.facadeModern2024);
-    box(g, L * 0.52, 12.5, W * 0.76, L * 0.22, 6.25, W * 0.1, pbr.graniteLight);
-    box(g, L * 0.46, 9.2, W * 0.78, L * 0.22, 6.4, W * 0.1, pbr.curtainGlassCoated);
-    // 标志性陶土红竖向百叶遮阳翼阵
-    for (let fx = -L * 0.44; fx <= L * 0.16; fx += 4.8) {
-      box(g, 0.55, H - 4, 1.4, fx, H * 0.5 + 1.5, W * 0.19 + 0.6, pbr.terracottaCladding);
+    // 创新大楼：A栋地上8层高耸现代科研主楼 + 2层挑高智能制造与机器人实验裙房 + 悬挑入口雨棚
+    box(g, L * 0.68, 4.6, W * 0.62, -L * 0.14, 2.3, -W * 0.12, pbr.graniteWarm);
+    box(g, L * 0.68, H - 4.6, W * 0.62, -L * 0.14, 4.6 + (H - 4.6) * 0.5, -W * 0.12, pbr.facadeModern2024);
+
+    // 东侧2层挑高12.5m重型智能装备实验裙房
+    box(g, L * 0.52, 12.6, W * 0.76, L * 0.22, 6.3, W * 0.1, pbr.graniteLight);
+    box(g, L * 0.46, 9.2, W * 0.78, L * 0.22, 6.5, W * 0.1, pbr.curtainGlassCoated);
+    box(g, L * 0.54, 0.65, W * 0.78, L * 0.22, 12.9, W * 0.1, pbr.titaniumSilverRoof);
+    box(g, L * 0.38, 0.28, W * 0.55, L * 0.22, 13.3, W * 0.1, pbr.roofGardenLawn);
+
+    // 标志性陶土红竖向折板遮阳百叶翼阵与铝合金水平腰线
+    for (let fx = -L * 0.45; fx <= L * 0.17; fx += 4.4) {
+      box(g, 0.58, H - 4.8, 1.45, fx, 4.8 + (H - 4.8) * 0.5, W * 0.19 + 0.65, pbr.terracottaCladding);
+      box(g, 0.48, H - 4.8, 1.25, fx, 4.8 + (H - 4.8) * 0.5, -W * 0.43 - 0.55, pbr.terracottaCladding);
     }
-    // 屋顶钢构飘板与光伏板阵
+    // 南向主入口通高玻璃门厅与大悬挑银灰金属雨棚
+    box(g, 18.0, 9.2, 3.4, -L * 0.12, 4.7, W * 0.19 + 1.8, pbr.curtainGlassCoated);
+    box(g, 22.0, 0.55, 7.2, -L * 0.12, 5.2, W * 0.19 + 4.8, pbr.titaniumSilverRoof);
+
+    // 屋顶钢构飘板、冷却机组与太阳能光伏板阵
     box(g, L * 0.72, 0.95, W * 0.66, -L * 0.14, H + 0.45, -W * 0.12, pbr.titaniumSilverRoof);
-    for (let px = -L * 0.38; px <= L * 0.08; px += 8) {
-      const pv = box(g, 6.2, 0.14, 3.6, px, H + 1.4, -W * 0.12, pbr.curtainGlassCoated);
+    addRooftopMepCluster(g, H + 0.95, -L * 0.22, -W * 0.22, pbr);
+    for (let px = -L * 0.36; px <= L * 0.12; px += 7.5) {
+      const pv = box(g, 5.8, 0.14, 3.4, px, H + 1.45, -W * 0.02, pbr.curtainGlassCoated);
       pv.rotation.x = 0.28;
     }
   } else {
     // 文渊楼 / 文济楼：7层退台式现代陶土与超白玻璃智慧综合体
-    box(g, L, H * 0.72, W, 0, H * 0.36, 0, pbr.facadeModern2024);
+    box(g, L, 4.4, W, 0, 2.2, 0, pbr.graniteWarm);
+    box(g, L, H * 0.72 - 4.4, W, 0, 4.4 + (H * 0.72 - 4.4) * 0.5, 0, pbr.facadeModern2024);
     box(g, L * 0.78, H * 0.28, W * 0.76, 0, H * 0.86, -2, pbr.facadeModern2024);
-    // 中央通高智慧共享玻璃中庭
+
+    // 陶土红竖向百叶立面韵律
+    for (let fx = -L * 0.44; fx <= L * 0.44; fx += 5.6) {
+      if (Math.abs(fx) < 12) continue;
+      box(g, 0.52, H * 0.72 - 4.2, 1.2, fx, 4.2 + (H * 0.72 - 4.2) * 0.5, W * 0.5 + 0.5, pbr.terracottaCladding);
+    }
+
+    // 中央通高智慧共享玻璃中庭与悬挑迎宾雨棚
     box(g, 22, H + 0.5, W + 1.4, 0, (H + 0.5) * 0.5, 0, pbr.curtainGlassCoated);
+    box(g, 24, 0.52, 6.4, 0, 4.8, W * 0.5 + 3.6, pbr.titaniumSilverRoof);
     box(g, L + 1.8, 0.85, W + 1.8, 0, H * 0.72 + 0.4, 0, pbr.titaniumSilverRoof);
     box(g, L * 0.82, 0.85, W * 0.8, 0, H + 0.4, -2, pbr.titaniumSilverRoof);
-    // 退台空中花园绿带
-    box(g, L * 0.86, 0.25, 5.5, 0, H * 0.72 + 0.9, W * 0.5 - 3.5, pbr.roofGardenLawn);
+    box(g, L * 0.84, 0.28, 5.5, 0, H * 0.72 + 0.9, W * 0.5 - 3.5, pbr.roofGardenLawn);
+    addRooftopMepCluster(g, H + 0.82, 12, -4, pbr);
   }
 
   const plaque = new THREE.Mesh(
-    new THREE.PlaneGeometry(10.5, 2.2),
-    getArchitecturalPlaqueMaterial(rec.shortName, rec.englishName.toUpperCase())
+    new THREE.PlaneGeometry(11.2, 2.3),
+    getArchitecturalPlaqueMaterial(rec.shortName, rec.englishName.toUpperCase(), '#223242', '#f8fafc')
   );
-  plaque.position.set(0, 6.8, W * 0.5 + 0.9);
+  plaque.position.set(id === 'innovation-bldg' ? -L * 0.12 : 0, 6.8, (id === 'innovation-bldg' ? W * 0.19 + 3.6 : W * 0.5 + 1.5));
   g.add(plaque);
 
   return g;
@@ -155,6 +259,7 @@ function buildModern2024Complex(
 
 /**
  * 理科北楼（含极具辨识度的屋顶银白色半球天文台圆顶！）& 理科南楼
+ * 增强：底层岭南架空柱廊、竖向铝合金遮阳翼、屋顶机房、天文台圆形环形观测平台栏杆与子午天窗细节
  */
 function buildScienceTeachingBuilding(
   isNorthWithObservatory: boolean,
@@ -166,49 +271,88 @@ function buildScienceTeachingBuilding(
   const W = rec.dimensions.width;
   const H = rec.dimensions.height;
 
-  box(g, L + 6, 0.25, W + 6, 0, 0.12, 0, pbr.granitePlaza);
+  box(g, L + 6, 0.26, W + 6, 0, 0.13, 0, pbr.granitePlaza);
 
-  // 南北双条6层理工教学翼 + 中央钢构玻璃连廊
-  box(g, L, H, 16, 0, H * 0.5, W * 0.5 - 8, pbr.facadeScience);
-  box(g, L, H, 16, 0, H * 0.5, -W * 0.5 + 8, pbr.facadeScience);
-  box(g, 14, H - 3.5, W - 32, -12, (H - 3.5) * 0.5 + 3.5, 0, pbr.curtainGlassCoated);
-  box(g, 12, H, W - 32, 22, H * 0.5, 0, pbr.facadeScience);
+  const southZ = W * 0.5 - 8;
+  const northZ = -W * 0.5 + 8;
 
-  box(g, L + 1.6, 0.7, 17.4, 0, H + 0.35, W * 0.5 - 8, pbr.graniteLight);
-  box(g, L + 1.6, 0.7, 17.4, 0, H + 0.35, -W * 0.5 + 8, pbr.graniteLight);
+  // 首层 3.8m 架空柱廊与石材基座（真实广大理南/理北一楼架空通透结构）
+  for (let px = -L * 0.44; px <= L * 0.44; px += 6.6) {
+    box(g, 0.88, 3.8, 0.88, px, 1.9, southZ + 6.5, pbr.graniteWarm);
+    box(g, 0.88, 3.8, 0.88, px, 1.9, southZ - 6.5, pbr.graniteWarm);
+    box(g, 0.88, 3.8, 0.88, px, 1.9, northZ + 6.5, pbr.graniteWarm);
+    box(g, 0.88, 3.8, 0.88, px, 1.9, northZ - 6.5, pbr.graniteWarm);
+  }
+  box(g, 18, 3.6, 12, -6, 1.9, southZ, pbr.lobbyWarmGlass);
 
-  // 理科北楼标志性屋顶【天文台圆顶】(Astronomical Observatory Dome)
+  // 2-6层双条理工教学实验翼 + 竖向深灰钢铝遮阳构件
+  box(g, L, H - 3.8, 16, 0, 3.8 + (H - 3.8) * 0.5, southZ, pbr.facadeScience);
+  box(g, L, H - 3.8, 16, 0, 3.8 + (H - 3.8) * 0.5, northZ, pbr.facadeScience);
+  for (let fx = -L * 0.42; fx <= L * 0.42; fx += 7.5) {
+    box(g, 0.36, H - 4.0, 0.95, fx, 3.8 + (H - 4.0) * 0.5, southZ + 8.35, pbr.structuralSteelDark);
+    box(g, 0.36, H - 4.0, 0.95, fx, 3.8 + (H - 4.0) * 0.5, northZ - 8.35, pbr.structuralSteelDark);
+  }
+
+  // 两端楼梯电梯塔（深灰钢石与采光竖窗对比，区分于文科区陶土红）
+  for (const side of [-1, 1]) {
+    const tx = side * (L * 0.5 - 3.5);
+    box(g, 7.0, H + 1.2, W + 0.4, tx, (H + 1.2) * 0.5, 0, pbr.graniteWarm);
+    box(g, 2.8, H - 2.5, W + 0.8, tx, H * 0.5 + 0.8, 0, pbr.curtainGlassCoated);
+  }
+
+  // 中央跨院玻璃连廊与合班阶梯教室中翼
+  box(g, 14, H - 3.6, W - 32, -12, (H - 3.6) * 0.5 + 3.6, 0, pbr.curtainGlassCoated);
+  box(g, 13, H, W - 32, 22, H * 0.5, 0, pbr.facadeScience);
+  box(g, L - 22, 0.45, 7.2, 4, 0.32, 0, pbr.hedgeFoliage);
+
+  box(g, L + 1.8, 0.72, 17.6, 0, H + 0.36, southZ, pbr.graniteLight);
+  box(g, L + 1.8, 0.72, 17.6, 0, H + 0.36, northZ, pbr.graniteLight);
+
+  // 理科北楼标志性屋顶【银白色半球天文台观测圆顶 + 环形观测平台栏杆】
   if (isNorthWithObservatory) {
     const obsX = -L * 0.32;
-    const obsZ = W * 0.5 - 8;
+    const obsZ = southZ;
+    // 方形天文教学观测平台基座与周边安全玻璃护栏
+    box(g, 16.4, 0.55, 15.2, obsX, H + 0.95, obsZ, pbr.graniteWarm);
+    box(g, 16.2, 1.05, 0.16, obsX, H + 1.72, obsZ + 7.5, pbr.balconyGlass);
+    box(g, 16.2, 1.05, 0.16, obsX, H + 1.72, obsZ - 7.5, pbr.balconyGlass);
+
     const drum = new THREE.Mesh(
       new THREE.CylinderGeometry(5.6, 5.8, 4.8, 28),
       pbr.graniteLight
     );
-    drum.position.set(obsX, H + 2.8, obsZ);
+    drum.position.set(obsX, H + 3.4, obsZ);
     drum.castShadow = true;
     g.add(drum);
 
+    const ring = new THREE.Mesh(
+      new THREE.CylinderGeometry(5.95, 5.95, 0.42, 28),
+      pbr.structuralSteelDark
+    );
+    ring.position.set(obsX, H + 5.75, obsZ);
+    g.add(ring);
+
     const dome = new THREE.Mesh(
-      new THREE.SphereGeometry(5.65, 32, 18, 0, Math.PI * 2, 0, Math.PI * 0.52),
+      new THREE.SphereGeometry(5.72, 32, 18, 0, Math.PI * 2, 0, Math.PI * 0.52),
       pbr.titaniumSilverRoof
     );
-    dome.position.set(obsX, H + 5.1, obsZ);
+    dome.position.set(obsX, H + 5.7, obsZ);
     dome.castShadow = true;
     g.add(dome);
 
-    // 天文望远镜观测天窗狭缝
-    const slit = box(g, 1.35, 4.6, 6.2, obsX, H + 7.6, obsZ + 2.2, pbr.structuralSteelDark);
+    const slit = box(g, 1.45, 4.8, 6.3, obsX, H + 8.2, obsZ + 2.2, pbr.structuralSteelDark);
     slit.rotation.x = -0.55;
+    addRooftopMepCluster(g, H + 0.72, 18, northZ, pbr);
   } else {
-    box(g, L * 0.7, 0.22, 12, 0, H + 0.75, -W * 0.5 + 8, pbr.roofGardenLawn);
+    box(g, L * 0.68, 0.26, 12, -4, H + 0.78, northZ, pbr.roofGardenLawn);
+    addRooftopMepCluster(g, H + 0.72, 18, southZ, pbr);
   }
 
   const plaque = new THREE.Mesh(
-    new THREE.PlaneGeometry(9.2, 2.0),
-    getArchitecturalPlaqueMaterial(rec.shortName, rec.englishName.toUpperCase())
+    new THREE.PlaneGeometry(9.6, 2.0),
+    getArchitecturalPlaqueMaterial(rec.shortName, rec.englishName.toUpperCase(), '#1f364d', '#f8fafc')
   );
-  plaque.position.set(L * 0.5 + 0.2, H - 2.0, W * 0.5 - 8);
+  plaque.position.set(L * 0.5 + 0.42, H - 1.8, southZ);
   plaque.rotation.y = Math.PI / 2;
   g.add(plaque);
 
@@ -262,9 +406,9 @@ export function buildAcademicZone(
     mount(hid, buildHumanitiesBuilding(hid, BUILDING_MAP.get(hid)!, pbr));
   }
 
-  // 2. 文科区真实二层架空岭南文化长廊 & 党建红色文化长廊（串联图书馆副楼/中心广场东翼—文清楼—文新楼—文俊西/东楼）
+  // 2. 文科区真实二层架空岭南文化长廊 & 党建红色文化长廊（带护栏与红色党建灯箱展板）
   const corridorLinks: Array<[[number, number], [number, number], boolean]> = [
-    [[82, 108], [138, 254], true],   // 图书馆副楼南 / 中心广场东侧 -> 文清楼西北《地球上的红飘带》（党建红色文化长廊）
+    [[82, 108], [138, 254], true],   // 党建红色文化长廊（维基共享实景核验）
     [[188, 285], [232, 285], false], // 文清楼 <-> 文新楼架空连廊
     [[276, 258], [285, 212], false], // 文新楼 <-> 文俊西楼架空连廊
     [[324, 198], [354, 204], false]  // 文俊西楼 <-> 文俊东楼架空连廊
@@ -279,28 +423,45 @@ export function buildAcademicZone(
     cg.rotation.y = angle;
     const roofMat = isCrimson ? pbr.crimsonCorridor : pbr.graniteLight;
     const colMat = isCrimson ? pbr.crimsonCorridor : pbr.graniteWarm;
+    box(cg, 4.8, 0.22, len, 0, 0.11, 0, pbr.brickWalkway);
     box(cg, 4.4, 0.42, len, 0, 4.3, 0, roofMat);
-    box(cg, 5.0, 0.22, len + 0.6, 0, 4.65, 0, isCrimson ? pbr.structuralSteelDark : pbr.terracottaCladding);
+    box(cg, 5.2, 0.24, len + 0.6, 0, 4.65, 0, isCrimson ? pbr.structuralSteelDark : pbr.terracottaCladding);
     const steps = Math.max(2, Math.floor(len / 8));
     for (let i = 0; i <= steps; i++) {
       const pz = -len * 0.46 + (i / steps) * len * 0.92;
-      box(cg, 0.38, 4.2, 0.38, -1.8, 2.1, pz, colMat);
-      box(cg, 0.38, 4.2, 0.38, 1.8, 2.1, pz, colMat);
+      box(cg, 0.42, 4.2, 0.42, -1.85, 2.1, pz, colMat);
+      box(cg, 0.42, 4.2, 0.42, 1.85, 2.1, pz, colMat);
+      if (isCrimson && i < steps && i % 2 === 0) {
+        // 党建红色文化长廊柱间主题宣传展板
+        box(cg, 0.14, 1.45, 3.6, -1.85, 1.9, pz + (len * 0.46) / steps, pbr.crimsonCorridor);
+        box(cg, 0.18, 1.15, 3.2, -1.85, 1.9, pz + (len * 0.46) / steps, pbr.shopfrontLit);
+      }
     }
     root.add(cg);
   }
 
-  // 3. 音乐舞蹈与美术艺术楼（锯齿北向天光画室屋顶 + 琴房竖向声学百叶）
-  const artRec = BUILDING_MAP.get('arts-music')!;
+  // 3. 音乐舞蹈与美术艺术楼（锯齿北向天光画室屋顶 + 琴房竖向声学百叶 + 展览门厅）
   const artG = new THREE.Group();
-  box(artG, 74, 20.5, 44, 0, 10.25, 0, pbr.facadeHumanities);
+  box(artG, 78, 0.26, 48, 0, 0.13, 0, pbr.granitePlaza);
+  box(artG, 74.6, 3.8, 44.6, 0, 1.9, 0, pbr.graniteWarm);
+  box(artG, 74, 16.7, 44, 0, 12.15, 0, pbr.facadeHumanities);
+  box(artG, 18, 18.5, 45.2, 0, 9.5, 0, pbr.curtainGlassCoated);
+  box(artG, 20, 0.45, 5.2, 0, 4.4, 24.5, pbr.titaniumSilverRoof);
   for (let sx = -28; sx <= 28; sx += 14) {
     const skylight = box(artG, 11, 3.2, 18, sx, 21.8, -6, pbr.titaniumSilverRoof);
     skylight.rotation.z = 0.24;
+    box(artG, 0.4, 2.8, 17.6, sx + 5.3, 21.7, -6, pbr.curtainGlassCoated);
   }
   for (let fx = -32; fx <= 32; fx += 3.2) {
-    box(artG, 0.38, 19.5, 0.9, fx, 10.2, 22.4, pbr.structuralSteelDark);
+    if (Math.abs(fx) < 9) continue;
+    box(artG, 0.38, 16.5, 0.95, fx, 12.1, 22.4, pbr.terracottaCladding);
   }
+  const artPlaque = new THREE.Mesh(
+    new THREE.PlaneGeometry(10.2, 2.0),
+    getArchitecturalPlaqueMaterial('音舞与美术艺术楼', 'MUSIC, DANCE & FINE ARTS', '#7a2828', '#f6f1e6')
+  );
+  artPlaque.position.set(0, 5.8, 22.75);
+  artG.add(artPlaque);
   mount('arts-music', artG);
 
   // 4. 2024新建三大现代教学/实验巨构：文渊楼、文济楼、创新大楼
@@ -308,39 +469,104 @@ export function buildAcademicZone(
     mount(mid, buildModern2024Complex(mid, BUILDING_MAP.get(mid)!, pbr));
   }
 
-  // 5. 理科南楼 & 理科北楼（含屋顶天文台圆顶）+ 跨街连廊
+  // 5. 理科南楼 & 理科北楼（含屋顶天文台圆顶）+ 跨街二层风雨连廊桥
   mount('science-south', buildScienceTeachingBuilding(false, BUILDING_MAP.get('science-south')!, pbr));
   mount('science-north', buildScienceTeachingBuilding(true, BUILDING_MAP.get('science-north')!, pbr));
 
-  // 6. 理学实验楼（7层U形实验综合体 + 屋顶排风风柜群）
-  const labRec = BUILDING_MAP.get('science-lab')!;
-  const labG = new THREE.Group();
-  box(labG, 88, 28.2, 17, 0, 14.1, -17, pbr.facadeScience);
-  box(labG, 88, 28.2, 17, 0, 14.1, 17, pbr.facadeScience);
-  box(labG, 18, 28.2, 18, -35, 14.1, 0, pbr.facadeScience);
-  box(labG, 26, 5.2, 20, 12, 26.2, -17, pbr.curtainGlassCoated); // 718报告厅高窗
-  for (let vx = -30; vx <= 30; vx += 12) {
-    box(labG, 3.2, 2.2, 2.4, vx, 29.3, 17, pbr.titaniumSilverRoof);
+  const sciBridge = new THREE.Group();
+  sciBridge.position.set(-208.5, 0, 88.0);
+  sciBridge.rotation.y = 0.046;
+  box(sciBridge, 5.2, 4.0, 56, 0, 6.2, 0, pbr.curtainGlassCoated);
+  box(sciBridge, 5.6, 0.42, 56.4, 0, 8.4, 0, pbr.titaniumSilverRoof);
+  for (const bz of [-18, 0, 18]) {
+    box(sciBridge, 0.7, 4.2, 0.7, -2.1, 2.1, bz, pbr.graniteWarm);
+    box(sciBridge, 0.7, 4.2, 0.7, 2.1, 2.1, bz, pbr.graniteWarm);
   }
+  root.add(sciBridge);
+
+  // 6. 理学实验楼（7层U形实验综合体 + 底层体检/公共架空柱廊 + 外墙不锈钢排风竖井管 + 屋顶离心排风柜群）
+  const labG = new THREE.Group();
+  box(labG, 94, 0.26, 56, 0, 0.13, 0, pbr.granitePlaza);
+  box(labG, 88, 3.8, 17.4, 0, 1.9, -17, pbr.graniteWarm);
+  box(labG, 88, 24.4, 17, 0, 16.0, -17, pbr.facadeScience);
+  box(labG, 88, 3.8, 17.4, 0, 1.9, 17, pbr.graniteWarm);
+  box(labG, 88, 24.4, 17, 0, 16.0, 17, pbr.facadeScience);
+  box(labG, 18, 28.2, 18, -35, 14.1, 0, pbr.facadeScience);
+  box(labG, 89.6, 0.72, 18.4, 0, 28.55, -17, pbr.graniteLight);
+  box(labG, 89.6, 0.72, 18.4, 0, 28.55, 17, pbr.graniteLight);
+  // 718 学术报告厅高侧窗与入口门头
+  box(labG, 26, 5.2, 18.2, 12, 25.8, -17, pbr.curtainGlassCoated);
+  box(labG, 16, 0.45, 5.2, 8, 4.3, 27.5, pbr.titaniumSilverRoof);
+  // 化学与物理实验室标志性外立面不锈钢通风排烟竖管 + 屋顶大型排风风柜阵列
+  for (let vx = -30; vx <= 30; vx += 12) {
+    box(labG, 1.15, 25.5, 0.95, vx, 16.2, 25.8, pbr.titaniumSilverRoof);
+    box(labG, 3.4, 2.3, 2.6, vx, 29.9, 19.5, pbr.titaniumSilverRoof);
+    box(labG, 2.2, 1.8, 2.0, vx, 29.6, -17, pbr.structuralSteelDark);
+  }
+  const labSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(10.5, 2.1),
+    getArchitecturalPlaqueMaterial('理学实验楼 · 建筑规划馆', 'SCIENCE EXPERIMENT & ARCHITECTURE', '#1f364d', '#f8fafc')
+  );
+  labSign.position.set(8, 5.8, 25.7);
+  labG.add(labSign);
   mount('science-lab', labG);
 
-  // 7. 电子信息楼 & 计算机楼（双子6层实验楼 + 三层跨院玻璃天桥 + 屋顶通信天线塔）
+  // 7. 电子信息楼 & 计算机楼（双子6层实验楼 + 一楼架空层 + 三层跨院玻璃天桥 + 精密空调百叶与通信天线塔阵）
   const eiG = new THREE.Group();
-  box(eiG, 92, 24.2, 20, 0, 12.1, -17, pbr.facadeScience);
-  box(eiG, 92, 24.2, 20, 0, 12.1, 17, pbr.facadeScience);
-  box(eiG, 16, 8.2, 14, 0, 13.5, 0, pbr.curtainGlassCoated);
-  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.35, 11, 8), pbr.structuralSteelDark);
-  mast.position.set(32, 29.7, -17);
+  box(eiG, 98, 0.26, 60, 0, 0.13, 0, pbr.granitePlaza);
+  for (const wz of [-17, 17]) {
+    box(eiG, 92.4, 3.8, 20.4, 0, 1.9, wz, pbr.graniteWarm);
+    box(eiG, 92, 20.4, 20, 0, 14.0, wz, pbr.facadeScience);
+    box(eiG, 93.6, 0.7, 21.4, 0, 24.55, wz, pbr.graniteLight);
+    box(eiG, 8.2, 25.2, 21.0, -42, 12.6, wz, pbr.structuralSteelDark);
+    box(eiG, 8.2, 25.2, 21.0, 42, 12.6, wz, pbr.graniteWarm);
+  }
+  box(eiG, 18, 9.2, 14.5, 0, 13.8, 0, pbr.curtainGlassCoated);
+  box(eiG, 18.6, 0.45, 15.0, 0, 18.6, 0, pbr.titaniumSilverRoof);
+  addRooftopMepCluster(eiG, 24.9, -12, 17, pbr);
+  // 电子通信工程楼顶标志性微波通信抛物面天线与高频实验桅杆
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.38, 11.5, 8), pbr.structuralSteelDark);
+  mast.position.set(32, 30.5, -17);
   eiG.add(mast);
+  const dish = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 0.3, 0.8, 14), pbr.titaniumSilverRoof);
+  dish.rotation.z = 0.9;
+  dish.position.set(32.6, 28.4, -17);
+  eiG.add(dish);
+  const eiSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(11.0, 2.1),
+    getArchitecturalPlaqueMaterial('电子信息楼 · 计算机楼', 'ELECTRONIC INFO & COMPUTER SCIENCE', '#1f364d', '#f8fafc')
+  );
+  eiSign.position.set(0, 5.6, 27.4);
+  eiG.add(eiSign);
   mount('electronic-info', eiG);
 
-  // 8. 工程南北楼 & 工程抗震研究中心（双6层工科楼 + 16m挑高大跨度结构振动台实验大厅）
+  // 8. 工程南北楼 & 工程抗震研究中心（双6层工科楼 + 16.8m挑高大跨度结构抗震振动台重型实验大厅 + 工业卷闸门）
   const engG = new THREE.Group();
-  box(engG, 82, 24.0, 18, -12, 12.0, -22, pbr.facadeScience);
-  box(engG, 82, 24.0, 18, -12, 12.0, 4, pbr.facadeScience);
-  // 东翼：挑高16.5m工程抗震振动台重型结构实验大厅
+  box(engG, 112, 0.28, 72, 2, 0.14, -4, pbr.granitePlaza);
+  box(engG, 82, 3.8, 18.4, -12, 1.9, -22, pbr.graniteWarm);
+  box(engG, 82, 20.2, 18, -12, 13.9, -22, pbr.facadeScience);
+  box(engG, 83.4, 0.7, 19.2, -12, 24.35, -22, pbr.graniteLight);
+
+  box(engG, 82, 3.8, 18.4, -12, 1.9, 4, pbr.graniteWarm);
+  box(engG, 82, 20.2, 18, -12, 13.9, 4, pbr.facadeScience);
+  box(engG, 83.4, 0.7, 19.2, -12, 24.35, 4, pbr.graniteLight);
+
+  // 东翼：挑高16.8m周福霖院士工程抗震振动台重型结构实验大厅（维基共享 Earthquake Engineering Research & Test Center 实景核验）
   box(engG, 38, 16.8, 52, 36, 8.4, 4, pbr.rawConcrete);
-  box(engG, 39.4, 1.1, 53.4, 36, 17.2, 4, pbr.titaniumSilverRoof);
-  box(engG, 38.6, 3.6, 46, 36, 13.8, 4, pbr.curtainGlassCoated); // 工业高侧采光窗带
+  box(engG, 39.6, 1.1, 53.6, 36, 17.2, 4, pbr.titaniumSilverRoof);
+  box(engG, 38.8, 3.6, 46, 36, 13.8, 4, pbr.curtainGlassCoated);
+  // 外露重型排架结构扶壁柱与大型试件进场工业卷闸门
+  for (let bz = -18; bz <= 26; bz += 8.8) {
+    box(engG, 39.2, 16.6, 0.95, 36, 8.3, bz, pbr.graniteWarm);
+  }
+  box(engG, 12.5, 7.6, 0.65, 36, 3.9, 30.2, pbr.structuralSteelDark);
+  box(engG, 14.5, 0.45, 4.2, 36, 8.2, 32.0, pbr.titaniumSilverRoof);
+  const seisSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(12.2, 2.2),
+    getArchitecturalPlaqueMaterial('工程抗震研究中心', 'EARTHQUAKE ENGINEERING RESEARCH CENTER', '#7a2426', '#f8fafc')
+  );
+  seisSign.position.set(36, 10.2, 30.35);
+  engG.add(seisSign);
+  addRooftopMepCluster(engG, 24.7, -18, 4, pbr);
   mount('engineering-complex', engG);
 }

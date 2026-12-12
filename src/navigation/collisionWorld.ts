@@ -102,10 +102,11 @@ export class CollisionWorld {
     if (rx > 895) rx = 895;
     if (rz < -535) rz = -535;
     if (rz > 488) rz = 488;
-    // 中心湖水岸防落水简单椭圆保护（栈桥通道 x ∈ [-8, 18] 除外）
-    const lakeDx = (rx - 8) / 76;
-    const lakeDz = (rz - 152) / 40;
-    if (lakeDx * lakeDx + lakeDz * lakeDz < 0.92 && Math.abs(rx - 6) > 4.2) {
+    // 至善湖水岸防落水保护（保留博雅桥跨湖走廊 z ∈ [-25, -16] 可自由通行）
+    const lakeDx = (rx + 109) / 37;
+    const lakeDz = (rz + 37) / 66;
+    const onBoyaLakeBridge = rz >= -25.5 && rz <= -15.5 && rx >= -132 && rx <= -68;
+    if (!onBoyaLakeBridge && lakeDx * lakeDx + lakeDz * lakeDz < 0.88) {
       rx = prevX;
       rz = prevZ;
     }

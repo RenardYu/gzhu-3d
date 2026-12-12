@@ -6,6 +6,7 @@ export type CampusRoadType =
   | 'campus_main'
   | 'campus_loop'
   | 'campus_walkway'
+  | 'warm_plaza_walk'
   | 'greenway'
   | 'pedestrian_axis';
 
@@ -55,18 +56,18 @@ export interface BusStopDef {
 }
 
 /**
- * 广州大学（大学城校区）1:1 三级真实道路网络（共 26 条市政环路、校园主干林荫校道与组团透水砖步道）
- * 所有坐标均经过全校 27 组建筑旋转包络框 OBB 零碰撞验证，完全贴合小谷围岛西南扇形放射-环状肌理。
+ * 广州大学（大学城校区）1:1 四级真实道路与连续慢行步道网络（共 42 条市政环路、校园沥青车行道、滨湖碧道与组团连道）
+ * 彻底消除“满地草皮零散画线”状态，让道路、步道、桥头与广场构成完整严密的校园空间结构。
  */
 export const CAMPUS_ROADS: RoadPolyline[] = [
-  // ==================== 一级：大学城市政环岛干道 ====================
+  // ==================== 一级：大学城市政环岛干道（深灰黑沥青 + 标线 + 中央绿化隔离带） ====================
   {
     id: 'outer-ring-west',
     name: '大学城外环西路',
     enName: 'Outer Ring West Rd',
     type: 'municipal_ring',
     width: 22,
-    sidewalkWidth: 3.2,
+    sidewalkWidth: 3.4,
     hasMedian: true,
     hasCurb: true,
     points: [
@@ -89,7 +90,7 @@ export const CAMPUS_ROADS: RoadPolyline[] = [
     name: '外环滨江骑行绿道',
     enName: 'Pearl River Greenway',
     type: 'greenway',
-    width: 4.6,
+    width: 4.8,
     hasCurb: true,
     points: [
       [-486, -320],
@@ -110,7 +111,7 @@ export const CAMPUS_ROADS: RoadPolyline[] = [
     enName: 'Middle Ring West Rd',
     type: 'municipal_arterial',
     width: 34,
-    sidewalkWidth: 3.6,
+    sidewalkWidth: 3.8,
     hasMedian: true,
     hasCurb: true,
     points: [
@@ -118,9 +119,9 @@ export const CAMPUS_ROADS: RoadPolyline[] = [
       [-135, -395],
       [-55, -245],
       [18, -135],
-      [100.5, -33.8], // 精确从博雅桥 46m 主跨正中心下方穿过
+      [100.5, -33.8], // 商中过街天桥 46m 主跨正下方
       [225, 16],
-      [378, 46],       // 精确从东侧文俊-竹苑天桥正下方穿过
+      [378, 46],       // 东侧文俊-竹苑天桥正下方
       [560, 64],
       [760, 82],
       [950, 98]
@@ -132,7 +133,7 @@ export const CAMPUS_ROADS: RoadPolyline[] = [
     enName: 'Inner Ring West Rd',
     type: 'municipal_ring',
     width: 20,
-    sidewalkWidth: 3.0,
+    sidewalkWidth: 3.2,
     hasCurb: true,
     points: [
       [285, -555],
@@ -143,21 +144,21 @@ export const CAMPUS_ROADS: RoadPolyline[] = [
     ]
   },
 
-  // ==================== 二级：校园主干林荫大道与环校车行校道 ====================
+  // ==================== 二级：校园主干林荫沥青车行道（带立体路缘石 + 盲道人行步道） ====================
   {
     id: 'guangda-road',
     name: '大学城广大路',
     enName: 'Guangda Ave',
     type: 'campus_main',
     width: 14,
-    sidewalkWidth: 2.8,
+    sidewalkWidth: 3.2,
     hasCurb: true,
     points: [
-      [118, -56],    // 博雅桥生活区落地广场
+      [118, -56],    // 商中天桥北落地集散广场
       [146, -118],   // 广大商业中心西侧转角（KFC圆楼旁）
       [225, -172],   // 商中北街与菊苑餐厅南广场
-      [316, -162],   // 校门诊部北路口
-      [392, -142],   // 竹苑西北与快递驿站前路口
+      [316, -162],   // 校门诊部西路口
+      [392, -142],   // 竹苑西北与菊兰中街交口
       [510, -142],   // 兰苑饭堂南 / 竹梅中街十字路口
       [635, -165],   // 兰苑饭堂东 / 梅苑北路口
       [735, -248]    // 汇入内环西路与环校东路交口
@@ -169,14 +170,14 @@ export const CAMPUS_ROADS: RoadPolyline[] = [
     enName: 'Hongmian Rd',
     type: 'campus_main',
     width: 13,
-    sidewalkWidth: 2.6,
+    sidewalkWidth: 3.0,
     hasCurb: true,
     points: [
       [168, -382],   // 何世杰体育馆南广场
       [176, -295],   // 菊苑西门与室外球场群之间林荫道
       [165, -205],   // 菊苑西南路口
       [138, -112],   // 广大商业中心西广场
-      [118, -56]     // 汇入博雅桥生活区广场
+      [118, -56]     // 汇入天桥生活区桥头广场
     ]
   },
   {
@@ -184,15 +185,15 @@ export const CAMPUS_ROADS: RoadPolyline[] = [
     name: '商中南街（学2门通道）',
     enName: 'Commercial South St',
     type: 'campus_loop',
-    width: 10.5,
-    sidewalkWidth: 2.2,
+    width: 11,
+    sidewalkWidth: 2.8,
     hasCurb: true,
     points: [
       [118, -56],
       [195, -10],    // 广大商中正南门骑楼广场
-      [308, -14],    // 门诊部南侧路口
+      [308, -14],    // 商中东南路口
       [322, 18],
-      [378, 24]      // 接学2门（工行门）与东侧过街天桥北梯道
+      [378, 24]      // 接学2门（工行门）与东天桥北梯道
     ]
   },
   {
@@ -200,13 +201,13 @@ export const CAMPUS_ROADS: RoadPolyline[] = [
     name: '环校南路',
     enName: 'South Campus Ring Rd',
     type: 'campus_main',
-    width: 12,
-    sidewalkWidth: 2.5,
+    width: 12.5,
+    sidewalkWidth: 3.0,
     hasCurb: true,
     points: [
-      [-145, 335],   // 行政西楼西南交汇口
+      [-145, 335],
       [-45, 422],
-      [22, 434],     // 正门内礼仪环岛横街
+      [22, 434],     // 正门内礼仪横街
       [95, 415],
       [165, 344],    // 文清楼南门前林荫道
       [280, 344],    // 文新楼南门前林荫道
@@ -222,22 +223,22 @@ export const CAMPUS_ROADS: RoadPolyline[] = [
     name: '环校西路',
     enName: 'West Campus Ring Rd',
     type: 'campus_main',
-    width: 12,
-    sidewalkWidth: 2.5,
+    width: 12.5,
+    sidewalkWidth: 2.8,
     hasCurb: true,
     points: [
       [-145, 335],
-      [-172, 235],   // 行政西楼西侧
-      [-282, 165],   // 理科南楼西侧
+      [-172, 235],
+      [-282, 165],
       [-404, 38],    // 西门内集散广场
-      [-402, -28],   // 理学实验楼/建筑馆西侧
-      [-342, -138],  // 电子信息与计算机楼西侧
-      [-332, -305],  // 工程楼与抗震研究中心西侧
-      [-245, -378],  // 环校跑西北弯道
-      [-95, -358],   // 北区田径场南大门前
-      [8, -358],     // 北区游泳池南侧与创新路交口
-      [22, -254],    // 室外篮球场群南侧林荫路
-      [165, -254]    // 接红棉路中段
+      [-402, -28],
+      [-342, -138],
+      [-332, -305],
+      [-245, -378],
+      [-95, -358],
+      [8, -358],
+      [22, -254],
+      [165, -254]
     ]
   },
   {
@@ -246,16 +247,16 @@ export const CAMPUS_ROADS: RoadPolyline[] = [
     enName: 'North Sports Ring Rd',
     type: 'campus_loop',
     width: 10.5,
-    sidewalkWidth: 2.2,
+    sidewalkWidth: 2.4,
     hasCurb: true,
     points: [
       [-245, -378],
-      [-150, -542],  // 北区田径场北侧
+      [-150, -542],
       [0, -545],
-      [175, -528],   // 何世杰体育馆北侧
-      [252, -455],   // 体育馆东广场
+      [175, -528],
+      [252, -455],
       [242, -390],
-      [168, -382]    // 闭合至体育馆南广场与红棉路起点
+      [168, -382]
     ]
   },
   {
@@ -264,38 +265,40 @@ export const CAMPUS_ROADS: RoadPolyline[] = [
     enName: 'East Campus Ring Rd',
     type: 'campus_main',
     width: 12,
-    sidewalkWidth: 2.4,
+    sidewalkWidth: 2.8,
     hasCurb: true,
     points: [
-      [806, 142],    // 南1门
-      [765, 62],     // 跨越中环西路东口
-      [748, -22],    // 梅苑东门与梅苑饭堂西广场之间主校道
-      [742, -148],   // 梅苑2024新建高层公寓东侧
-      [735, -248]    // 汇入广大路北端与内环西路
+      [806, 142],
+      [765, 62],
+      [748, -22],
+      [742, -148],
+      [735, -248]
     ]
   },
+
+  // ==================== 三级：教学与生活分区次级车行支路 ====================
   {
     id: 'teaching-north-avenue',
     name: '至善北路（教学区横贯校道）',
     enName: 'Zhishan North Ave',
     type: 'campus_loop',
-    width: 11,
-    sidewalkWidth: 2.2,
+    width: 11.5,
+    sidewalkWidth: 2.8,
     hasCurb: true,
     points: [
-      [-404, 38],    // 西门广场东延
-      [-295, 76],    // 理科南楼与理科北楼之间林荫道
-      [-146, 86],    // 格物路与校训塔（钟楼）广场西南交口
-      [-88, 92],     // 环绕校训塔（钟楼）圆形广场南缘
-      [-42, 85],     // 图书馆礼仪广场西翼
-      [48, 84],      // 图书馆南广场东翼（避开副楼基底）
+      [-404, 38],
+      [-295, 76],
+      [-146, 86],    // 格物路与校训塔广场西南交口
+      [-88, 92],     // 环绕校训塔广场南侧
+      [-42, 85],     // 图书馆礼仪广场西口
+      [48, 84],      // 图书馆南广场东口
       [105, 86],     // 图书馆副楼东南路口
       [208, 142],    // 文俊西楼西北路口
-      [335, 146],    // 文俊西楼与文俊东楼北侧通道
+      [335, 146],    // 文俊东西楼北通道
       [432, 102],    // 东天桥南口 / 文渊楼西北侧
-      [575, 112],    // 文渊楼与文济楼北侧新校道
+      [575, 112],
       [715, 128],
-      [806, 142]     // 南1门
+      [806, 142]
     ]
   },
   {
@@ -303,21 +306,22 @@ export const CAMPUS_ROADS: RoadPolyline[] = [
     name: '格物路（理工科与至善湖西岸主校道）',
     enName: 'Gewu Science Ave',
     type: 'campus_loop',
-    width: 11,
-    sidewalkWidth: 2.2,
+    width: 11.5,
+    sidewalkWidth: 2.8,
     hasCurb: true,
     points: [
-      [-145, 335],   // 接环校南路
-      [-138, 220],   // 行政西楼西侧
+      [-145, 335],
+      [-138, 220],
       [-140, 142],   // 理科南楼东门前
-      [-148, 78],    // 校训塔（钟楼）广场西侧与孔子圣像南
-      [-159, 32],    // 理科北楼（天文台）东门与至善湖西南岸之间
-      [-164, -42],   // 至善湖西岸与电信计算机楼东侧林荫道
-      [-162, -116],  // 至善湖西北岸桃李园路口
+      [-148, 78],    // 校训塔广场西侧与孔子圣像南
+      [-159, 32],    // 理科北楼东门与至善湖西南岸之间
+      [-164, -24],   // 博雅桥西桥头与德馨亭过街口
+      [-165, -56],   // 至善湖西岸林荫道
+      [-162, -118],  // 至善湖西北岸桃李园路口
       [-86, -142],   // 创新大楼东南转弯口
-      [-78, -188],   // 2024新建8层创新大楼东主入口大道
+      [-78, -188],   // 创新大楼东主入口大道
       [-38, -295],
-      [8, -358]      // 汇入北区田径场南大门
+      [8, -358]
     ]
   },
   {
@@ -325,14 +329,14 @@ export const CAMPUS_ROADS: RoadPolyline[] = [
     name: '理学实验横街',
     enName: 'Science Lab Lane',
     type: 'campus_loop',
-    width: 9.5,
-    sidewalkWidth: 1.8,
+    width: 9.8,
+    sidewalkWidth: 2.2,
     hasCurb: true,
     points: [
-      [-342, -138],  // 接环校西路
-      [-298, -52],   // 理学实验楼与电信计算机楼之间
-      [-212, -42],   // 电信楼东南与理北北侧
-      [-164, -42]    // 接格物路（至善湖西岸口）
+      [-342, -138],
+      [-298, -52],
+      [-212, -42],
+      [-164, -42]
     ]
   },
   {
@@ -340,15 +344,15 @@ export const CAMPUS_ROADS: RoadPolyline[] = [
     name: '抗震与创新北街',
     enName: 'Seismic & Innovation Lane',
     type: 'campus_loop',
-    width: 9.5,
-    sidewalkWidth: 1.8,
+    width: 9.8,
+    sidewalkWidth: 2.2,
     hasCurb: true,
     isCurveSmooth: false,
     points: [
-      [-334, -237],  // 接环校西路（工程抗震中心与电信楼之间）
-      [-245, -237],  // 工程南楼正门前
-      [-152, -237],  // 创新大楼北侧实验物流通道
-      [-68, -237]    // 接格物路
+      [-334, -237],
+      [-245, -237],
+      [-152, -237],
+      [-68, -237]
     ]
   },
   {
@@ -356,17 +360,17 @@ export const CAMPUS_ROADS: RoadPolyline[] = [
     name: '博学中街（文科楼群内环道）',
     enName: 'Boxue Humanities St',
     type: 'campus_loop',
-    width: 10.5,
-    sidewalkWidth: 2.0,
+    width: 10.8,
+    sidewalkWidth: 2.6,
     hasCurb: true,
     points: [
-      [100, 240],    // 行政东楼北与文清楼西北交口
-      [210, 240],    // 文清、文新与文俊西院落十字中心
-      [340, 246],    // 文新、文俊东与文逸十字中心
-      [438, 255],    // 文逸楼北与文渊楼南之间
-      [532, 240],    // 演艺中心北侧与文渊楼东南
-      [645, 234],    // 音舞艺术楼北与文济楼南之间
-      [765, 225]     // 汇入环校南路东段
+      [100, 240],
+      [210, 240],
+      [340, 246],
+      [438, 255],
+      [532, 240],
+      [645, 234],
+      [765, 225]
     ]
   },
   {
@@ -374,15 +378,15 @@ export const CAMPUS_ROADS: RoadPolyline[] = [
     name: '菊兰北路（生活区北环校道）',
     enName: 'Julan North Rd',
     type: 'campus_loop',
-    width: 10.5,
-    sidewalkWidth: 2.2,
+    width: 10.8,
+    sidewalkWidth: 2.4,
     hasCurb: true,
     points: [
-      [168, -382],   // 何世杰体育馆南口
-      [285, -382],   // 菊苑北门林荫道
-      [392, -372],   // 菊兰中街北交口
-      [520, -346],   // 兰苑/榕轩北侧林荫道
-      [655, -312]    // 接内环西路
+      [168, -382],
+      [285, -382],
+      [392, -372],
+      [520, -346],
+      [655, -312]
     ]
   },
   {
@@ -390,14 +394,14 @@ export const CAMPUS_ROADS: RoadPolyline[] = [
     name: '菊兰中街',
     enName: 'Julan Central St',
     type: 'campus_loop',
-    width: 10,
-    sidewalkWidth: 2.0,
+    width: 10.2,
+    sidewalkWidth: 2.4,
     hasCurb: true,
     isCurveSmooth: false,
     points: [
-      [392, -372],   // 接菊兰北路
-      [392, -255],   // 菊苑东门与兰苑西门、菊苑饭堂东侧走廊
-      [392, -142]    // 接广大路与快递驿站路口
+      [392, -372],
+      [392, -255],
+      [392, -142]
     ]
   },
   {
@@ -405,34 +409,34 @@ export const CAMPUS_ROADS: RoadPolyline[] = [
     name: '竹梅中街',
     enName: 'Zhumei Central St',
     type: 'campus_loop',
-    width: 10,
-    sidewalkWidth: 2.0,
+    width: 10.2,
+    sidewalkWidth: 2.4,
     hasCurb: true,
     isCurveSmooth: false,
     points: [
-      [510, -142],   // 接广大路（兰苑饭堂西南口）
-      [510, -60],    // 竹苑东侧与梅苑西侧 52m 宽林荫走廊正中
-      [510, 28]      // 接中环西路北辅道
+      [510, -142],
+      [510, -60],
+      [510, 28]
     ]
   },
 
-  // ==================== 三级：礼仪中轴广场与透水红灰砖院落慢行校道 ====================
+  // ==================== 四级：礼仪中轴、环湖360°碧道、桥头连接道与组团人行步道网 ====================
   {
     id: 'central-ceremonial-axis',
     name: '图书馆中心广场礼仪中轴大道',
     enName: 'Library Central Plaza Axis',
     type: 'pedestrian_axis',
-    width: 26,
+    width: 28,
     hasCurb: true,
     points: [
-      [21.6, 454],   // 广大正门内口
+      [21.6, 454],
       [18.5, 405],
-      [16.5, 368],   // 正门升旗台迎宾圆广场
+      [16.5, 368],
       [13.5, 330],
-      [10.0, 275],   // 行政东西楼对称中央礼仪广场
-      [7.0, 210],    // 图书馆中心广场南端
-      [3.5, 132],    // 图书馆中心广场核心中段
-      [1.0, 52]      // 图书馆 24m 宽礼仪大台阶前广场
+      [10.0, 275],
+      [7.0, 210],
+      [3.5, 132],
+      [1.0, 52]
     ]
   },
   {
@@ -440,57 +444,164 @@ export const CAMPUS_ROADS: RoadPolyline[] = [
     name: '图书馆中心广场南横步道',
     enName: 'Central Plaza South Walk',
     type: 'campus_walkway',
-    width: 7.2,
+    width: 8.0,
     hasCurb: true,
     points: [
-      [-138, 220],   // 行政西楼北侧接格物路
+      [-138, 220],
       [-32, 218],
-      [8, 218],      // 交中轴礼仪大道
-      [100, 240]     // 接《地球上的红飘带》雕塑与博学中街
+      [8, 218],
+      [102, 240]
     ]
   },
   {
-    id: 'lake-boya-walk',
-    name: '至善湖—博雅桥书香步道',
-    enName: 'Zhishan Lake to Boya Bridge Walk',
-    type: 'campus_walkway',
-    width: 7.0,
+    id: 'red-culture-gallery-walk',
+    name: '党建红色文化长廊步道',
+    enName: 'Red Culture Gallery Promenade',
+    type: 'warm_plaza_walk',
+    width: 8.6,
     hasCurb: true,
     points: [
-      [-162, -116],  // 至善湖西北岸桃李园接格物路
-      [-106, -114],  // 至善湖北岸亲水平台
-      [-58, -106],   // 至善湖东北角步道
-      [-58, -58],    // 图书馆西北角湖岸口
-      [6, -54],      // 图书馆北侧林荫道
-      [88, -14]      // 直达博雅桥教学区引桥口
-    ]
-  },
-  {
-    id: 'lake-east-walk',
-    name: '至善湖东岸亲水步道',
-    enName: 'Zhishan East Lakeside Walk',
-    type: 'campus_walkway',
-    width: 6.4,
-    hasCurb: true,
-    isCurveSmooth: false,
-    points: [
-      [-63, -56],    // 接至善湖—博雅桥书香步道
-      [-63, 0],      // 图书馆西立面与至善湖九曲桥东口
-      [-63, 56]      // 接钟楼—图书馆广场连廊步道
+      [102, 248],    // 《地球上的红飘带》雕塑起点
+      [86, 178],     // 中心广场东翼红色文化长廊
+      [78, 108],     // 图书馆副楼南口
+      [48, 84]       // 汇入图书馆南广场
     ]
   },
   {
     id: 'tower-plaza-walk',
-    name: '钟楼—图书馆广场连廊步道',
-    enName: 'Clock Tower Plaza Promenade',
+    name: '校训塔—图书馆西礼仪连道',
+    enName: 'Motto Tower to Library Promenade',
     type: 'pedestrian_axis',
-    width: 14,
+    width: 18,
     hasCurb: true,
     isCurveSmooth: false,
     points: [
-      [-148, 60],
-      [-88, 60],
-      [-42, 54]
+      [-148, 60.4],  // 接格物路与理科楼过街口
+      [-88, 60.4],   // 校训塔同心圆广场中心
+      [-32, 54],     // 图书馆南广场西侧
+      [2, 52]        // 图书馆礼仪大台阶前
+    ]
+  },
+  {
+    id: 'lake-east-walk',
+    name: '至善湖东岸（图书馆西岸）书香滨水步道',
+    enName: 'Library West Shore Promenade',
+    type: 'warm_plaza_walk',
+    width: 8.8,
+    hasCurb: true,
+    points: [
+      [-62, 56],     // 校训塔东连廊北口
+      [-64, 16],     // 图书馆西侧亲水广场南段
+      [-66, -19],    // 博雅桥东桥头集散广场（核心节点！）
+      [-61, -54],    // 图书馆西北角荷花湾口
+      [-58, -94]     // 至善湖东北湾步道
+    ]
+  },
+  {
+    id: 'lake-north-overpass-walk',
+    name: '至善湖北岸—图书馆北—商中天桥连接步道',
+    enName: 'Zhishan North to Overpass Walk',
+    type: 'campus_walkway',
+    width: 7.8,
+    hasCurb: true,
+    points: [
+      [-158, -118],  // 至善湖西北桃李园口
+      [-118, -124],  // 跨合益围涌连湖水口石拱小涵桥
+      [-76, -112],   // 至善湖东北岸观景口
+      [-48, -62],    // 图书馆西北绿荫转角
+      [8, -54],      // 图书馆北侧硬质漫步广场
+      [58, -42],     // 图书馆东北单车港湾与树阵
+      [89, -15]      // 直达中环西路商中过街天桥南梯道口
+    ]
+  },
+  {
+    id: 'lake-ring-west-walk',
+    name: '至善湖西岸（德馨亭—桃李园）环湖碧道',
+    enName: 'Zhishan West Shore Dexin Walk',
+    type: 'campus_walkway',
+    width: 6.4,
+    hasCurb: true,
+    points: [
+      [-158, -118],  // 北接桃李园路口
+      [-152, -84],   // 西北自然景石曲岸
+      [-146, -54],   // 德馨亭北侧林荫岸线
+      [-133, -33],   // 德馨亭临水岬角小广场（“博雅桥边、德馨亭上”）
+      [-131, -21],   // 博雅桥西桥头广场
+      [-142, 8],     // 西南岸垂榕水湾
+      [-126, 40],    // 孔子圣像人文广场
+      [-88, 34],     // 校训塔北侧临湖观景平台（一塔湖图机位）
+      [-62, 42]      // 闭合回图书馆西岸滨水步道（360°完整环湖慢行闭环！）
+    ]
+  },
+  {
+    id: 'boya-science-connector',
+    name: '博雅桥西口—理科南北楼学术连通道',
+    enName: 'Boya Bridge to Science Cluster Walk',
+    type: 'warm_plaza_walk',
+    width: 9.2,
+    hasCurb: true,
+    points: [
+      [-131, -21],   // 博雅桥西桥头广场
+      [-164, -22],   // 跨越格物路斑马线
+      [-186, 4],     // 理科北楼东入口前广场
+      [-216, 86]     // 贯穿理科北楼与理科南楼中央合院
+    ]
+  },
+  {
+    id: 'library-east-annex-walk',
+    name: '图书馆东翼—副楼校史馆—商中天桥东步道',
+    enName: 'Library East & Annex Promenade',
+    type: 'warm_plaza_walk',
+    width: 8.6,
+    hasCurb: true,
+    points: [
+      [48, 84],      // 图书馆南广场东侧
+      [58, 34],      // 主馆与副楼（校史馆）之间学术内院
+      [68, -8],      // 图书馆东门广场
+      [89, -15]      // 汇入商中过街天桥南桥头广场
+    ]
+  },
+  {
+    id: 'overpass-commercial-spine',
+    name: '天桥北口—广大商业中心中央步行主街',
+    enName: 'Overpass to Commercial Center Spine',
+    type: 'warm_plaza_walk',
+    width: 14.0,
+    hasCurb: true,
+    points: [
+      [118, -56],    // 商中过街天桥北落地桥头大广场
+      [176, -68],    // 广大商中西KFC旋转圆楼入口广场
+      [230, -89],    // 广大商业中心中央露天美食内院
+      [278, -148],   // 商中北出口
+      [318, -214]    // 直通菊苑饭堂南门集散广场
+    ]
+  },
+  {
+    id: 'science-courtyard-axis',
+    name: '理科南楼—理科北楼合院连廊步道',
+    enName: 'Science South-North Courtyard Walk',
+    type: 'campus_walkway',
+    width: 10.0,
+    hasCurb: true,
+    isCurveSmooth: false,
+    points: [
+      [-282, 86],    // 西接环校西路
+      [-208, 86],    // 理南与理北架空连廊正下方硬质通道
+      [-146, 86]     // 东接格物路与校训塔广场西口
+    ]
+  },
+  {
+    id: 'science-west-lab-walk',
+    name: '理学实验楼—电信计算机楼科研连道',
+    enName: 'Science Lab to EIC Walk',
+    type: 'campus_walkway',
+    width: 8.2,
+    hasCurb: true,
+    points: [
+      [-328, 36],    // 接至善北路西门段
+      [-304, -52],   // 理学实验楼东门广场
+      [-238, -96],   // 电信与计算机双子楼中央连廊广场
+      [-165, -172]   // 直通2024新建创新大楼南入口广场
     ]
   },
   {
@@ -498,13 +609,13 @@ export const CAMPUS_ROADS: RoadPolyline[] = [
     name: '文清—文新庭院步道',
     enName: 'Wenqing-Wenxin Courtyard Walk',
     type: 'campus_walkway',
-    width: 7.6,
+    width: 8.8,
     hasCurb: true,
     isCurveSmooth: false,
     points: [
-      [210, 142],    // 接至善北路
-      [210, 240],    // 交博学中街
-      [210, 344]     // 接环校南路（文清楼与文新楼之间）
+      [210, 142],
+      [210, 240],
+      [210, 344]
     ]
   },
   {
@@ -512,39 +623,27 @@ export const CAMPUS_ROADS: RoadPolyline[] = [
     name: '文新—文逸庭院步道',
     enName: 'Wenxin-Wenyi Courtyard Walk',
     type: 'campus_walkway',
-    width: 7.6,
+    width: 8.8,
     hasCurb: true,
     isCurveSmooth: false,
     points: [
-      [340, 146],    // 文俊西与文俊东之间接至善北路
-      [340, 246],    // 交博学中街
-      [356, 362]     // 文新与文逸之间接环校南路
+      [340, 146],
+      [340, 246],
+      [356, 362]
     ]
   },
   {
-    id: 'clinic-front-walk',
-    name: '校医室（门诊部）入户支道',
-    enName: 'Campus Clinic Entrance Walk',
-    type: 'campus_walkway',
-    width: 8.2,
-    hasCurb: true,
-    isCurveSmooth: false,
-    points: [
-      [422, -142],
-      [422, -158]
-    ]
-  },
-  {
-    id: 'boya-south-walk',
-    name: '博雅桥南引桥接驳步道',
-    enName: 'Boya Overpass South Walk',
-    type: 'campus_walkway',
-    width: 7.6,
+    id: 'wenyuan-wenji-walk',
+    name: '文渊楼—文济楼—演艺中心学术步道',
+    enName: 'Wenyuan-Wenji Smart Campus Walk',
+    type: 'warm_plaza_walk',
+    width: 9.0,
     hasCurb: true,
     points: [
-      [48, 84],
-      [74, 28],
-      [89, -12]
+      [496, 110],
+      [568, 172],    // 文渊楼与文济楼二层连廊内院
+      [552, 240],    // 交博学中街
+      [548, 312]     // 演艺中心北侧疏散广场
     ]
   },
   {
@@ -552,68 +651,143 @@ export const CAMPUS_ROADS: RoadPolyline[] = [
     name: '东天桥文俊楼接驳步道',
     enName: 'East Overpass South Walk',
     type: 'campus_walkway',
-    width: 7.2,
+    width: 8.2,
     hasCurb: true,
     points: [
       [340, 146],
       [382, 108],
       [381, 68]
     ]
+  },
+  {
+    id: 'clinic-front-walk',
+    name: '校医室（门诊部）无障碍入户支道',
+    enName: 'Campus Clinic Entrance Walk',
+    type: 'campus_walkway',
+    width: 9.2,
+    hasCurb: true,
+    isCurveSmooth: false,
+    points: [
+      [426, -142],
+      [426, -172]
+    ]
+  },
+  {
+    id: 'juyuan-courtyard-walk',
+    name: '菊苑U型宿舍组团中心林荫步街',
+    enName: 'Juyuan Dorm Cluster Walk',
+    type: 'campus_walkway',
+    width: 8.4,
+    hasCurb: true,
+    isCurveSmooth: false,
+    points: [
+      [174, -293],   // 西接红棉路
+      [285, -293],   // 贯穿菊苑1-6栋U型合院组团中心
+      [392, -293]    // 东接菊兰中街
+    ]
+  },
+  {
+    id: 'lanyuan-courtyard-walk',
+    name: '兰苑U型宿舍组团中心林荫步街',
+    enName: 'Lanyuan Dorm Cluster Walk',
+    type: 'campus_walkway',
+    width: 8.4,
+    hasCurb: true,
+    isCurveSmooth: false,
+    points: [
+      [392, -268],   // 西接菊兰中街
+      [521, -268],   // 贯穿兰苑组团中心
+      [582, -210]    // 直达兰苑饭堂北集散广场
+    ]
+  },
+  {
+    id: 'zhuyuan-courtyard-walk',
+    name: '竹苑U型宿舍组团中心步街',
+    enName: 'Zhuyuan Dorm Cluster Walk',
+    type: 'campus_walkway',
+    width: 8.2,
+    hasCurb: true,
+    isCurveSmooth: false,
+    points: [
+      [408, -142],   // 北接广大路与校医室对面
+      [408, -58],    // 贯穿竹苑U型合院组团中心
+      [382, 22]      // 南接学2门与东天桥北口
+    ]
+  },
+  {
+    id: 'meiyuan-courtyard-walk',
+    name: '梅苑宿舍组团至梅苑饭堂步街',
+    enName: 'Meiyuan Dorm Cluster Walk',
+    type: 'campus_walkway',
+    width: 8.4,
+    hasCurb: true,
+    points: [
+      [510, -56],    // 西接竹梅中街
+      [624, -48],    // 贯穿梅苑经典U型楼与2024新建高层公寓之间
+      [748, -24],    // 跨环校东路斑马线
+      [796, -21]     // 直达梅苑饭堂西门广场
+    ]
   }
 ];
 
 /**
- * 18 处真实路口人行横道斑马线与停止线
+ * 22 处真实路口人行横道斑马线与停止线（新增博雅桥西口过格物路、校训塔东口、图书馆副楼口及商中口斑马线）
  */
 export const CAMPUS_CROSSWALKS: CrosswalkDef[] = [
-  { x: 22, z: 434, width: 11.2, length: 4.8, rotY: 1.54 },    // 正门内环校南路横道
-  { x: 15, z: 502, width: 20.5, length: 5.5, rotY: 1.55 },    // 外环西路正门过街横道
-  { x: -476, z: 48, width: 20.5, length: 5.2, rotY: 0.14 },   // 外环西路西门过街横道
-  { x: 2, z: 83, width: 10.4, length: 4.6, rotY: 1.54 },      // 图书馆南广场横道
-  { x: 84, z: -47, width: 32.0, length: 5.8, rotY: 1.15 },    // 中环西路博雅桥侧地面斑马线
-  { x: 372, z: 45, width: 32.0, length: 5.8, rotY: 1.44 },    // 中环西路学2门（工行门）过街斑马线
-  { x: 760, z: 82, width: 32.0, length: 5.8, rotY: 1.48 },    // 中环西路东口（南1门去梅苑）过街斑马线
-  { x: 132, z: -84, width: 12.2, length: 4.6, rotY: -0.35 },  // 红棉路广大商中西口横道
-  { x: 225, z: -172, width: 13.2, length: 4.6, rotY: 1.45 },  // 广大路商中北与菊苑饭堂横道
-  { x: 392, z: -142, width: 13.2, length: 4.6, rotY: 1.56 },  // 广大路快递驿站/竹苑横道
-  { x: 510, z: -142, width: 13.2, length: 4.6, rotY: 1.56 },  // 广大路兰苑饭堂南/竹梅街横道
-  { x: 605, z: -158, width: 13.2, length: 4.6, rotY: 1.38 },  // 广大路兰苑饭堂东横道
-  { x: 748, z: -22, width: 11.2, length: 4.6, rotY: 0.08 },   // 环校东路梅苑饭堂门前横道
-  { x: 168, z: -382, width: 12.2, length: 4.6, rotY: 1.55 },  // 何世杰体育馆南广场横道
-  { x: -45, z: -358, width: 11.2, length: 4.6, rotY: 1.56 },  // 北区田径场南大门横道
-  { x: -132, z: 88, width: 10.4, length: 4.5, rotY: 0.0 },    // 格物路理科南北楼路口横道
-  { x: 210, z: 344, width: 11.2, length: 4.5, rotY: 1.56 },   // 环校南路文清/文新路口横道
-  { x: 545, z: 410, width: 11.2, length: 4.6, rotY: 1.42 }    // 环校南路演艺中心前横道
+  { x: 22, z: 434, width: 11.8, length: 4.8, rotY: 1.54 },
+  { x: 15, z: 502, width: 20.8, length: 5.5, rotY: 1.55 },
+  { x: -476, z: 48, width: 20.8, length: 5.2, rotY: 0.14 },
+  { x: 2, z: 84, width: 11.2, length: 4.8, rotY: 1.54 },      // 图书馆南广场中轴横道
+  { x: -44, z: 85, width: 11.2, length: 4.6, rotY: 1.52 },    // 校训塔—图书馆西广场横道
+  { x: 52, z: 84, width: 11.2, length: 4.6, rotY: 1.54 },     // 图书馆副楼—红色文化长廊横道
+  { x: -164, z: -22, width: 11.2, length: 4.8, rotY: 0.04 },  // 博雅桥西口/德馨亭通往理科北楼过格物路斑马线！
+  { x: -147, z: 78, width: 11.2, length: 4.8, rotY: 0.05 },   // 校训塔西口通往理南理北合院过格物路斑马线！
+  { x: 84, z: -47, width: 32.0, length: 5.8, rotY: 1.15 },
+  { x: 372, z: 45, width: 32.0, length: 5.8, rotY: 1.44 },
+  { x: 760, z: 82, width: 32.0, length: 5.8, rotY: 1.48 },
+  { x: 132, z: -84, width: 12.6, length: 4.8, rotY: -0.35 },  // 商中天桥北口过红棉路去商业中心横道
+  { x: 156, z: -34, width: 10.6, length: 4.6, rotY: 0.92 },   // 商中南街步行入口横道
+  { x: 225, z: -172, width: 13.6, length: 4.8, rotY: 1.45 },
+  { x: 392, z: -142, width: 13.6, length: 4.8, rotY: 1.56 },
+  { x: 510, z: -142, width: 13.6, length: 4.8, rotY: 1.56 },
+  { x: 605, z: -158, width: 13.6, length: 4.8, rotY: 1.38 },
+  { x: 748, z: -22, width: 11.6, length: 4.8, rotY: 0.08 },
+  { x: 168, z: -382, width: 12.6, length: 4.8, rotY: 1.55 },
+  { x: -45, z: -358, width: 11.6, length: 4.8, rotY: 1.56 },
+  { x: 210, z: 344, width: 11.8, length: 4.6, rotY: 1.56 },
+  { x: 545, z: 410, width: 11.8, length: 4.8, rotY: 1.42 }
 ];
 
 /**
- * 10 处校内主干道黑黄橡胶减速带（高校慢行交通真实细节）
+ * 10 处校内主干道黑黄橡胶减速带
  */
 export const CAMPUS_SPEED_BUMPS: SpeedBumpDef[] = [
-  { x: -12, z: 431, width: 10.6, rotY: 1.45 },
-  { x: 62, z: 424, width: 10.6, rotY: 1.32 },
-  { x: -368, z: 54, width: 10.2, rotY: 1.24 },
-  { x: 146, z: -118, width: 12.6, rotY: -0.42 },
-  { x: 354, z: -152, width: 12.6, rotY: 1.35 },
-  { x: 568, z: -150, width: 12.6, rotY: 1.42 },
-  { x: 172, z: -250, width: 11.6, rotY: 0.12 },
-  { x: -132, z: 178, width: 9.8, rotY: 0.0 },
-  { x: -85, z: -120, width: 9.8, rotY: 0.05 },
-  { x: 750, z: 18, width: 10.6, rotY: 0.2 }
+  { x: -12, z: 431, width: 11.0, rotY: 1.45 },
+  { x: 62, z: 424, width: 11.0, rotY: 1.32 },
+  { x: -368, z: 54, width: 10.6, rotY: 1.24 },
+  { x: 146, z: -118, width: 13.0, rotY: -0.42 },
+  { x: 354, z: -152, width: 13.0, rotY: 1.35 },
+  { x: 568, z: -150, width: 13.0, rotY: 1.42 },
+  { x: 172, z: -250, width: 12.0, rotY: 0.12 },
+  { x: -139, z: 178, width: 10.6, rotY: 0.0 },
+  { x: -85, z: -138, width: 10.6, rotY: 0.35 },
+  { x: 750, z: 18, width: 11.0, rotY: 0.2 }
 ];
 
 /**
- * 14 座广州大学国标蓝白校道路名牌与校园指路牌
+ * 16 座广州大学国标蓝白校道路名牌与核心景观指路牌（新增博雅桥东桥头与德馨亭西岸导视牌）
  */
 export const CAMPUS_ROAD_SIGNS: RoadSignDef[] = [
   { x: 34, z: 428, rotY: 0.1, roadName: '环校南路', enName: 'South Campus Ring Rd', dirHint: '← 行政西楼 · 图书馆广场 · 文清楼 →' },
-  { x: -12, z: 76, rotY: 0.05, roadName: '至善北路', enName: 'Zhishan North Ave', dirHint: '← 校训塔/至善湖 · 图书馆 · 文俊楼 →' },
+  { x: -14, z: 76, rotY: 0.05, roadName: '至善北路', enName: 'Zhishan North Ave', dirHint: '← 校训塔/至善湖 · 图书馆 · 红色长廊 →' },
+  { x: -64, z: -10, rotY: -1.48, roadName: '环湖碧道', enName: 'Zhishan Lakeside Walk', dirHint: '← 校训塔广场 · 博雅桥/德馨亭 · 图书馆 →' },
+  { x: -154, z: -15, rotY: 1.52, roadName: '格物路', enName: 'Gewu Science Ave', dirHint: '← 创新大楼/理北 · 德馨亭/博雅桥 →' },
   { x: -140, z: 84, rotY: 0.65, roadName: '格物路', enName: 'Gewu Science Ave', dirHint: '← 至善湖/理科北楼 · 行政西楼 →' },
   { x: -392, z: 46, rotY: 1.2, roadName: '环校西路', enName: 'West Campus Ring Rd', dirHint: '← 北区田径场 · 西门 · 理科南楼 →' },
   { x: -84, z: -178, rotY: -0.9, roadName: '格物路', enName: 'Gewu Science Ave', dirHint: '← 北区田径场 · 创新大楼 · 至善湖 →' },
   { x: 217, z: 248, rotY: -0.4, roadName: '博学中街', enName: 'Boxue Humanities St', dirHint: '← 行政东楼 · 文清/文新 · 文渊楼 →' },
   { x: 538, z: 404, rotY: 0.15, roadName: '环校南路', enName: 'South Campus Ring Rd', dirHint: '← 文逸楼 · 演艺中心 · 南1门 →' },
-  { x: 128, z: -64, rotY: 0.55, roadName: '广大路', enName: 'Guangda Ave', dirHint: '← 博雅桥/图书馆 · 广大商中/四苑 →' },
+  { x: 128, z: -64, rotY: 0.55, roadName: '广大路', enName: 'Guangda Ave', dirHint: '← 商中天桥/图书馆 · 广大商中/四苑 →' },
   { x: 146, z: -102, rotY: 1.15, roadName: '红棉路', enName: 'Hongmian Rd', dirHint: '← 广大商中 · 菊苑/何世杰体育馆 →' },
   { x: 402, z: -134, rotY: 0.12, roadName: '广大路', enName: 'Guangda Ave', dirHint: '← 广大商中/菊苑饭堂 · 校医室/兰苑 →' },
   { x: 502, z: -134, rotY: 0.35, roadName: '竹梅中街', enName: 'Zhumei Central St', dirHint: '← 竹苑宿舍 · 兰苑饭堂 · 梅苑宿舍 →' },
@@ -623,7 +797,7 @@ export const CAMPUS_ROAD_SIGNS: RoadSignDef[] = [
 ];
 
 /**
- * 4 座大学城环线公交港湾候车站亭（383路 / 番202路 / 大学城环线1、2线）
+ * 4 座大学城环线公交港湾候车站亭
  */
 export const CAMPUS_BUS_STOPS: BusStopDef[] = [
   { x: 64, z: -52, rotY: 0.92, stationName: '广大站（中环西路）', routesLabel: '大学城环线1/2 · 番202 · 383路' },
@@ -633,7 +807,7 @@ export const CAMPUS_BUS_STOPS: BusStopDef[] = [
 ];
 
 /**
- * 经过验证的校园步行导航拓扑图 (A* Pathfinding Graph — 100% 沿真实校道中心线布点)
+ * 经过验证的校园步行导航拓扑图（新增跨至善湖【博雅桥—德馨亭】直通理科楼区快捷人文路径！）
  */
 export interface NavNode {
   id: string;
@@ -650,12 +824,14 @@ export const NAV_NODES: NavNode[] = [
   { id: 'n_plaza_south', x: 8, z: 215, label: '图书馆中心广场南' },
   { id: 'n_plaza_north', x: 3, z: 85, label: '图书馆中心广场北' },
   { id: 'n_lib_front', x: 1, z: 54, label: '图书馆南大台阶' },
-  { id: 'n_lake_east', x: -63, z: 0, label: '至善湖东岸（图书馆西）' },
-  { id: 'n_lake_nw', x: -124, z: -108, label: '至善湖西北（桃李园/德馨亭）' },
-  { id: 'n_lib_north', x: 6, z: -54, label: '至善湖—博雅桥书香步道' },
-  { id: 'n_lib_east', x: 72, z: 68 },
-  { id: 'n_boya_sw', x: 88, z: -14, label: '博雅桥教学区端' },
-  { id: 'n_boya_ne', x: 118, z: -56, label: '博雅桥生活区端' },
+  { id: 'n_lake_east', x: -66, z: -19, label: '博雅桥东桥头（图书馆西岸）' },
+  { id: 'n_boya_lake_west', x: -131, z: -21, label: '博雅桥西桥头（德馨亭畔）' },
+  { id: 'n_dexin', x: -133, z: -33, label: '德馨亭观景平台' },
+  { id: 'n_lake_nw', x: -124, z: -118, label: '至善湖西北（桃李园）' },
+  { id: 'n_lib_north', x: 8, z: -54, label: '图书馆北漫步道' },
+  { id: 'n_lib_east', x: 66, z: 34, label: '图书馆—副楼学术内院' },
+  { id: 'n_boya_sw', x: 89, z: -15, label: '商中天桥教学区端' },
+  { id: 'n_boya_ne', x: 118, z: -56, label: '商中天桥生活区端' },
   { id: 'n_comm_west', x: 142, z: -115, label: '广大商中西路口' },
   { id: 'n_comm_south', x: 195, z: -12, label: '广大商中南门' },
   { id: 'n_comm_north', x: 225, z: -172, label: '广大商中北口' },
@@ -664,7 +840,7 @@ export const NAV_NODES: NavNode[] = [
   { id: 'n_zhuyuan_gate', x: 378, z: 24, label: '学2门/东天桥北' },
   { id: 'n_east_bridge_s', x: 382, z: 72, label: '东天桥教学区端' },
   { id: 'n_julan_s', x: 392, z: -142, label: '广大路/菊兰街口' },
-  { id: 'n_clinic_front', x: 422, z: -146, label: '校医室（门诊部）门前' },
+  { id: 'n_clinic_front', x: 426, z: -146, label: '校医室（门诊部）门前' },
   { id: 'n_zhumei_n', x: 510, z: -142, label: '兰苑饭堂南路口' },
   { id: 'n_zhumei_mid', x: 510, z: -60, label: '竹苑/梅苑中街' },
   { id: 'n_lanyuan_e', x: 635, z: -165, label: '兰苑饭堂东口' },
@@ -689,8 +865,8 @@ export const NAV_NODES: NavNode[] = [
   { id: 'n_gewu_s', x: -138, z: 220, label: '行政西楼西口' },
   { id: 'n_sci_south', x: -140, z: 142, label: '理科南楼东' },
   { id: 'n_sci_cross', x: -148, z: 78 },
-  { id: 'n_sci_north', x: -159, z: 32, label: '理科北楼东/至善湖西' },
-  { id: 'n_lake_west', x: -164, z: -42, label: '至善湖西岸口' },
+  { id: 'n_sci_north', x: -164, z: -22, label: '理科北楼东/博雅桥西过街口' },
+  { id: 'n_lake_west', x: -165, z: -56, label: '至善湖西岸格物道' },
   { id: 'n_west_gate', x: -404, z: 38, label: '西门内广场' },
   { id: 'n_sci_lab', x: -298, z: -52, label: '理学实验楼南' },
   { id: 'n_elec_comp', x: -342, z: -138, label: '电信计算机楼西' },
@@ -702,7 +878,6 @@ export const NAV_NODES: NavNode[] = [
 ];
 
 export const NAV_EDGES: Array<[string, string]> = [
-  // 图书馆中心广场、钟楼与至善湖环线
   ['n_gate_main', 'n_south_plaza'],
   ['n_south_plaza', 'n_admin_plaza'],
   ['n_admin_plaza', 'n_plaza_south'],
@@ -711,15 +886,19 @@ export const NAV_EDGES: Array<[string, string]> = [
   ['n_plaza_north', 'n_tower'],
   ['n_lib_front', 'n_tower'],
   ['n_tower', 'n_lake_east'],
+  ['n_lib_front', 'n_lake_east'],
+  ['n_lake_east', 'n_boya_lake_west'], // 跨越至善湖【博雅桥】直达西岸德馨亭与理科楼区！
+  ['n_boya_lake_west', 'n_dexin'],
+  ['n_boya_lake_west', 'n_sci_north'],
+  ['n_dexin', 'n_lake_west'],
   ['n_lake_east', 'n_lib_north'],
   ['n_lib_north', 'n_lake_nw'],
   ['n_lib_north', 'n_boya_sw'],
   ['n_tower', 'n_sci_cross'],
   ['n_lib_front', 'n_lib_east'],
   ['n_lib_east', 'n_boya_sw'],
-  ['n_boya_sw', 'n_boya_ne'], // 跨越博雅桥
+  ['n_boya_sw', 'n_boya_ne'], // 跨越中环西路商中过街天桥
 
-  // 生活区：广大路、红棉路、校医室、菊兰街、竹梅街、环校东路
   ['n_boya_ne', 'n_comm_west'],
   ['n_boya_ne', 'n_comm_south'],
   ['n_comm_west', 'n_comm_north'],
@@ -743,12 +922,10 @@ export const NAV_EDGES: Array<[string, string]> = [
   ['n_parcel_n', 'n_lanyuan_n'],
   ['n_lanyuan_n', 'n_ring_ne'],
 
-  // 东侧过街天桥（文俊东 ↔ 竹苑学2门）
   ['n_zhuyuan_gate', 'n_east_bridge_s'],
   ['n_east_bridge_s', 'n_wenjun_n'],
   ['n_east_bridge_s', 'n_wenyuan_n'],
 
-  // 文科教学区路网
   ['n_gate_main', 'n_wenqing_s'],
   ['n_wenqing_s', 'n_wenxin_s'],
   ['n_wenxin_s', 'n_wenyi_s'],
@@ -766,7 +943,6 @@ export const NAV_EDGES: Array<[string, string]> = [
   ['n_wenji_n', 'n_south1_gate'],
   ['n_hum_e_mid', 'n_music_e'],
 
-  // 理工科研与体育西区路网
   ['n_plaza_south', 'n_gewu_s'],
   ['n_gate_main', 'n_gewu_s'],
   ['n_gewu_s', 'n_sci_south'],

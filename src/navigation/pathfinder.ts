@@ -94,15 +94,22 @@ export function computeCampusRoute(fromBuildingId: string, toBuildingId: string)
     const n = NODE_MAP.get(nid)!;
     const prevId = i > 0 ? nodeChain[i - 1] : '';
 
-    const isBoya =
+    const isLakeBoya =
+      (prevId === 'n_lake_east' && nid === 'n_boya_lake_west') ||
+      (prevId === 'n_boya_lake_west' && nid === 'n_lake_east');
+    const isOverpass =
       (prevId === 'n_boya_sw' && nid === 'n_boya_ne') ||
       (prevId === 'n_boya_ne' && nid === 'n_boya_sw');
     const isEastBridge =
       (prevId === 'n_zhuyuan_gate' && nid === 'n_east_bridge_s') ||
       (prevId === 'n_east_bridge_s' && nid === 'n_zhuyuan_gate');
 
-    if (isBoya || isEastBridge) {
-      if (isBoya) passesBoya = true;
+    if (isLakeBoya) {
+      passesBoya = true;
+      const prevN = NODE_MAP.get(prevId)!;
+      pts.push(new THREE.Vector3((prevN.x + n.x) * 0.5, 2.05, (prevN.z + n.z) * 0.5));
+    } else if (isOverpass || isEastBridge) {
+      if (isOverpass) passesBoya = true;
       const prevN = NODE_MAP.get(prevId)!;
       pts.push(new THREE.Vector3((prevN.x + n.x) * 0.5, 7.1, (prevN.z + n.z) * 0.5));
     }

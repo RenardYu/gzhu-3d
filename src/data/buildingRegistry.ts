@@ -149,34 +149,74 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
   {
     id: 'zhishan-lake',
     code: 'LND-01',
-    name: '至善湖（图书馆西湖景 / 德馨亭 / 孔子圣像）',
+    name: '至善湖 / 中心湖（一塔湖图核心水系 · 连合益围涌）',
     shortName: '至善湖',
-    englishName: 'Zhishan Lake & Dexin Pavilion',
+    englishName: 'Zhishan Central Lake',
     zone: 'central_landmark',
     zoneLabel: '标志性建筑',
     gcj02: { lng: 113.369305, lat: 23.040908 },
     rotationY: TEACHING_AXIS_ANGLE,
-    dimensions: { length: 86, width: 124, height: 6.2, floors: 1 },
+    dimensions: { length: 92, width: 164, height: 4.5, floors: 1 },
     architecture: {
-      footprintType: '南北向有机曲线生态湖体 + 东西折线亲水栈桥 + 西北岸德馨亭/桃李园 + 西南岸孔子圣像',
-      facadeMaterial: '花岗岩叠级驳岸石、柚木亲水栈桥、深碧自然水体',
-      facadeColors: ['#cfc9be', '#1c4a52', '#7c5a3e'],
+      footprintType: '非规则多湾有机生态湖体（东岸图书馆书香折岸 + 中腰博雅桥收窄段 + 西岸德馨亭岬角 + 北端合益围涌连通水口 + 南岸映塔湾）',
+      facadeMaterial: '双层花岗岩与青石水位驳岸、近岸浅水石滩过渡带、天空反射蔚蓝/蓝绿深浅渐变水体、360°环湖透水砖碧道',
+      facadeColors: ['#cfc9be', '#1b5f92', '#388bb3'],
       windowPattern: '无',
-      roofStructure: '湖畔六角攒尖重檐景亭（德馨亭）',
-      signatureFeatures: ['坐落于图书馆西侧、校训塔北侧、理科北楼东侧', '湖畔德馨亭、桃李园、孔子圣像与黑天鹅', '北接至善湖—博雅桥林荫步道']
+      roofStructure: '开敞生态景观湖面配亲水观景平台与石质望柱护栏',
+      signatureFeatures: [
+        '与校训塔、图书馆共同构成广州大学著名景观“一塔湖图”',
+        '非规则自然多湾岸线北连合益围涌生态水系，告别规则圆弧示意水面',
+        '博雅桥横跨湖腰东西两岸，西岸岬角紧邻德馨亭与黑天鹅栖息湾'
+      ]
     },
     precisionStage: 5,
     confidence: 'VERIFIED',
     sources: [
-      'Google Maps 地理水系核验（黄埔涌水系 / 桃李园 113.36915,23.04135 / 孔子圣像 113.36925,23.04015）',
-      '广州大学新闻网/招生动态《图书馆旁边的博雅桥和至善湖》《至善湖到博雅桥的那段路》',
-      '维基共享资源《School Motto Tower & Zhishan Lake》与广大师生实景方位校准'
+      '广州大学官网《校园风景·中心湖/一塔湖图全景》与人民网《合益围涌流经广大教学区与中心湖相连》',
+      '广州大学电信学院/管理学院官方报道《图书馆旁边的博雅桥和至善湖》《路过德馨亭，踏上博雅桥》',
+      '维基共享资源《School Motto Tower & Zhishan Lake 20251018》与广大师生实景方位校准'
     ],
     description:
-      '位于图书馆西侧、校训塔（钟楼）北侧、理科北楼东侧的核心生态湖体（图书馆正南侧则为开阔的图书馆中心广场）。从西北岸桃李园与德馨亭远眺，至善湖、图书馆与校训塔共同构成经典的“一塔湖图”景观。',
+      '位于图书馆西侧、校训塔（钟楼）北侧、理科楼区东侧的核心景观水体，北端与合益围涌水系自然连通。湖岸呈非规则多湾收放形态，偏蓝清澈湖水映照天空、图书馆与报时塔，构成广大学子最熟悉的“一塔湖图”核心画卷。',
     priority: 1,
-    cameraViewOffset: { x: -92, y: 52, z: -96 },
-    walkAnchorOffset: { x: 44, z: 12 }
+    cameraViewOffset: { x: -84, y: 54, z: 98 },
+    walkAnchorOffset: { x: 40, z: 16 }
+  },
+  {
+    id: 'dexin-pavilion',
+    code: 'LND-04',
+    name: '德馨亭（至善湖西岸博雅桥畔重檐六角景亭）',
+    shortName: '德馨亭',
+    englishName: 'Dexin Lakeside Pavilion',
+    zone: 'central_landmark',
+    zoneLabel: '标志性建筑',
+    gcj02: { lng: 113.369082, lat: 23.040882 },
+    rotationY: TEACHING_AXIS_ANGLE,
+    dimensions: { length: 16, width: 16, height: 8.4, floors: 1 },
+    architecture: {
+      footprintType: '湖西岸突出石砌观景岬角 + 三级六角花岗岩须弥座 + 重檐六角攒尖古典亭 + 桥亭一体休憩平台',
+      facadeMaterial: '朱红古典圆柱、青灰琉璃筒瓦飞檐翘角、柚木美人靠鹅颈坐凳、花岗岩石桌石凳',
+      facadeColors: ['#82282a', '#353e47', '#cfc9be'],
+      windowPattern: '四面开敞临水凭栏，重檐之间设古典镂空花格',
+      roofStructure: '重檐六角攒尖飞檐瓦顶 + 鎏金宝顶 + “德馨亭”金字匾额',
+      signatureFeatures: [
+        '紧邻博雅桥西桥头湖岸岬角，构成“博雅桥边、德馨亭上”经典桥亭景观节点',
+        '亭名取自《陋室铭》“惟吾德馨”，东望博雅桥与图书馆西翼',
+        '周边设临水石桌石凳读书平台、黄蜡石景石花坛与浓荫古榕'
+      ]
+    },
+    precisionStage: 5,
+    confidence: 'VERIFIED',
+    sources: [
+      '广州大学本科招生网《“德馨亭”惟吾德馨，“博雅桥”宁静致远》《博雅桥边、德馨亭上》',
+      '广州大学管理学院官方报道《走过红色长廊，路过德馨亭，踏上博雅桥》',
+      'Wikimedia Commons《Dexin Pavilion, HEMC Campus, Guangzhou University 20251018-A/B.jpg》'
+    ],
+    description:
+      '坐落于至善湖西岸、紧邻博雅桥西桥头的突出临水岬角之上，为古典重檐六角攒尖顶景亭，取“惟吾德馨”之意，与博雅桥共同组成至善湖核心人文景观节点。',
+    priority: 1,
+    cameraViewOffset: { x: 40, y: 20, z: 44 },
+    walkAnchorOffset: { x: 8, z: 8 }
   },
   {
     id: 'admin-west',
@@ -861,35 +901,71 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
     walkAnchorOffset: { x: 35, z: 40 }
   },
 
-  // ==================== 5. 交通枢纽地标：博雅桥 & 校门 ====================
+  // ==================== 5. 景观与交通桥梁地标：博雅桥、商中天桥 & 校门 ====================
   {
     id: 'boya-bridge',
-    code: 'INF-BY',
-    name: '博雅桥（中环西路主过街人行天桥）',
+    code: 'LND-05',
+    name: '博雅桥（跨至善湖东西两岸核心景观桥）',
     shortName: '博雅桥',
-    englishName: 'Boya Pedestrian Overpass',
+    englishName: 'Boya Lake Bridge',
+    zone: 'central_landmark',
+    zoneLabel: '标志性建筑',
+    gcj02: { lng: 113.369382, lat: 23.040762 },
+    rotationY: 0.04,
+    dimensions: { length: 58, width: 9.0, height: 4.2, floors: 1 },
+    architecture: {
+      footprintType: '横跨至善湖中腰收窄段的五跨微拱景观梁桥 + 桥心两侧外挑凭栏观景台 + 东西花岗岩桥头广场',
+      facadeMaterial: '花岗岩分水桥墩 + 50条横向密排主梁肋架 + 石材镶边柚木桥面 + 雕花石质望柱栏杆与古典桥灯',
+      facadeColors: ['#cfc9be', '#78563a', '#353e47'],
+      windowPattern: '无',
+      roofStructure: '开敞微拱景观步桥配桥头题名石碑',
+      signatureFeatures: [
+        '连接图书馆西岸书香广场与理科楼区东岸（西桥头紧邻德馨亭）',
+        '还原广大后勤处披露“博雅桥50条主梁”真实密肋横梁构造',
+        '桥心设双侧观景平台，凭栏可赏黑天鹅与“一塔湖图”全景'
+      ]
+    },
+    precisionStage: 5,
+    confidence: 'VERIFIED',
+    sources: [
+      '广州大学后勤服务处《博雅桥50条主梁更换和桥梁加固》官方工程记录',
+      '广州大学本科招生网/管理学院《博雅桥从图书馆西岸通向理科楼区》《路过德馨亭，踏上博雅桥》',
+      'Wikimedia Commons《Boya Bridge, HEMC Campus, Guangzhou University 20251018.jpg》'
+    ],
+    description:
+      '横跨至善湖（中心湖）东西两岸的核心人文景观桥，东起图书馆西岸滨水广场，西抵德馨亭与格物路理科楼区。全桥采用五跨微拱花岗岩墩与50条主梁密肋构造，是广大学子往返图书馆与理科群楼、驻足赏湖的标志性节点。',
+    priority: 1,
+    cameraViewOffset: { x: 26, y: 24, z: 48 },
+    walkAnchorOffset: { x: 28, z: 2 }
+  },
+  {
+    id: 'zhonghuan-overpass',
+    code: 'INF-ZH',
+    name: '中环西路人行天桥（图书馆—广大商中过街天桥）',
+    shortName: '商中过街天桥',
+    englishName: 'Middle Ring Commercial Overpass',
     zone: 'gate_infrastructure',
     zoneLabel: '校门与交通',
     gcj02: { lng: 113.37135, lat: 23.04088 },
     rotationY: -0.45,
     dimensions: { length: 48, width: 12, height: 8.6, floors: 1 },
     architecture: {
-      footprintType: '跨越双向八车道中环西路的38米大跨度钢箱梁景观天桥 + 两侧螺旋/折跑引桥梯道',
-      facadeMaterial: '银白氟碳喷涂异形钢箱梁 + 夹胶玻璃护栏 + 弧形遮阳顶棚',
-      facadeColors: ['#e2e6ec', '#475569', '#8da6b8'],
-      windowPattern: '两侧通透安全玻璃栏板',
-      roofStructure: '轻盈弧形张拉膜/铝板遮阳避雨廊顶',
-      signatureFeatures: ['连接图书馆教学区与商中生活区的咽喉地标', '毕业致辞高频青春记忆“象征不舍的博雅桥”']
+      footprintType: '跨越双向八车道中环西路的46米大跨度钢箱梁景观天桥 + 两侧折跑引桥梯道与桥头集散广场',
+      facadeMaterial: '银白氟碳喷涂钢箱梁 + 夹胶玻璃护栏 + 弧形遮阳顶棚 + 广州特色紫红簕杜鹃空中花廊',
+      facadeColors: ['#e2e6ec', '#475569', '#b52663'],
+      windowPattern: '两侧通透安全玻璃栏板配外挂三角梅花箱',
+      roofStructure: '轻盈弧形铝板遮阳避雨廊顶',
+      signatureFeatures: ['连接图书馆东北步道与广大商业中心南广场的跨街咽喉', '两侧盛放广州标志性紫红簕杜鹃花带']
     },
     precisionStage: 5,
     confidence: 'VERIFIED',
     sources: [
-      '广州大学2024毕业典礼官方报道《广大路的开怀畅聊…那座象征不舍的博雅桥》',
-      'Google Maps 图书馆 (113.37037, 23.04058) 至广大商业中心 (113.37245, 23.04093) 260米步行跨街路径'
+      'Google Maps 图书馆 (113.37037, 23.04058) 至广大商业中心 (113.37245, 23.04093) 跨中环西路天桥测绘',
+      '广州天桥立体绿化《簕杜鹃紫红空中花廊》实景特征'
     ],
-    description: '横跨36米宽双向八车道大学城中环西路，一头连着图书馆与求学路，一头连着广大商中与人间烟火，是广大学子每日必经的青春记忆地标。',
+    description: '横跨34米宽双向八车道大学城中环西路，南接图书馆东北集散广场，北落广大商业中心南门广场，是连接教学区与生活商业区的核心跨街通道。',
     glbAsset: './models/boya_bridge.glb',
-    priority: 1,
+    priority: 2,
     cameraViewOffset: { x: 48, y: 28, z: 54 },
     walkAnchorOffset: { x: -18, z: 16 }
   },
@@ -968,7 +1044,7 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
       roofStructure: '错落平屋顶 + 中庭采光钢构天棚',
       signatureFeatures: [
         '广州大学城两大核心商业体之一（与贝岗GOGO新天地并称）',
-        '博雅桥下桥即达南入口广场',
+        '中环西路商中过街天桥下桥即达南入口硬质商业广场',
         '首层A1028肯德基、超市、美食中心与奶茶夜宵一条街'
       ]
     },
@@ -980,7 +1056,7 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
       '维基百科《广州大学城大型商业中心主要有广州大学商业中心》'
     ],
     description:
-      '坐落于中环西路东北侧、广大路与红棉路交汇处，与图书馆仅一桥（博雅桥）之隔，集美食中心、品牌餐饮、超市、影院与生活服务于一体。',
+      '坐落于中环西路东北侧、广大路与红棉路交汇处，与图书馆隔中环西路过街天桥相望，全街区采用暖米黄砂岩商业步行街铺装，集美食中心、品牌餐饮、超市、影院与生活服务于一体。',
     priority: 1,
     cameraViewOffset: { x: 92, y: 58, z: 95 },
     walkAnchorOffset: { x: -35, z: 42 }
@@ -997,20 +1073,20 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
     rotationY: 0.05,
     dimensions: { length: 156, width: 124, height: 21.8, floors: 6 },
     architecture: {
-      footprintType: '6栋1:1真实比例南北向平行单廊板式公寓（单栋62m×16m，6层全架空层）围合园林庭院',
-      facadeMaterial: '岭南暖米白外墙砖 + 陶土红山墙剪力墙 + 玻璃阳台栏板与百叶空调机位',
-      facadeColors: ['#e3ddd1', '#9b5748', '#8da6b8'],
-      windowPattern: '每栋南立面16开间外挑生活阳台，首层3.6米通透架空层（设五室一站功能房）',
-      roofStructure: '挑檐平屋顶 + 太阳能空气能集中热水机组',
-      signatureFeatures: ['紧邻红棉路与西北2门', '下楼即达广大商中与菊苑餐厅', '单栋62米真实板式宿舍比例']
+      footprintType: '4座6层1:1真实U型三翼围合内廊合院公寓（含菊二实拍同款：开口两端双拔高挑檐平顶无窗楼梯方塔 + 院内5层高参天大榕树）',
+      facadeMaterial: '浅灰白竖贴条形瓷砖墙面 + 白色平滑梁底封板带 + 五横杆抛光不锈钢圆管内廊栏杆',
+      facadeColors: ['#e2e5e8', '#f4f6f8', '#c0c7ce'],
+      windowPattern: '内院环绕开放式不锈钢栏杆走廊、内退白门配方形深色亮子高窗与绿色安全出口灯牌，外侧立面设独立生活阳台与空调机位',
+      roofStructure: '平屋顶金属防雷矮栏 + 右翼屋顶不锈钢保温热水箱、排气管与三扇区通信基站桅杆',
+      signatureFeatures: ['基于菊二宿舍5楼一手实拍照片1:1还原U型三翼合院与双拔高楼梯方塔', '紧邻红棉路、广大商中与菊苑饭堂', '合院内设透水砖庭院铺装、花岗岩树池与单车棚']
     },
     precisionStage: 5,
     confidence: 'VERIFIED',
     sources: [
-      'Google Maps《广州大学菊苑1》精确坐标 (113.3730600, 23.0432510)',
-      '建筑学院迎新指南《西北2门近菊苑和商中》'
+      '广大学生菊二宿舍楼5楼走廊一手实景拍摄照片双视角核验',
+      'Google Maps《广州大学菊苑1》精确坐标 (113.3730600, 23.0432510) 与建筑学院迎新指南'
     ],
-    description: '位于生活区西北部红棉路旁，紧邻广大商业中心北侧，由6栋6层岭南架空层阳台公寓平行排列组成。',
+    description: '位于生活区西北部红棉路旁、紧邻广大商业中心北侧，采用广大学子熟悉的6层U型三翼围合合院式结构，浅灰白竖贴条砖配不锈钢横杆内廊、双拔高楼梯方塔及院内参天绿荫。',
     priority: 1,
     cameraViewOffset: { x: 105, y: 68, z: 105 },
     walkAnchorOffset: { x: -24, z: 66 }
@@ -1057,21 +1133,21 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
     rotationY: 0.04,
     dimensions: { length: 148, width: 112, height: 21.8, floors: 6 },
     architecture: {
-      footprintType: '5栋6层南北向平行架空层学生公寓 + 庭院园林绿道',
-      facadeMaterial: '浅暖灰与米白外墙面砖 + 竹青灰竖向山墙线条 + 阳台玻璃栏板',
-      facadeColors: ['#e0dcd2', '#4a6158', '#8da6b8'],
-      windowPattern: '6层南向连续生活阳台，首层南侧通透架空层（设“五室一站”迎新与党团活动空间）',
-      roofStructure: '平屋顶 + 太阳能热水系统',
-      signatureFeatures: ['官方核实竹苑3栋即B13栋', '靠近中环西路学2门（工行门）与广大路', '2018环境综合改造示范苑区']
+      footprintType: '4座6层U型三翼围合内廊合院学生公寓 + 首层架空层（五室一站） + 硬质院落步砖绿道',
+      facadeMaterial: '浅灰白竖贴条形瓷砖 + 白色梁底横带 + 五横杆不锈钢内廊护栏 + 竹青灰标识点缀',
+      facadeColors: ['#e2e5e8', '#4a6158', '#c0c7ce'],
+      windowPattern: '内侧U型环廊配方形亮子高窗与安全出口指示灯，外侧连续生活阳台，首层通透架空层',
+      roofStructure: '平屋顶金属防雷栏杆 + 集中太阳能空气能热水箱组',
+      signatureFeatures: ['官方核实竹苑3栋即B13栋', '靠近中环西路学2门（工行门）与广大路', 'U型合院内植高大榕树并铺设组团步道']
     },
     precisionStage: 5,
     confidence: 'VERIFIED',
     sources: [
-      'Google Maps《广州大学竹苑4》精确坐标 (113.3739230, 23.0407560)',
+      'Google Maps《广州大学竹苑4》精确坐标 (113.3739230, 23.0407560) 与广大U型宿舍实景样貌统一校准',
       '电信学院2026迎新指南《竹苑3栋(B13)南侧架空层，自驾导航学2门(工行门)》',
       '建筑学院迎新指南《东南门近梅苑和竹苑；门诊部在红棉路上(竹苑靠近广大路)》'
     ],
-    description: '位于生活区南侧、临近中环西路学2门（工行门）与广大路，包含竹苑1-5栋（如竹苑3栋B13），过天桥去文科楼上课极为便利。',
+    description: '位于生活区南侧、临近中环西路学2门（工行门）与广大路，由6层U型三翼合院公寓组团构成，过天桥前往文科楼群上课极为便利。',
     priority: 1,
     cameraViewOffset: { x: 98, y: 64, z: 102 },
     walkAnchorOffset: { x: -20, z: 58 }
@@ -1088,19 +1164,19 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
     rotationY: 0.05,
     dimensions: { length: 164, width: 126, height: 21.8, floors: 6 },
     architecture: {
-      footprintType: '6栋6层1:1标准岭南架空层板式宿舍 + 广大路北段榕轩林荫步道',
-      facadeMaterial: '米白墙砖 + 赭石红端头装饰墙 + 连续外挑阳台',
-      facadeColors: ['#e3ddd1', '#94524a', '#8da6b8'],
-      windowPattern: '16开间6层阳台窗列，首层架空共享空间与单车停放区',
-      roofStructure: '挑檐平屋顶',
-      signatureFeatures: ['广大路北段兰苑饭堂对面设榕轩小区林荫带', '生活区核心腹地组团']
+      footprintType: '4座6层U型三翼围合内廊合院学生公寓 + 广大路北段榕轩公寓与林荫步道',
+      facadeMaterial: '浅灰白竖贴条形瓷砖 + 五横杆不锈钢圆管内廊栏杆 + 外立面生活阳台',
+      facadeColors: ['#e2e5e8', '#94524a', '#c0c7ce'],
+      windowPattern: 'U型合院不锈钢内廊与拔高楼梯方塔，首层架空共享空间与单车停放硬质铺地',
+      roofStructure: '平屋顶金属防雷护栏 + 保温热水箱机组',
+      signatureFeatures: ['广大路北段兰苑饭堂对面设榕轩小区林荫带', '组团内铺设透水庭院砖与红砖步道系统']
     },
     precisionStage: 5,
     confidence: 'CROSS_CHECKED',
     sources: [
-      '由兰苑餐厅精确坐标 (113.376050, 23.042379) 及电信迎新指南《广大路北段（兰苑饭堂对面）榕轩小区一侧》锚定'
+      '由兰苑餐厅精确坐标 (113.376050, 23.042379)、电信迎新指南《榕轩小区一侧》及U型宿舍实景校准'
     ],
-    description: '位于生活区东北部广大路北段两侧，包含兰苑学生公寓群与对面的榕轩公寓组团，绿树成荫、生活气息浓郁。',
+    description: '位于生活区东北部广大路北段两侧，包含6层U型合院式兰苑公寓群与对面的榕轩公寓组团，绿树成荫、生活气息浓郁。',
     priority: 1,
     cameraViewOffset: { x: 105, y: 68, z: 108 },
     walkAnchorOffset: { x: -18, z: 66 }
@@ -1147,20 +1223,20 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
     rotationY: 0.04,
     dimensions: { length: 168, width: 124, height: 28.2, floors: 8 },
     architecture: {
-      footprintType: '5栋6层经典岭南架空公寓 + 东侧3栋2024新建8层高标准四人间/二人间公寓',
-      facadeMaterial: '米白与浅灰现代质感外墙 + 暗红梅花色系剪力墙装饰带 + 现代玻璃阳台',
-      facadeColors: ['#e3ded4', '#8e454b', '#8da6b8'],
-      windowPattern: '经典6层板楼与东侧新建8层现代高层公寓高低错落',
-      roofStructure: '平屋顶 + 太阳能集热板',
-      signatureFeatures: ['Google Maps核实梅苑10位于广大路东侧', '包含近年新建投用的3栋高标准学生公寓（2616床位）']
+      footprintType: '3座6层经典U型三翼合院公寓 + 东侧2座2024新建8层高标准四人间/二人间现代公寓',
+      facadeMaterial: '浅灰白竖贴条形瓷砖（U型老楼） + 米白与暗红现代质感墙面（8层新楼） + 不锈钢与玻璃栏杆',
+      facadeColors: ['#e2e5e8', '#8e454b', '#8da6b8'],
+      windowPattern: '经典6层U型内廊合院楼与东侧新建8层现代高层公寓高低错落，共享硬质庭院铺装',
+      roofStructure: '平屋顶防雷矮栏 + 太阳能与空气能集中热水机组',
+      signatureFeatures: ['Google Maps核实梅苑10位于广大路东侧', '涵盖经典U型合院公寓与近年新建高标准学生公寓（2616床位）']
     },
     precisionStage: 5,
     confidence: 'VERIFIED',
     sources: [
-      'Google Maps《广州大学梅苑10》精确坐标 (113.3758490, 23.0408250)',
+      'Google Maps《广州大学梅苑10》精确坐标 (113.3758490, 23.0408250) 与U型宿舍实景校准',
       '广州日报2024招生报道《大学城校区近年新建学生宿舍3栋，以4人间和2人间为主，新增床位2616个》'
     ],
-    description: '位于生活区东南部（广大路东侧至环校东路之间），既有经典的6层架空层女生/本科公寓群，也涵盖近年新建投用的高标准公寓楼。',
+    description: '位于生活区东南部（广大路东侧至环校东路之间），既有经典的6层U型三翼合院公寓群，也涵盖近年新建投用的8层高标准公寓楼。',
     priority: 1,
     cameraViewOffset: { x: 108, y: 68, z: 108 },
     walkAnchorOffset: { x: -32, z: 62 }
