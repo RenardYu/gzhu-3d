@@ -662,7 +662,6 @@ function buildBoyaLakeBridge(pbr: PbrMaterialLibrary): THREE.Group {
 
   // 3. 16 段平滑微拱桥面（中央防滑柚木栈板 + 两侧浅灰花岗岩压边石带 + 纵向钢拱边梁）
   const chordCount = 16;
-  const segLen = totalSpan / chordCount;
   for (let i = 0; i < chordCount; i++) {
     const u0 = i / chordCount;
     const u1 = (i + 1) / chordCount;
