@@ -1,0 +1,20 @@
+{
+  "name": "gzhu-3d",
+  "private": true,
+  "version": "0.1.0",
+  "description": "广州大学（大学城校区）3D 校园地图漫游系统 - Three.js + Vite + TypeScript",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.170.0",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.0"
+  }
+}

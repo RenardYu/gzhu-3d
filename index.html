@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>广州大学（大学城校区）1:1 3D 数字孪生校园系统</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="canvas-container"></div>
+      <div id="labels-layer"></div>
+
+      <!-- 顶部标题与实时 GIS 天文遥测栏 -->
+      <header class="hud-header">
+        <div class="brand-card">
+          <div class="brand-badge">GZHU</div>
+          <div class="brand-text">
+            <h1>广州大学（大学城校区）1:1 数字孪生</h1>
+            <p>番禺区大学城外环西路230号 · 庆园真三维 GIS 重建</p>
+          </div>
+        </div>
+        <button id="toggle-drawer-btn" class="icon-pill" title="展开/收起校园地理数据库与导航">
+          <span class="dot"></span>
+          <span>数字导览 & 导航</span>
+        </button>
+        <div class="telemetry-bar">
+          <span id="telemetry-coords">WGS84 23.04058°N, 113.37037°E</span>
+          <span class="sep">|</span>
+          <span id="telemetry-solar">太阳高度 61.2°</span>
+          <span class="sep">|</span>
+          <span id="telemetry-fps">60 FPS</span>
+        </div>
+      </header>
+
+      <!-- 右上角 1:1 GIS 迷你地图 -->
+      <aside class="minimap-card" aria-label="校园 GIS 平面雷达">
+        <canvas id="minimap-canvas" width="196" height="196"></canvas>
+        <div class="minimap-compass">N ▲</div>
+      </aside>
+
+      <!-- 左侧 GIS 导览与道路导航抽屉 -->
+      <aside id="landmark-drawer" class="drawer-panel">
+        <div class="drawer-header">
+          <div class="tour-section">
+            <div class="section-label">经典航拍视角 (1:1 米制)</div>
+            <div id="aerial-presets-list" class="tour-routes-list"></div>
+          </div>
+
+          <!-- 经过验证的校园道路 A* 导航 -->
+          <div class="nav-box">
+            <div class="section-label">校园真实道路步行导航</div>
+            <div class="nav-row">
+              <select id="nav-from-select" aria-label="起点建筑"></select>
+              <span class="nav-arrow">→</span>
+              <select id="nav-to-select" aria-label="终点建筑"></select>
+            </div>
+            <div class="nav-actions">
+              <button id="nav-go-btn" class="nav-btn primary">规划路线</button>
+              <button id="nav-clear-btn" class="nav-btn">清除</button>
+            </div>
+            <div id="nav-result" class="nav-result"></div>
+          </div>
+
+          <div class="search-box">
+            <input
+              id="landmark-search"
+              type="text"
+              placeholder="搜索文清楼、理北天文台、竹苑B13、商中..."
+              autocomplete="off"
+            />
+          </div>
+          <div id="category-tabs" class="category-tabs"></div>
+        </div>
+        <div id="landmark-list" class="landmark-list"></div>
+      </aside>
+
+      <!-- 建筑真实地理属性与五阶段精度溯源卡 -->
+      <section id="info-card" class="info-card hidden">
+        <button id="close-info-btn" class="close-btn" aria-label="关闭">×</button>
+        <div class="info-meta">
+          <span id="info-category" class="info-tag"></span>
+          <span id="info-precision" class="precision-badge"></span>
+          <span id="info-confidence" class="conf-badge"></span>
+        </div>
+        <h2 id="info-title"></h2>
+        <div id="info-coords" class="info-tech-line"></div>
+        <div id="info-specs" class="info-tech-line"></div>
+        <p id="info-desc"></p>
+        <div id="info-highlights" class="info-highlights"></div>
+        <div class="sources-block">
+          <div class="section-label">资料来源与验证记录</div>
+          <ul id="info-sources" class="sources-list"></ul>
+        </div>
+        <div class="info-actions">
+          <button id="btn-orbit-focus" class="action-btn primary">无人机抵近</button>
+          <button id="btn-walk-here" class="action-btn">1.7m 第一人称前往</button>
+        </div>
+      </section>
+
+      <!-- 第一人称物理行走提示与移动端方向盘 -->
+      <div id="walk-hint" class="walk-hint hidden">
+        <span>第一人称 (眼高1.70m)：WASD 行走 · 按住 Shift 奔跑 · Space 跳跃 · 拖拽旋转视角（支持登博雅桥）</span>
+      </div>
+      <div id="mobile-pad" class="mobile-pad hidden" aria-label="漫游方向控制">
+        <button data-dir="forward" class="pad-btn up">▲</button>
+        <button data-dir="left" class="pad-btn left">◀</button>
+        <button data-dir="backward" class="pad-btn down">▼</button>
+        <button data-dir="right" class="pad-btn right">▶</button>
+      </div>
+
+      <!-- 底部多模态控制坞：漫游模式 + 真实天文时段 + 亚热带天气 -->
+      <footer class="hud-dock">
+        <div class="dock-group">
+          <button id="btn-mode-drone" class="tool-btn active">无人机航拍</button>
+          <button id="btn-mode-walk" class="tool-btn">第一人称</button>
+          <button id="btn-mode-ortho" class="tool-btn">正交 2D 地图</button>
+          <button id="btn-auto-cruise" class="tool-btn">巡航</button>
+        </div>
+        <div class="dock-divider"></div>
+        <div class="dock-group">
+          <button data-time="dawn" class="tool-btn">清晨</button>
+          <button data-time="noon" class="tool-btn active">正午</button>
+          <button data-time="dusk" class="tool-btn">黄昏</button>
+          <button data-time="night" class="tool-btn">夜晚</button>
+        </div>
+        <div class="dock-divider"></div>
+        <div class="dock-group">
+          <button data-weather="clear" class="tool-btn active">晴天</button>
+          <button data-weather="overcast" class="tool-btn">阴天</button>
+          <button data-weather="rain" class="tool-btn">雨天</button>
+        </div>
+        <div class="dock-divider"></div>
+        <div class="dock-group">
+          <button id="btn-labels-toggle" class="tool-btn active">建筑名: 开</button>
+          <button id="btn-snapshot" class="tool-btn" title="导出高清渲染图供实景比对">截图</button>
+        </div>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

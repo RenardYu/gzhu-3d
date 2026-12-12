@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# IDEs & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment & Logs
+.env
+.env.local
+*.log
+.run/
+
+# Dependencies & Build Artifacts
+node_modules/
+dist/
+build/
+__pycache__/
+*.pyc
+.venv/
+venv/
