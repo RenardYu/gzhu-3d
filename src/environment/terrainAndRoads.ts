@@ -43,26 +43,33 @@ export interface SampledCarriageway {
 }
 
 /**
- * 合益围涌 1390m 真实水系主干坐标（与 public/geo/waterways.geojson 严格同源，供植被避让与小地图共用）
+ * 合益围涌 1390m 真实“明涌+地下暗涵”水系主干坐标（与 public/geo/waterways.geojson 严格同源）
+ * - 明涌段（菊兰溪）：星光下道 -> 菊二宿舍/菊苑饭堂东后方与兰苑之间 -> 菊苑饭堂东南暗涵入地口 [368, -202]
+ * - 地下暗涵段：沿菊苑饭堂南 -> 广大商业中心北侧（大学城广大路正下方） -> 横穿中环西路地下 -> 至善湖北湾出水口 [-106, -126]
  */
 export const HEYIWEI_UPSTREAM_PTS: Array<[number, number]> = [
-  [555, -422],
-  [492, -382],
-  [442, -342],
-  [405, -304],
-  [384, -272], // 菊二宿舍与菊苑饭堂正后方，东岸正对兰苑1栋/2栋！
-  [374, -228],
-  [348, -184],
-  [295, -162],
-  [215, -152],
-  [124, -142],
-  [38, -136]
+  [558, -424],
+  [496, -384],
+  [446, -344],
+  [412, -304],
+  [388, -268], // 菊二宿舍与菊苑饭堂正后方，东岸隔菊兰步桥正对兰苑1栋(7-11)！
+  [377, -226],
+  [368, -202]  // 菊苑饭堂东南青石暗涵洞口（在此转入广大路地下箱涵，外层100%完整展示广大路！）
+];
+
+export const HEYIWEI_CULVERT_PTS: Array<[number, number]> = [
+  [368, -202],
+  [348, -175],
+  [296, -167],
+  [218, -145],
+  [146, -118],
+  [32, -132],
+  [-106, -126]
 ];
 
 export const HEYIWEI_TEACHING_INLET_PTS: Array<[number, number]> = [
-  [-32, -136],
-  [-78, -136],
-  [-112, -134],
+  [-106, -126],
+  [-113, -123],
   [-117.6, -120.5]
 ];
 
@@ -217,10 +224,27 @@ function createShoreGradatedLakeWaterGeometry(
 /**
  * 构建横向 5 节点岸浅中深的连续弯曲河涌水体网格（用于合益围涌全线，两岸浅蓝青平滑过渡到河心蔚蓝深水！）
  */
+function isUnderAnyRoadSurface(
+  px: number,
+  pz: number,
+  carriageways?: SampledCarriageway[],
+  extraMargin = 3.8
+): boolean {
+  if (!carriageways || carriageways.length === 0) return false;
+  for (const cw of carriageways) {
+    if (cw.id === 'julan-footbridge-connector') continue;
+    if (distToPolylineSamples(px, pz, cw.samples) < cw.halfWidth + extraMargin) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function createStreamWaterRibbonGeometry(
   pts2d: Array<[number, number]>,
   waterWidth: number,
-  yWater: number
+  yWater: number,
+  carriageways?: SampledCarriageway[]
 ): { geo: THREE.BufferGeometry; curve: THREE.CatmullRomCurve3 } {
   const curve = new THREE.CatmullRomCurve3(
     pts2d.map(([x, z]) => new THREE.Vector3(x, 0, z)),
@@ -229,7 +253,7 @@ function createStreamWaterRibbonGeometry(
     0.26
   );
   const totalLen = curve.getLength();
-  const divs = Math.max(24, Math.ceil(totalLen / 3.5));
+  const divs = Math.max(28, Math.ceil(totalLen / 2.6));
 
   const offsets = [-0.5, -0.28, 0.0, 0.28, 0.5];
   const colBank = new THREE.Color(0x368da6);
@@ -249,12 +273,15 @@ function createStreamWaterRibbonGeometry(
     const tan = curve.getTangent(u).setY(0).normalize();
     const nx = -tan.z;
     const nz = tan.x;
+    // 【路面绝对优先外层展示】：凡河涌穿越任何车行道/步道下方，水体自动潜入路面以下 y=-0.18m！
+    const underRoad = isUnderAnyRoadSurface(pt.x, pt.z, carriageways, 4.2);
+    const localWaterY = underRoad ? -0.18 : yWater;
 
     for (let j = 0; j < 5; j++) {
       const off = offsets[j] * waterWidth;
       const vx = pt.x + nx * off;
       const vz = pt.z + nz * off;
-      positions.push(vx, yWater, vz);
+      positions.push(vx, localWaterY, vz);
       normals.push(0, 1, 0);
       uvs.push(vx / 12.0, vz / 12.0);
       const c = stripColors[j];
@@ -289,6 +316,8 @@ function createExtrudedRibbonGeometry(opts: {
   isSmooth?: boolean;
   uvTileLength?: number;
   depressAtCarriageways?: SampledCarriageway[];
+  depressTargetY?: number;
+  depressExtraMargin?: number;
   selfRoadId?: string;
 }): { geo: THREE.BufferGeometry; curve: THREE.CatmullRomCurve3; samples: Array<[number, number]> } {
   const {
@@ -300,6 +329,8 @@ function createExtrudedRibbonGeometry(opts: {
     isSmooth = true,
     uvTileLength,
     depressAtCarriageways,
+    depressTargetY = 0.08,
+    depressExtraMargin = 0.5,
     selfRoadId
   } = opts;
 
@@ -311,7 +342,7 @@ function createExtrudedRibbonGeometry(opts: {
     isSmooth ? 0.28 : 0.02
   );
   const totalLen = curve.getLength();
-  const divisions = Math.max(16, Math.ceil(totalLen / 4.0));
+  const divisions = Math.max(20, Math.ceil(totalLen / 3.0));
 
   const positions: number[] = [];
   const normals: number[] = [];
@@ -350,10 +381,10 @@ function createExtrudedRibbonGeometry(opts: {
     let localY = yTop;
     if (depressAtCarriageways && depressAtCarriageways.length > 0) {
       for (const other of depressAtCarriageways) {
-        if (other.id === selfRoadId) continue;
+        if (other.id === selfRoadId || other.id === 'julan-footbridge-connector') continue;
         const dMid = distToPolylineSamples(cx, cz, other.samples);
-        if (dMid < other.halfWidth + width * 0.55 + 0.5) {
-          localY = 0.08;
+        if (dMid < other.halfWidth + width * 0.55 + depressExtraMargin) {
+          localY = depressTargetY;
           break;
         }
       }
@@ -1166,10 +1197,10 @@ function buildDexinPavilionNode(pbr: PbrMaterialLibrary): THREE.Group {
  */
 function buildJulanCreekFootbridge(pbr: PbrMaterialLibrary): THREE.Group {
   const g = new THREE.Group();
-  g.position.set(384.0, 0, -273.5);
-  g.rotation.y = -0.05;
+  g.position.set(388.0, 0, -268.0);
+  g.rotation.y = 0.0;
 
-  const span = 21.6;
+  const span = 22.0;
   const deckW = 4.6;
 
   // 两岸花岗岩桥台与扇形亲水桥头小广场
@@ -1230,7 +1261,7 @@ function buildJulanCreekFootbridge(pbr: PbrMaterialLibrary): THREE.Group {
     g.add(seg);
   }
 
-  // 四角暖光庭院灯与“菊兰桥”石刻铭牌
+  // 四角暖光庭院灯与“菊兰步桥”石刻铭牌
   for (const sx of [-span * 0.44, span * 0.44]) {
     for (const sz of [-(deckW * 0.5 + 0.22), deckW * 0.5 + 0.22]) {
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.65, 8), pbr.structuralSteelDark);
@@ -1256,79 +1287,52 @@ function buildJulanCreekFootbridge(pbr: PbrMaterialLibrary): THREE.Group {
 }
 
 /**
- * 构建校道跨越合益围涌的实体车行石梁桥（带两侧平滑沥青引坡、混凝土梁体、人行道与石护栏，让道路真实跨过河涌而非没入水中！）
+ * 构建平顺外层路面两侧的石质跨涌涵桥护栏（路面本身保持连续平顺展示在最外层，两侧人行道外缘设花岗岩望柱护栏！）
  */
-function buildRoadOverStreamBridge(
+function buildFlushCulvertRoadParapets(
   x: number,
   z: number,
   rotY: number,
-  bridgeSpan: number,
+  culvertSpan: number,
   roadW: number,
+  sidewalkW: number,
   pbr: PbrMaterialLibrary
 ): THREE.Group {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
   g.rotation.y = rotY;
 
-  const deckY = 0.72;
-  const totalW = roadW + 4.4;
-
-  // 主桥板、深灰沥青车行面、两侧人行步砖与花岗岩栏杆
-  const girder = new THREE.Mesh(new THREE.BoxGeometry(totalW, 0.34, bridgeSpan), pbr.rawConcrete);
-  girder.position.y = deckY - 0.18;
-  girder.castShadow = true;
-  g.add(girder);
-
-  const asphaltTop = new THREE.Mesh(new THREE.BoxGeometry(roadW, 0.08, bridgeSpan + 0.4), pbr.asphaltCampus);
-  asphaltTop.position.y = deckY + 0.02;
-  asphaltTop.receiveShadow = true;
-  g.add(asphaltTop);
-
+  const outerHalf = roadW * 0.5 + sidewalkW + 0.48;
   for (const side of [-1, 1]) {
-    const sw = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.14, bridgeSpan + 0.4), pbr.sidewalkTile);
-    sw.position.set(side * (roadW * 0.5 + 1.05), deckY + 0.06, 0);
-    sw.receiveShadow = true;
-    g.add(sw);
+    const railBase = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, culvertSpan), pbr.graniteWarm);
+    railBase.position.set(side * outerHalf, 0.25, 0);
+    railBase.castShadow = true;
+    g.add(railBase);
 
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.92, bridgeSpan + 0.6), pbr.graniteLight);
-    rail.position.set(side * (totalW * 0.5 - 0.14), deckY + 0.56, 0);
-    rail.castShadow = true;
-    g.add(rail);
-  }
+    const railWall = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.82, culvertSpan - 0.4), pbr.graniteLight);
+    railWall.position.set(side * outerHalf, 0.78, 0);
+    railWall.castShadow = true;
+    g.add(railWall);
 
-  // 南北（前后）各 8.5m 平滑斜坡引道，与地面 0.14m 沥青道路无缝顺接
-  const rampLen = 8.5;
-  const pitch = Math.atan2(deckY - 0.14, rampLen);
-  const hyp = Math.hypot(rampLen, deckY - 0.14);
-  for (const endZ of [-1, 1]) {
-    const ramp = new THREE.Mesh(new THREE.BoxGeometry(roadW, 0.12, hyp), pbr.asphaltCampus);
-    ramp.position.set(0, (deckY + 0.14) * 0.5, endZ * (bridgeSpan * 0.5 + rampLen * 0.48));
-    ramp.rotation.x = endZ * pitch;
-    ramp.receiveShadow = true;
-    g.add(ramp);
-
-    for (const side of [-1, 1]) {
-      const swRamp = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.16, hyp), pbr.sidewalkTile);
-      swRamp.position.set(
-        side * (roadW * 0.5 + 1.05),
-        (deckY + 0.18) * 0.5,
-        endZ * (bridgeSpan * 0.5 + rampLen * 0.48)
-      );
-      swRamp.rotation.x = endZ * pitch;
-      g.add(swRamp);
+    for (const pz of [-culvertSpan * 0.5, 0, culvertSpan * 0.5]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.06, 0.36), pbr.graniteWarm);
+      post.position.set(side * outerHalf, 0.68, pz);
+      post.castShadow = true;
+      g.add(post);
     }
   }
-
   return g;
 }
 
 /**
- * 构建 1390 米【合益围涌】全流域连续生态水系（生活区星光下道—菊苑菊二与兰苑间小溪—菊苑饭堂/商中北—中环箱涵—至善湖—西出水口—珠江）
+ * 构建 1390 米【合益围涌】“明涌（菊兰溪）+ 广大路/商中北地下暗涵 + 至善湖连湖入江”水系
+ * 严格遵循用户校准：商中北侧至菊苑饭堂南段为连续广大路路面（河涌在地下暗涵），且全校所有道路跨越水系处路面绝对优先展示在外层！
  */
 function buildHeyiweiCompleteWaterwaySystem(
   root: THREE.Group,
   pbr: PbrMaterialLibrary,
   pickables: THREE.Object3D[],
+  carriageways: SampledCarriageway[],
   collisions?: CollisionWorld
 ) {
   const streamRoot = new THREE.Group();
@@ -1338,23 +1342,25 @@ function buildHeyiweiCompleteWaterwaySystem(
     waterW: number,
     withRailingOnSides: boolean
   ) => {
-    // 1. 两侧阶梯生态石砌护岸与压顶石 (yTop = 0.44m)
+    // 1. 两侧阶梯生态石砌护岸与压顶石（凡遇道路自动潜入路面下 y=-0.16m，绝不切割路面！）
     for (const side of [-1, 1]) {
       const { geo: bankGeo, curve } = createExtrudedRibbonGeometry({
         pts2d: pts,
         width: 1.35,
         yTop: 0.44,
-        yBottom: -0.02,
+        yBottom: -0.22,
         lateralOffset: side * (waterW * 0.5 + 0.62),
         isSmooth: true,
-        uvTileLength: 5
+        uvTileLength: 5,
+        depressAtCarriageways: carriageways,
+        depressTargetY: -0.16,
+        depressExtraMargin: 3.6
       });
       const bankMesh = new THREE.Mesh(bankGeo, pbr.graniteWarm);
       bankMesh.castShadow = true;
       bankMesh.receiveShadow = true;
       streamRoot.add(bankMesh);
 
-      // 沿宿舍与食堂段增设滨水安全石望柱栏杆（自动避开桥梁交叉口）
       if (withRailingOnSides) {
         const totalL = curve.getLength();
         const steps = Math.floor(totalL / 6.5);
@@ -1367,16 +1373,11 @@ function buildHeyiweiCompleteWaterwaySystem(
           const rx = pt.x + nx * side * (waterW * 0.5 + 0.95);
           const rz = pt.z + nz * side * (waterW * 0.5 + 0.95);
 
-          // 跳过菊兰步桥、菊兰北桥、门诊部桥、红棉路桥与格物路桥桥头开口
-          const nearBridge =
-            Math.hypot(rx - 384, rz + 273.5) < 8.5 ||
-            Math.hypot(rx - 444, rz + 344) < 11.5 ||
-            Math.hypot(rx - 348, rz + 182) < 13.0 ||
-            Math.hypot(rx - 142, rz + 142) < 12.0 ||
-            Math.hypot(rx + 164, rz + 10) < 11.0 ||
-            Math.hypot(rx + 402, rz + 64) < 11.0 ||
-            Math.hypot(rx + 482, rz + 66) < 14.0;
-          if (nearBridge) continue;
+          const nearBridgeOrRoad =
+            Math.hypot(rx - 388, rz + 268) < 9.0 ||
+            Math.hypot(rx - 368, rz + 202) < 7.5 ||
+            isUnderAnyRoadSurface(rx, rz, carriageways, 4.8);
+          if (nearBridgeOrRoad) continue;
 
           const post = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.78, 0.2), pbr.graniteLight);
           post.position.set(rx, 0.82, rz);
@@ -1390,29 +1391,38 @@ function buildHeyiweiCompleteWaterwaySystem(
       }
     }
 
-    // 2. 水下青石鹅卵石河床底衬 (y = 0.27m)
+    // 2. 水下青石鹅卵石河床底衬（遇路面自动压入路基下 y=-0.22m）
     const { geo: bedGeo } = createExtrudedRibbonGeometry({
       pts2d: pts,
       width: waterW + 0.4,
       yTop: 0.27,
-      yBottom: -0.02,
+      yBottom: -0.24,
       isSmooth: true,
-      uvTileLength: 8
+      uvTileLength: 8,
+      depressAtCarriageways: carriageways,
+      depressTargetY: -0.22,
+      depressExtraMargin: 3.8
     });
     const bedMesh = new THREE.Mesh(bedGeo, pbr.lakeShallowBed);
     streamRoot.add(bedMesh);
 
-    // 3. 横向 5 节点岸浅中深蔚蓝/蓝青流动溪水网格 (y = 0.335m)
-    const { geo: streamGeo, curve: waterCurve } = createStreamWaterRibbonGeometry(pts, waterW, 0.335);
+    // 3. 横向 5 节点岸浅中深蔚蓝/蓝青流动溪水网格（遇任何路面自动潜入 y=-0.18m！）
+    const { geo: streamGeo, curve: waterCurve } = createStreamWaterRibbonGeometry(
+      pts,
+      waterW,
+      0.335,
+      carriageways
+    );
     const streamMesh = new THREE.Mesh(streamGeo, pbr.streamWater);
     streamRoot.add(streamMesh);
 
-    // 4. 溪岸水生菖蒲簇与景石点缀
+    // 4. 溪岸水生菖蒲簇与景石点缀（严格避让所有道路）
     const reedMat = new THREE.MeshStandardMaterial({ color: 0x3d6830, roughness: 0.88 });
     const cLen = waterCurve.getLength();
     const plantSteps = Math.floor(cLen / 24);
     for (let k = 1; k < plantSteps; k++) {
       const pt = waterCurve.getPoint(k / plantSteps);
+      if (isUnderAnyRoadSurface(pt.x, pt.z, carriageways, 5.5)) continue;
       const tan = waterCurve.getTangent(k / plantSteps).setY(0).normalize();
       const side = k % 2 === 0 ? 1 : -1;
       const px = pt.x - tan.z * side * (waterW * 0.41);
@@ -1428,32 +1438,65 @@ function buildHeyiweiCompleteWaterwaySystem(
     }
   };
 
-  // A. 上游生活区段（星光下道 -> 菊二/菊苑饭堂与兰苑之间 -> 商中北 -> 中环东箱涵口）
-  buildChannelSegment(HEYIWEI_UPSTREAM_PTS, 10.2, true);
-  // B. 中环西涵口 -> 至善湖北进水口连接段
-  buildChannelSegment(HEYIWEI_TEACHING_INLET_PTS, 10.6, false);
-  // C. 至善湖西出水口 -> 格物路桥 -> 理学北绿廊 -> 外环西路水闸 -> 珠江段
-  buildChannelSegment(HEYIWEI_WEST_OUTFALL_PTS, 8.6, true);
+  // A. 上游生活区明涌段（星光下道 -> 菊二宿舍/菊苑饭堂后方与兰苑之间 -> 菊苑饭堂东南入涵口 [368, -202]）
+  buildChannelSegment(HEYIWEI_UPSTREAM_PTS, 9.6, true);
+  // B. 至善湖北进水短明渠段（从中环西侧出水涵口 [-106, -126] 汇入至善湖）
+  buildChannelSegment(HEYIWEI_TEACHING_INLET_PTS, 9.8, false);
+  // C. 至善湖西出水口 -> 格物路暗渠涵道 -> 理学北绿廊 -> 环校西路 -> 外环西路水闸 -> 珠江段
+  buildChannelSegment(HEYIWEI_WEST_OUTFALL_PTS, 8.4, true);
 
-  // D. 中环西路东西两侧箱涵洞门（青石八字挡墙 + 拦污铁栅）与外环西路入珠江防潮水闸架
-  for (const [hx, hz, ry] of [
-    [38, -136, -Math.PI * 0.5],
-    [-32, -136, Math.PI * 0.5],
-    [554, -421, 0.65]
-  ] as Array<[number, number, number]>) {
+  // D. 菊苑饭堂东南入地暗涵洞口 [368, -202]、至善湖北暗涵出水口 [-106, -126] 与星光下道上游水门（青石八字挡墙+拦污铁栅+石护栏）
+  const grateMat = new THREE.MeshStandardMaterial({ color: 0x222b34, roughness: 0.65, metalness: 0.72 });
+  for (const [hx, hz, ry, labelTitle] of [
+    [368, -202, -0.32, '合益围涌 · 广大路暗涵入口'],
+    [-106, -126, 2.35, '合益围涌 · 至善湖出水涵口'],
+    [556, -423, 0.65, '合益围涌 · 上游生态水门']
+  ] as Array<[number, number, number, string]>) {
     const portal = new THREE.Group();
     portal.position.set(hx, 0, hz);
     portal.rotation.y = ry;
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(13.6, 1.35, 1.6), pbr.graniteWarm);
-    wall.position.y = 0.65;
-    portal.add(wall);
+    const headwall = new THREE.Mesh(new THREE.BoxGeometry(12.8, 1.38, 1.6), pbr.graniteWarm);
+    headwall.position.y = 0.69;
+    headwall.castShadow = true;
+    portal.add(headwall);
+    const coping = new THREE.Mesh(new THREE.BoxGeometry(13.4, 0.22, 1.9), pbr.graniteLight);
+    coping.position.y = 1.46;
+    portal.add(coping);
     const archVoid = new THREE.Mesh(
-      new THREE.BoxGeometry(8.6, 0.75, 1.75),
-      new THREE.MeshStandardMaterial({ color: 0x0d1f2d, roughness: 0.9 })
+      new THREE.BoxGeometry(8.2, 0.78, 1.78),
+      new THREE.MeshStandardMaterial({ color: 0x0b1c2a, roughness: 0.92 })
     );
     archVoid.position.y = 0.42;
     portal.add(archVoid);
+    for (let gx = -3.6; gx <= 3.6; gx += 0.9) {
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.82, 6), grateMat);
+      bar.position.set(gx, 0.42, 0.86);
+      portal.add(bar);
+    }
+    const topRail = new THREE.Mesh(new THREE.BoxGeometry(12.6, 0.72, 0.16), pbr.graniteLight);
+    topRail.position.set(0, 1.88, -0.55);
+    portal.add(topRail);
+    const plaque = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.8, 0.56),
+      getArchitecturalPlaqueMaterial(labelTitle, 'UNDERGROUND BOX CULVERT', '#244558', '#f8fafc')
+    );
+    plaque.position.set(0, 1.08, 0.84);
+    portal.add(plaque);
     streamRoot.add(portal);
+  }
+
+  // E. 广大路（广大商业中心北侧暗涵段）外层路面市政细节：齐平铸铁暗涵检查井盖与路缘雨水篦（既保持路面100%优先完整，又真实体现地下暗涵工程细节）
+  const manholeMat = new THREE.MeshStandardMaterial({ color: 0x2b313a, roughness: 0.58, metalness: 0.62 });
+  for (const [mx, mz] of [
+    [336, -173],
+    [296, -167],
+    [256, -156],
+    [218, -145],
+    [180, -131]
+  ]) {
+    const cover = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.02, 16), manholeMat);
+    cover.position.set(mx, 0.139, mz);
+    streamRoot.add(cover);
   }
 
   // 外环西路珠江口防潮水闸龙门架
@@ -1473,26 +1516,24 @@ function buildHeyiweiCompleteWaterwaySystem(
   tagBuildingPickable(streamRoot, 'heyiwei-stream', pickables);
   root.add(streamRoot);
 
-  // E. 挂载独立可点击的【菊兰步桥】（菊二/菊苑饭堂 ↔ 兰苑1栋 7-11）
+  // F. 挂载独立可点击的【菊兰步桥】（菊二宿舍/菊苑饭堂 ↔ 兰苑1栋 7-11）
   const julanFootbridge = buildJulanCreekFootbridge(pbr);
   tagBuildingPickable(julanFootbridge, 'julan-bridge', pickables);
   root.add(julanFootbridge);
   if (collisions) {
-    collisions.addBoxCollider(384.0, -273.5, 25.0, 5.6, -0.05, 1.48, true, 0);
+    collisions.addBoxCollider(388.0, -268.0, 25.0, 5.6, 0.0, 1.48, true, 0);
   }
 
-  // F. 挂载 5 座跨合益围涌车行石梁桥（带第一人称可通行桥面碰撞体）
-  const roadBridges: Array<[number, number, number, number, number]> = [
-    [444, -344, 0.92, 16, 10.8], // 菊兰北路石桥
-    [348, -182, 0.98, 17, 14.0], // 广大路门诊部西跨涌桥
-    [142, -142, 0.15, 16, 13.0], // 红棉路跨涌石桥
-    [-164, -10, 0.04, 15, 11.5], // 格物路跨涌石桥
-    [-402, -64, 0.05, 15, 12.5]  // 环校西路跨涌桥
+  // G. 道路平顺跨过明涌处的路侧石质涵桥护栏（无凸起桥坡、不遮挡外层路面，支持第一人称直接通行！）
+  const flushCulvertCrossings: Array<[number, number, number, number, number, number]> = [
+    [446, -344, 1.38, 13.5, 10.6, 2.4], // 菊兰北路跨越合益围涌明涌
+    [-164, -10, 0.04, 12.5, 11.5, 2.8], // 格物路跨越合益围涌西出水渠
+    [-402, -64, 0.05, 12.5, 12.5, 2.8]  // 环校西路跨越合益围涌西出水渠
   ];
-  for (const [bx, bz, bry, bspan, brw] of roadBridges) {
-    root.add(buildRoadOverStreamBridge(bx, bz, bry, bspan, brw, pbr));
+  for (const [bx, bz, bry, bspan, brw, bsw] of flushCulvertCrossings) {
+    root.add(buildFlushCulvertRoadParapets(bx, bz, bry, bspan, brw, bsw, pbr));
     if (collisions) {
-      collisions.addBoxCollider(bx, bz, brw + 4.4, bspan + 15.0, bry, 0.76, true, 0);
+      collisions.addBoxCollider(bx, bz, brw + bsw * 2 + 1.5, bspan + 6.0, bry, 0.16, true, -0.2);
     }
   }
 }
@@ -1757,18 +1798,19 @@ export function buildTerrainWaterAndRoads(
   addTiledPavingZone(root, 165, -438, 126, 102, -0.35, 0.064, pbr.granitePlaza, pbr.curbGranite, 12);
   addTiledPavingZone(root, -16, -422, 196, 142, -0.22, 0.052, pbr.courtyardPaver, pbr.curbGranite, 14);
 
-  // 菊苑（溪西 x=267.6, z=-304.0，东缘止于 x≈354，给菊二后方合益围涌小溪留出完整生态滨水带！）
-  addTiledPavingZone(root, 267.6, -304.0, 172, 134, 0.08, 0.048, pbr.courtyardPaver, pbr.curbGranite, 12);
-  // 兰苑（溪东 x=532.1, z=-277.4，西缘起于 x≈446，隔合益围涌正对菊苑！）
-  addTiledPavingZone(root, 532.1, -277.4, 174, 134, 0.08, 0.048, pbr.courtyardPaver, pbr.curbGranite, 12);
-  // 竹苑与梅苑院落铺装
-  addTiledPavingZone(root, 408.1, -67.0, 170, 126, 0.04, 0.048, pbr.courtyardPaver, pbr.curbGranite, 12);
-  addTiledPavingZone(root, 623.4, -55.9, 184, 140, 0.04, 0.048, pbr.courtyardPaver, pbr.curbGranite, 12);
+  // 生活区六大居住组团院落透水砖铺装（严格退让红棉路、广大路、菊兰北路与合益围涌明涌滨水绿廊）
+  addTiledPavingZone(root, 275.8, -297.3, 154, 114, 0.18, 0.048, pbr.courtyardPaver, pbr.curbGranite, 12); // 菊苑1–5栋
+  addTiledPavingZone(root, 285.1, -418.0, 118, 72, 0.14, 0.052, pbr.warmSandstonePlaza, pbr.curbGranite, 11); // 学4门研究生宿舍区(B21-B23)
+  addTiledPavingZone(root, 528.0, -275.2, 158, 116, 0.16, 0.048, pbr.courtyardPaver, pbr.curbGranite, 12); // 兰苑1–5栋
+  addTiledPavingZone(root, 600.8, -106.8, 138, 52, -0.08, 0.052, pbr.warmSandstonePlaza, pbr.curbGranite, 10); // 榕轩研究生/教工公寓区
+  addTiledPavingZone(root, 415.3, -51.5, 158, 110, -0.08, 0.048, pbr.courtyardPaver, pbr.curbGranite, 12); // 竹苑1–5栋
+  addTiledPavingZone(root, 636.7, -0.6, 212, 104, -0.08, 0.048, pbr.courtyardPaver, pbr.curbGranite, 12); // 梅苑1–4/7–10栋
 
-  addTiledPavingZone(root, 426.3, -170.4, 60, 44, 0.04, 0.072, pbr.granitePlaza, pbr.curbGranite, 9);
-  addTiledPavingZone(root, 582.4, -199.8, 92, 66, 0.34, 0.072, pbr.warmSandstonePlaza, pbr.curbGranite, 10);
-  addTiledPavingZone(root, 818.2, -20.9, 78, 56, -0.38, 0.072, pbr.warmSandstonePlaza, pbr.curbGranite, 10);
-  addTiledPavingZone(root, 360.0, -388.2, 54, 34, 0.12, 0.068, pbr.granitePlaza, pbr.curbGranite, 9);
+  addTiledPavingZone(root, 439.9, -184.4, 52, 34, -0.06, 0.072, pbr.granitePlaza, pbr.curbGranite, 9); // 校医室
+  addTiledPavingZone(root, 491.1, -182.2, 42, 26, -0.06, 0.068, pbr.granitePlaza, pbr.curbGranite, 8); // 中快递驿站
+  addTiledPavingZone(root, 582.4, -199.8, 86, 58, 0.34, 0.072, pbr.warmSandstonePlaza, pbr.curbGranite, 10); // 兰苑饭堂
+  addTiledPavingZone(root, 818.2, -20.9, 76, 54, -0.38, 0.072, pbr.warmSandstonePlaza, pbr.curbGranite, 10); // 梅苑饭堂
+  addTiledPavingZone(root, 374.3, -388.1, 46, 28, 0.14, 0.068, pbr.granitePlaza, pbr.curbGranite, 8); // 北快递驿站
 
   // =========================================================================
   // 4. 广州大学 1:1 五级立体校道系统（深灰沥青干道 + 浅灰拉毛水泥混凝土道 + 盲道步道 + 透水红砖碧道）
@@ -1960,7 +2002,8 @@ export function buildTerrainWaterAndRoads(
     'motto-tower',
     'main-gate',
     'west-gate',
-    'south1-gate'
+    'south1-gate',
+    'xue4-gate'
   ]);
 
   for (const b of BUILDING_REGISTRY) {
@@ -2094,8 +2137,8 @@ export function buildTerrainWaterAndRoads(
 
   root.add(buildSurfaceParkingLot(-136, 260, 0.046, 28, 15, [1, 3, 2, 4], pbr));
   root.add(buildSurfaceParkingLot(-205, -158, 0.14, 31, 15, [2, 1, 4, 0], pbr));
-  root.add(buildSurfaceParkingLot(234, -424, -0.35, 34, 15, [0, 2, 3, 1], pbr));
-  root.add(buildSurfaceParkingLot(658, -196, 0.05, 28, 15, [3, 0, 2, 1], pbr));
+  root.add(buildSurfaceParkingLot(206, -482, -0.35, 30, 14, [0, 2, 3, 1], pbr));
+  root.add(buildSurfaceParkingLot(658, -204, 0.05, 28, 15, [3, 0, 2, 1], pbr));
 
   // =========================================================================
   // 7. 【至善湖（中心湖）非规则 21 湾岸线 + 岸线距离深浅蓝色水体 + 博雅桥 + 德馨亭】
@@ -2300,8 +2343,8 @@ export function buildTerrainWaterAndRoads(
   tagBuildingPickable(dexinPavilion, 'dexin-pavilion', pickables);
   root.add(dexinPavilion);
 
-  // 7.9 构建 1390m【合益围涌】全流域生态溪流（菊二/菊苑饭堂与兰苑之间溪流 + 菊兰步桥 + 5座跨涌车行桥）
-  buildHeyiweiCompleteWaterwaySystem(root, pbr, pickables, collisions);
+  // 7.9 构建 1390m【合益围涌】“明涌（菊兰溪）+ 广大路暗涵 + 至善湖连湖”水系（路面绝对优先展示在外层！）
+  buildHeyiweiCompleteWaterwaySystem(root, pbr, pickables, carriagewaySamples, collisions);
 
   // 7.10 至善湖黑天鹅群
   const swanConfigs: Array<[number, number, number, number, number, number]> = [

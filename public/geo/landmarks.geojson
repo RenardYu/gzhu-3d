@@ -189,38 +189,77 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "xue2-gate",
-        "name": "生活区学2门（中环西路工行门）",
+        "id": "xue4-gate",
+        "name": "生活区学4门（红棉东门 · 邻菊苑与研究生宿舍区 / 公交广大站）",
         "landmark_type": "campus_gate",
         "confidence": "VERIFIED",
         "sources": [
-          "SRC-OFF-ECE"
+          "SRC-OFF-GATES"
         ]
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          113.3685528,
-          23.0429059
+          113.366638,
+          23.046368
         ]
       }
     },
     {
       "type": "Feature",
       "properties": {
-        "id": "northwest2-gate",
-        "name": "生活区西北2门（红棉路菊苑门）",
+        "id": "xue3-gate",
+        "name": "生活区学3门（商中门 · 邻广大商业中心 / 公交广大生活区站）",
         "landmark_type": "campus_gate",
-        "confidence": "CROSS_CHECKED",
+        "confidence": "VERIFIED",
         "sources": [
-          "SRC-OFF-ARCH"
+          "SRC-OFF-GATES"
         ]
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          113.3665455,
-          23.0462119
+          113.3661949,
+          23.0434863
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "xue2-gate",
+        "name": "生活区学2门（工行门 · 邻竹苑与梅苑）",
+        "landmark_type": "campus_gate",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-OFF-GATES",
+          "SRC-OFF-ECE"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3683969,
+          23.0429422
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "xue1-gate",
+        "name": "生活区学1门（梅苑东门 · 邻梅苑饭堂 / 公交广大公寓站）",
+        "landmark_type": "campus_gate",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-OFF-GATES"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3722946,
+          23.042559
         ]
       }
     }

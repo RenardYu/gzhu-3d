@@ -200,7 +200,7 @@ def build_u_dorm_tris(tx, tz, rot_y, has_mast=True):
     green_tree = (0.17, 0.31, 0.15)
     green_top = (0.24, 0.40, 0.20)
 
-    total_w, total_d, wing_t = 41.2, 43.0, 12.0
+    total_w, total_d, wing_t = 36.2, 37.8, 10.6
     inner_w = total_w - wing_t * 2
     pilotis_h, floor_h = 3.6, 3.32
     upper_h = 5 * floor_h
@@ -436,10 +436,12 @@ def main():
     campus.extend(make_box_tris(-284, 0.027, -56, 165, 0.05, 136, 0.12, (0.73, 0.70, 0.65)))
     campus.extend(make_box_tris(-148, 0.032, -184, 126, 0.06, 86, 0.18, (0.75, 0.73, 0.69)))
     for dx, dz, dw, dd, drot in [
-        (267.6, -304.0, 172, 134, 0.08),
-        (532.1, -277.4, 174, 134, 0.08),
-        (408.1, -67.0, 170, 126, 0.04),
-        (623.4, -55.9, 184, 140, 0.04),
+        (275.8, -297.3, 154, 114, 0.18),
+        (285.1, -418.0, 118, 72, 0.14),
+        (528.0, -275.2, 158, 116, 0.16),
+        (600.8, -106.8, 138, 52, -0.08),
+        (415.3, -51.5, 158, 110, -0.08),
+        (636.7, -0.6, 212, 104, -0.08),
     ]:
         campus.extend(make_box_tris(dx, 0.024, dz, dw, 0.048, dd, drot, (0.72, 0.69, 0.64)))
 
@@ -447,55 +449,51 @@ def main():
         gx = 94 - (212 - gz) * 0.14
         campus.extend(make_box_tris(gx, 1.8, gz, 3.2, 3.3, 15.5, -0.14, (0.56, 0.16, 0.18)))
 
-    # 2. 五级立体校道系统（深灰沥青市政干道 + 校园深灰沥青道 + 浅灰拉毛水泥混凝土道 + 暖米砂岩步道 + 透水红砖步道）
+    # 2.0 【1390米合益围涌明涌段 + 暗涵洞口】（严格止于菊苑饭堂东南 [368, -202] 转入广大路地下暗涵，路面标高高于明涌跨越点以保证全校路面绝对优先展示在外层！）
+    heyiwei_up = [
+        (558, -424), (496, -384), (446, -344), (412, -304), (388, -268), (377, -226), (368, -202)
+    ]
+    heyiwei_in = [(-106, -126), (-113, -123), (-117.6, -120.5)]
+    heyiwei_out = [(-138, -8), (-164, -10), (-218, -28), (-272, -48), (-332, -64), (-402, -64), (-482, -66), (-518, -68)]
+    for seg_pts, w_stream in [(heyiwei_up, 9.6), (heyiwei_in, 9.8), (heyiwei_out, 8.4)]:
+        campus.extend(make_ribbon_tris(seg_pts, w_stream + 2.6, 0.07, (0.74, 0.70, 0.64)))
+        campus.extend(make_ribbon_tris(seg_pts, w_stream, 0.085, (0.21, 0.54, 0.66)))
+        campus.extend(make_ribbon_tris(seg_pts, w_stream * 0.56, 0.095, (0.10, 0.37, 0.60)))
+    campus.extend(make_box_tris(368, 0.75, -202, 12.8, 1.5, 1.8, -0.32, (0.75, 0.71, 0.65)))
+
+    # 2.5 五级立体校道系统（标高 y=0.118~0.158m，严格高于全部暗涵与河涌交叉点，100%实现“路面绝对优先展示在外层”！）
     for rid, rtype, rw, sw, pts in roads:
         if sw > 0:
-            campus.extend(make_ribbon_tris(pts, rw + sw * 2 + 0.6, 0.12, (0.77, 0.74, 0.69)))
+            campus.extend(make_ribbon_tris(pts, rw + sw * 2 + 0.6, 0.122, (0.77, 0.74, 0.69)))
         if rtype in ("municipal_arterial", "municipal_ring"):
-            col, y = (0.14, 0.16, 0.20), 0.152
+            col, y = (0.14, 0.16, 0.20), 0.154
         elif rtype == "concrete_lane":
-            col, y = (0.64, 0.67, 0.70), 0.118
+            col, y = (0.64, 0.67, 0.70), 0.120
         elif rtype == "greenway":
-            col, y = (0.56, 0.24, 0.20), 0.156
+            col, y = (0.56, 0.24, 0.20), 0.158
         elif rtype == "warm_plaza_walk":
-            col, y = (0.81, 0.75, 0.66), 0.126
+            col, y = (0.81, 0.75, 0.66), 0.128
         elif rtype == "campus_walkway":
-            col, y = (0.63, 0.36, 0.28), 0.124
+            col, y = (0.63, 0.36, 0.28), 0.126
         elif rtype == "pedestrian_axis":
-            col, y = (0.77, 0.74, 0.69), 0.116
+            col, y = (0.77, 0.74, 0.69), 0.118
         else:
-            col, y = (0.18, 0.20, 0.24), 0.140
+            col, y = (0.18, 0.20, 0.24), 0.144
         campus.extend(make_ribbon_tris(pts, rw, y, col))
         if rid in ("middle-ring-west", "outer-ring-west"):
             campus.extend(make_ribbon_tris(pts, 3.2 if rw > 30 else 1.8, 0.30, (0.20, 0.35, 0.18)))
 
-    # 2.5 【1390米合益围涌全流域生态水系】（菊二宿舍/菊苑饭堂与兰苑之间小溪 -> 商中北 -> 中环暗涵 -> 至善湖 -> 西出水口 -> 珠江）
-    heyiwei_up = [
-        (555, -422), (492, -382), (442, -342), (405, -304), (384, -272),
-        (374, -228), (348, -184), (295, -162), (215, -152), (124, -142), (38, -136)
-    ]
-    heyiwei_in = [(-32, -136), (-78, -136), (-115, -132)]
-    heyiwei_out = [(-138, -8), (-164, -10), (-218, -28), (-272, -48), (-332, -64), (-402, -64), (-482, -66), (-518, -68)]
-    for seg_pts, w_stream in [(heyiwei_up, 10.2), (heyiwei_in, 10.6), (heyiwei_out, 8.6)]:
-        campus.extend(make_ribbon_tris(seg_pts, w_stream + 2.8, 0.30, (0.74, 0.70, 0.64)))
-        campus.extend(make_ribbon_tris(seg_pts, w_stream, 0.34, (0.21, 0.54, 0.66)))
-        campus.extend(make_ribbon_tris(seg_pts, w_stream * 0.56, 0.36, (0.10, 0.37, 0.60)))
-
-    # 【菊兰步桥】（横跨菊二后方合益围涌直达兰苑1栋 7-11：[384.0, -273.5]）
-    campus.extend(make_cone_frustum_tris(373.0, 0.14, -273.5, 5.5, 5.8, 0.22, 16, (0.81, 0.76, 0.67)))
-    campus.extend(make_cone_frustum_tris(395.0, 0.14, -273.5, 5.5, 5.8, 0.22, 16, (0.81, 0.76, 0.67)))
+    # 【菊兰步桥】（横跨菊二后方合益围涌明涌直达兰苑1栋 7-11：[388.0, -268.0]）
+    campus.extend(make_cone_frustum_tris(376.0, 0.14, -268.0, 5.5, 5.8, 0.22, 16, (0.81, 0.76, 0.67)))
+    campus.extend(make_cone_frustum_tris(400.0, 0.14, -268.0, 5.5, 5.8, 0.22, 16, (0.81, 0.76, 0.67)))
     for bi in range(10):
         um = (bi + 0.5) / 10.0
-        bx = 384.0 + (um - 0.5) * 21.6
+        bx = 388.0 + (um - 0.5) * 22.0
         by = 0.58 + 0.86 * math.sin(math.pi * um)
-        campus.extend(make_box_tris(bx, by - 0.16, -273.5, 2.3, 0.30, 5.2, -0.05, (0.76, 0.72, 0.66)))
-        campus.extend(make_box_tris(bx, by + 0.04, -273.5, 2.3, 0.14, 4.6, -0.05, (0.48, 0.34, 0.22)))
-        campus.extend(make_box_tris(bx, by + 0.55, -273.5 - 2.4, 2.2, 0.85, 0.2, -0.05, (0.84, 0.81, 0.76)))
-        campus.extend(make_box_tris(bx, by + 0.55, -273.5 + 2.4, 2.2, 0.85, 0.2, -0.05, (0.84, 0.81, 0.76)))
-
-    for rbx, rbz, rbrot, rbw in [(444, -344, 0.92, 10.8), (348, -182, 0.98, 14.0), (142, -142, 0.15, 13.0), (-164, -10, 0.04, 11.5), (-402, -64, 0.05, 12.5)]:
-        campus.extend(make_box_tris(rbx, 0.58, rbz, rbw + 4.2, 0.36, 16.0, rbrot, (0.76, 0.73, 0.68)))
-        campus.extend(make_box_tris(rbx, 0.78, rbz, rbw, 0.10, 16.2, rbrot, (0.17, 0.19, 0.23)))
+        campus.extend(make_box_tris(bx, by - 0.16, -268.0, 2.3, 0.30, 5.2, 0.0, (0.76, 0.72, 0.66)))
+        campus.extend(make_box_tris(bx, by + 0.04, -268.0, 2.3, 0.14, 4.6, 0.0, (0.48, 0.34, 0.22)))
+        campus.extend(make_box_tris(bx, by + 0.55, -268.0 - 2.4, 2.2, 0.85, 0.2, 0.0, (0.84, 0.81, 0.76)))
+        campus.extend(make_box_tris(bx, by + 0.55, -268.0 + 2.4, 2.2, 0.85, 0.2, 0.0, (0.84, 0.81, 0.76)))
 
     # 3. 【非规则多湾至善湖 + 岸线深浅渐变蔚蓝湖水（彻底根治湖面发白！）】
     lx_c, lz_c = -109.13, -36.88
@@ -629,85 +627,124 @@ def main():
     campus.extend(make_sphere_tris(198.0, 7.5, -56.0, 14.5, 7.5, 14.5, (0.18, 0.30, 0.38)))
     campus.extend(make_box_tris(198.0, 5.0, -56.0, 29.5, 1.8, 29.5, 0.34, (0.78, 0.08, 0.18)))
 
-    # 菊苑 6 栋对望 U 型合院宿舍（中心 267.6, -304.0，其中 [+52, +26.8] 即靠近菊苑饭堂且临溪的菊二！）
-    j_cx, j_cz, j_rot = 267.6, -304.0, 0.08
+    # 1) 重排后的菊苑 1–5 栋错落合院组团（中心 275.8, -297.3, rot=0.18）+ 西花园宿区羽毛球场
+    j_cx, j_cz, j_rot = 275.8, -297.3, 0.18
     jc, js = math.cos(j_rot), math.sin(j_rot)
-    for ox in (-52.0, 0.0, 52.0):
-        for oz, ry in ((-26.8, 0.0), (26.8, math.pi)):
-            wx_d = j_cx + ox * jc + oz * js
-            wz_d = j_cz - ox * js + oz * jc
-            campus.extend(build_u_dorm_tris(wx_d, wz_d, j_rot + ry, ox >= 0))
+    for ox, oz, ry, mast in [
+        (54.0, 30.0, math.pi, True),
+        (54.0, -31.0, 0.0, False),
+        (-2.0, 30.0, math.pi, False),
+        (-2.0, -31.0, 0.0, True),
+        (-56.0, -2.0, math.pi * 0.5, False),
+    ]:
+        wx_d = j_cx + ox * jc + oz * js
+        wz_d = j_cz - ox * js + oz * jc
+        campus.extend(build_u_dorm_tris(wx_d, wz_d, j_rot + ry, mast))
+    campus.extend(make_box_tris(j_cx - 30 * jc + 22 * js, 0.18, j_cz + 30 * js + 22 * jc, 18, 0.12, 16, j_rot, (0.20, 0.42, 0.48)))
 
-    # 兰苑 6 栋对望 U 型合院宿舍（中心 532.1, -277.4，隔合益围涌小溪正对菊苑，西南首栋为兰苑1栋 7-11）
-    l_cx, l_cz = 532.1, -277.4
-    for ox in (-68.0, -21.0, 34.0):
-        for oz, ry in ((-26.8, 0.0), (26.8, math.pi)):
-            wx_d = l_cx + ox * jc + oz * js
-            wz_d = l_cz - ox * js + oz * jc
-            campus.extend(build_u_dorm_tris(wx_d, wz_d, j_rot + ry, ox == -68.0))
+    # 2) 学4门（红棉东门）+ 菊北研究生宿舍区（B21/B22/新建研宿B23，中心 285.1, -418.0, rot=0.14）
+    campus.extend(make_box_tris(181.5, 2.2, -359.3, 10, 4.2, 22, 0.06, (0.76, 0.68, 0.62)))
+    g_cx, g_cz, g_rot = 285.1, -418.0, 0.14
+    gc, gs = math.cos(g_rot), math.sin(g_rot)
+    for ox, oz, lry, bl, bh, col in [
+        (-26, 18, math.pi, 42, 20.4, (0.85, 0.81, 0.75)),
+        (-22, -20, 0.0, 44, 23.6, (0.85, 0.81, 0.75)),
+        (36, -1, -math.pi * 0.5, 46, 27.2, (0.84, 0.86, 0.88)),
+    ]:
+        wx_g = g_cx + ox * gc + oz * gs
+        wz_g = g_cz - ox * gs + oz * gc
+        campus.extend(make_box_tris(wx_g, bh * 0.5, wz_g, bl, bh, 15.2, g_rot + lry, col))
+        campus.extend(make_box_tris(wx_g, bh * 0.5, wz_g, 5.0, bh + 0.8, 15.8, g_rot + lry, (0.61, 0.34, 0.28)))
 
-    # 竹苑 5 栋 U 型宿舍（中心 408.1, -67.0）
-    z_cx, z_cz = 408.1, -67.0
-    for ox, oz, ry in [(-54, -27.2, 0.0), (22, -27.2, 0.0), (66, -27.2, 0.0), (-44, 27.2, math.pi), (34, 27.2, math.pi)]:
-        campus.extend(build_u_dorm_tris(z_cx + ox, z_cz + oz, 0.04 + ry, ox > 0))
+    # 3) 兰苑 1–5 栋合院组团（中心 528.0, -275.2, rot=0.16，隔合益围涌明涌正对菊二）
+    l_cx, l_cz, l_rot = 528.0, -275.2, 0.16
+    lc, ls = math.cos(l_rot), math.sin(l_rot)
+    for ox, oz, ry, mast in [
+        (-56.0, 29.0, math.pi, True),
+        (-56.0, -31.0, 0.0, False),
+        (0.0, 29.0, math.pi, False),
+        (0.0, -31.0, 0.0, True),
+        (56.0, -1.0, -math.pi * 0.5, True),
+    ]:
+        wx_d = l_cx + ox * lc + oz * ls
+        wz_d = l_cz - ox * ls + oz * lc
+        campus.extend(build_u_dorm_tris(wx_d, wz_d, l_rot + ry, mast))
 
-    # 梅苑 4 栋经典 U 型 + 3 栋 2024 新建 8F 高层（中心 623.4, -55.9）
-    m_cx, m_cz = 623.4, -55.9
-    for ox in (-62.0, 24.0):
-        for oz, ry in ((-27.5, 0.0), (27.5, math.pi)):
-            campus.extend(build_u_dorm_tris(m_cx + ox, m_cz + oz, 0.04 + ry, ox < 0))
-    for oz in (-36.0, 22.0, 48.0):
-        campus.extend(make_box_tris(m_cx + 74.0, 14.0, m_cz + oz, 46.0, 27.2, 15.6, 0.04, (0.83, 0.85, 0.87)))
+    # 4) 榕轩公寓区（榕轩1/4/5/6/7栋研究生与外教教工住宅板楼，兰苑饭堂正南广大路对面 600.8, -106.8）
+    rx_cx, rx_cz, rx_rot = 600.8, -106.8, -0.08
+    rc, rs = math.cos(rx_rot), math.sin(rx_rot)
+    for ox, oz in [(-46, -13), (0, -13), (46, -13), (-24, 14), (26, 14)]:
+        wx_r = rx_cx + ox * rc + oz * rs
+        wz_r = rx_cz - ox * rs + oz * rc
+        campus.extend(make_box_tris(wx_r, 9.8, wz_r, 27.6, 19.6, 13.4, rx_rot, (0.86, 0.81, 0.74)))
+        campus.extend(make_box_tris(wx_r, 19.9, wz_r, 28.6, 0.55, 14.2, rx_rot, (0.63, 0.35, 0.28)))
 
-    # 三大食堂 + 校医室 + 快递驿站
+    # 5) 竹苑 1–5 栋 U 型宿舍（中心 415.3, -51.5, rot=-0.08）
+    z_cx, z_cz, z_rot = 415.3, -51.5, -0.08
+    zc, zs = math.cos(z_rot), math.sin(z_rot)
+    for ox, oz, ry in [(-54, -30, 0.0), (0, -30, 0.0), (54, -30, 0.0), (-46, 31, math.pi), (26, 31, math.pi)]:
+        wx_z = z_cx + ox * zc + oz * zs
+        wz_z = z_cz - ox * zs + oz * zc
+        campus.extend(build_u_dorm_tris(wx_z, wz_z, z_rot + ry, ox >= 0))
+
+    # 6) 梅苑 1–4/7–10 栋（6座经典U型 + 东侧7/8栋高层 + 梅苑8栋旁运动场，中心 636.7, -0.6, rot=-0.08）
+    m_cx, m_cz, m_rot = 636.7, -0.6, -0.08
+    mc, ms = math.cos(m_rot), math.sin(m_rot)
+    for ox, oz, ry in [(-80, -28, 0.0), (-26, -28, 0.0), (28, -28, 0.0), (-76, 28, math.pi), (-22, 28, math.pi), (32, 28, math.pi)]:
+        wx_m = m_cx + ox * mc + oz * ms
+        wz_m = m_cz - ox * ms + oz * mc
+        campus.extend(build_u_dorm_tris(wx_m, wz_m, m_rot + ry, ox < 0))
+    for oz in (-30.0, 4.0):
+        wx_m = m_cx + 84.0 * mc + oz * ms
+        wz_m = m_cz - 84.0 * ms + oz * mc
+        campus.extend(make_box_tris(wx_m, 13.8, wz_m, 46.0, 27.2, 15.6, m_rot, (0.83, 0.85, 0.87)))
+    campus.extend(make_box_tris(m_cx + 84 * mc + 32 * ms, 0.2, m_cz - 84 * ms + 32 * mc, 28, 0.14, 18, m_rot, (0.20, 0.40, 0.48)))
+
+    # 三大食堂 + 校医室 + 分设的北快递驿站 & 中快递驿站
     campus.extend(make_box_tris(327.4, 7.6, -224.8, 58, 15.2, 38, 0.34, (0.78, 0.72, 0.66)))
     campus.extend(make_box_tris(582.4, 8.2, -199.8, 72, 16.4, 46, 0.34, (0.76, 0.74, 0.70)))
     campus.extend(make_box_tris(818.2, 7.6, -20.9, 58, 15.2, 38, -0.38, (0.80, 0.74, 0.72)))
-    campus.extend(make_box_tris(419.0, 8.3, -172.0, 26, 16.6, 15.2, 0.04, (0.86, 0.89, 0.91)))
-    campus.extend(make_box_tris(439.0, 6.8, -170.5, 16, 13.6, 16.4, 0.04, (0.78, 0.82, 0.86)))
-    campus.extend(make_box_tris(419.0, 19.2, -165.0, 5.2, 1.4, 1.5, 0.04, (0.84, 0.14, 0.14)))
-    campus.extend(make_box_tris(419.0, 19.2, -165.0, 1.5, 4.4, 1.5, 0.04, (0.84, 0.14, 0.14)))
-    campus.extend(make_box_tris(360.0, 3.2, -388.2, 40, 5.8, 18, 0.12, (0.75, 0.79, 0.84)))
+    campus.extend(make_box_tris(433.0, 8.3, -185.0, 25, 16.6, 14.8, -0.06, (0.86, 0.89, 0.91)))
+    campus.extend(make_box_tris(452.0, 6.8, -183.5, 15, 13.6, 15.8, -0.06, (0.78, 0.82, 0.86)))
+    campus.extend(make_box_tris(374.3, 3.1, -388.1, 36, 5.8, 18, 0.14, (0.20, 0.42, 0.64)))
+    campus.extend(make_box_tris(491.1, 3.0, -182.2, 34, 5.6, 17, -0.06, (0.18, 0.45, 0.35)))
 
-    # 视角 1：对应用户截图 F76AE0E5 —— 一塔湖图、深浅蔚蓝至善湖（彻底消除发白！）、博雅桥、德馨亭与清晰格物路/至善北路
-    render_scene(campus, (-18, 210, -205), (-82, 8, 28), OUT_DIR / "09_zhishan_lake_and_central_plaza_verified.png")
-
-    # 视角 2：“博雅桥边、德馨亭上”近景特写（检验博雅桥50主梁、桥亭石砌连台、德馨亭重檐六角瓦顶与蔚蓝湖面）
-    render_scene(campus, (-168, 34, 24), (-88, 7, -26), OUT_DIR / "11_boya_bridge_dexin_pavilion_closeup.png", fov_deg=50.0)
-
-    # 视角 3：对应用户截图 0A9FBB87 —— 商中过街天桥、双向八车道深灰沥青中环西路、广大路、红棉路与学2门蓝灰钢拱天桥（彻底消除草地吞没马路！）
-    render_scene(campus, (52, 155, 78), (225, 6, -78), OUT_DIR / "10_boya_bridge_commercial_and_living_zone.png")
-
-    # 视角 4：对应用户手绘截图 8B86BF93 —— 菊苑6栋对望U型宿舍 + 菊二与菊苑饭堂后方合益围涌小溪 + 菊兰步桥 + 对岸兰苑6栋U型宿舍！
+    # 视角 A（专项校验 48D643F7）：广大商业中心北侧—菊苑饭堂南段 —— 验证无明涌切路、外层100%优先展示连续广大路车行道，以及菊苑饭堂东南暗涵口！
     render_scene(
         campus,
-        (312, 152, -118),
-        (382, 8, -282),
-        OUT_DIR / "13_juyuan2_heyiwei_creek_lanyuan_verified.png",
+        (158, 138, -22),
+        (308, 6, -188),
+        OUT_DIR / "15_guangda_road_outer_priority_culvert_verified.png",
         fov_deg=50.0,
     )
 
-    # 视角 5：全校高空鸟瞰总览（检验 1390m 合益围涌从星光下道经菊兰溪连通至善湖再入珠江，以及全校五级清晰路网）
+    # 视角 B（专项校验 DD9BD9F2）：重排后的菊苑1–5栋错落合院 + 学4门与菊北研究生宿舍区(B21–B23) + 菊二后方合益围涌明涌与菊兰步桥 + 对岸兰苑1–5栋！
+    render_scene(
+        campus,
+        (245, 148, -135),
+        (345, 8, -315),
+        OUT_DIR / "16_juyuan_relayout_xue4_graduate_dorms_creek.png",
+        fov_deg=52.0,
+    )
+
+    # 视角 C：生活区东半部全貌 —— 兰苑饭堂、中快递驿站、广大路对面榕轩1–7栋研究生/教工公寓小区、竹苑1–5栋、梅苑1–10栋及梅苑8栋旁运动场！
+    render_scene(
+        campus,
+        (485, 195, 148),
+        (585, 8, -135),
+        OUT_DIR / "17_lanyuan_rongxuan_zhuyuan_meiyuan_full_living.png",
+        fov_deg=52.0,
+    )
+
+    # 视角 D：全校高空鸟瞰总览（检验教学区保持完好 + 生活区重排升级 + 五级清晰路网外层优先）
     render_scene(
         campus,
         (115, 560, 740),
-        (155, 0, -45),
+        (185, 0, -55),
         OUT_DIR / "14_full_campus_waterway_and_road_hierarchy.png",
         fov_deg=48.0,
     )
-
-    # 视角 6：菊二 5F 走廊实拍同角度 U 型内院检验图（透过双拔高楼梯塔望见对面北排菊苑B21栋与内院参天大榕树！）
-    j2_wx = j_cx + 52.0 * jc + 26.8 * js
-    j2_wz = j_cz - 52.0 * js + 26.8 * jc
-    render_scene(
-        campus,
-        (j2_wx + 0.4, 15.8, j2_wz + 10.2),
-        (j2_wx - 1.8, 15.5, j2_wz - 26.0),
-        OUT_DIR / "12_juyuan2_u_courtyard_student_photo_match.png",
-        fov_deg=78.0,
-        dusk_sky=True,
-    )
-    print(f"Rendered Iteration 5 full-campus deep-polish verification views to {OUT_DIR}")
+    print(f"Rendered Iteration 6 Living Zone & Culvert-Road Priority views to {OUT_DIR}")
 
 
 if __name__ == "__main__":

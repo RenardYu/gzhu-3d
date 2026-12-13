@@ -231,7 +231,8 @@ export function buildSubtropicalVegetationAndFurniture(
     if (Math.hypot(x + 129.8, z + 21.5) < 14.0) return true;
     if (Math.hypot(x + 67.5, z + 19.5) < 16.0) return true;
     if (Math.hypot(x + 88.0, z - 60.4) < 31.5) return true;
-    if (Math.hypot(x - 384.0, z + 273.5) < 15.0) return true;
+    if (Math.hypot(x - 388.0, z + 268.0) < 15.0) return true;
+    if (Math.hypot(x - 368.0, z + 202.0) < 10.0) return true;
 
     // 3. 严格避让图书馆南礼仪大广场、中轴礼仪广场中通道与正门升旗圆岛
     if (x > -58 && x < 62 && z > 22 && z < 82) return true;

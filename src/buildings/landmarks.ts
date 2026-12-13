@@ -350,7 +350,11 @@ function buildOutdoorCourts(pbr: PbrMaterialLibrary): THREE.Group {
 /**
  * 西门 / 南1门（东门）：现代花岗岩校名景墙 + 落地玻璃安保门岗亭 + 车辆智能道闸杆与行人刷卡闸机雨棚
  */
-function buildSecondaryGate(title: string, pbr: PbrMaterialLibrary): THREE.Group {
+function buildSecondaryGate(
+  title: string,
+  pbr: PbrMaterialLibrary,
+  subtitle = 'GUANGZHOU UNIVERSITY'
+): THREE.Group {
   const g = new THREE.Group();
   const boomRedMat = new THREE.MeshStandardMaterial({ color: 0xc92a2a, roughness: 0.4 });
 
@@ -374,11 +378,15 @@ function buildSecondaryGate(title: string, pbr: PbrMaterialLibrary): THREE.Group
   }
 
   const sign = new THREE.Mesh(
-    new THREE.PlaneGeometry(8.8, 1.7),
-    getArchitecturalPlaqueMaterial(title, 'GUANGZHOU UNIVERSITY', '#7a2426', '#f6f1e6')
+    new THREE.PlaneGeometry(9.2, 1.75),
+    getArchitecturalPlaqueMaterial(title, subtitle, '#7a2426', '#f6f1e6')
   );
   sign.position.set(-9.8, 2.3, 0.9);
   g.add(sign);
+  const backSign = sign.clone();
+  backSign.position.z = -0.9;
+  backSign.rotation.y = Math.PI;
+  g.add(backSign);
   return g;
 }
 
@@ -552,21 +560,42 @@ export function buildLandmarksAndSports(
   place('north-stadium', buildNorthStadiumComplex(pbr), 24, 112);
   place('sports-courts', buildOutdoorCourts(pbr));
 
-  // 5. 西门、南1门、学2门（工行门）、西北2门、中环沿街校园石柱铁艺围墙 & 东侧下承式蓝色钢拱桁架过街天桥
+  // 5. 西门、南1门及官方规范命名的生活区四门（学1门–学4门双铭牌门岗）与对应教4门、中环沿街校园围墙
   place('west-gate', buildSecondaryGate('广州大学 · 西门', pbr));
   place('south1-gate', buildSecondaryGate('广州大学 · 南1门', pbr));
 
-  const xue2Gate = buildSecondaryGate('广州大学 · 学2门', pbr);
+  // 学4门 / 红棉东门（可点击地标，紧邻菊苑与学4门研究生宿舍区，正对红棉路【广大站】）
+  const xue4Model = buildSecondaryGate('广州大学 · 学4门', pbr, '红棉东门 · 菊苑 / 研究生公寓');
+  xue4Model.scale.setScalar(0.7);
+  place('xue4-gate', xue4Model);
+
+  // 红棉路西侧对应：教4门（红棉西门，通往何世杰体育馆与室外球场群）
+  const jiao4Gate = buildSecondaryGate('广州大学 · 教4门', pbr, '红棉西门 · 体育馆 / 教学区');
+  jiao4Gate.scale.setScalar(0.64);
+  jiao4Gate.position.set(159, 0, -359);
+  jiao4Gate.rotation.y = 1.52;
+  root.add(jiao4Gate);
+
+  // 学3门（商中门，邻近广大商业中心与【广大生活区站】）
+  const xue3Gate = buildSecondaryGate('广州大学 · 学3门', pbr, '商中门 · 广大商业中心');
+  xue3Gate.scale.setScalar(0.66);
+  xue3Gate.position.set(136, 0, -40);
+  xue3Gate.rotation.y = -0.52;
+  root.add(xue3Gate);
+
+  // 学2门（工行门，邻近竹苑与梅苑，接东侧钢桁架过街天桥）
+  const xue2Gate = buildSecondaryGate('广州大学 · 学2门', pbr, '工行门 · 竹苑 / 梅苑');
   xue2Gate.scale.setScalar(0.68);
   xue2Gate.position.set(362, 0, 20);
   xue2Gate.rotation.y = -0.14;
   root.add(xue2Gate);
 
-  const nw2Gate = buildSecondaryGate('广州大学 · 西北2门', pbr);
-  nw2Gate.scale.setScalar(0.64);
-  nw2Gate.position.set(161, 0, -342);
-  nw2Gate.rotation.y = 1.52;
-  root.add(nw2Gate);
+  // 学1门（梅苑东门，邻近梅苑饭堂、梅苑8栋运动场与【广大公寓站】）
+  const xue1Gate = buildSecondaryGate('广州大学 · 学1门', pbr, '梅苑东门 · 梅苑 / 广大公寓站');
+  xue1Gate.scale.setScalar(0.66);
+  xue1Gate.position.set(762, 0, 62);
+  xue1Gate.rotation.y = 1.48;
+  root.add(xue1Gate);
 
   const fenceLines: Array<[[number, number], [number, number]]> = [
     [[142, -26], [344, 24]],

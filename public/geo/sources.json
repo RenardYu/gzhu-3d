@@ -15,8 +15,8 @@
   "sources": [
     {
       "id": "SRC-MAP-01",
-      "title": "Google Maps POI & Walking Route Geodesic Coordinates (GCJ-02)",
-      "date_collected": "2026-12",
+      "title": "Google Maps POI & Walking Route Geodesic Coordinates (GCJ-02: 菊苑1、榕轩4、梅苑8号B8座、梅苑10、竹苑3/4、广大站、广大生活区站、广大公寓站)",
+      "date_collected": "2026-12-13",
       "confidence": "VERIFIED",
       "url": "https://www.google.com/maps"
     },
@@ -26,6 +26,55 @@
       "date_collected": "2026-12",
       "confidence": "VERIFIED",
       "url": "https://ditu.amap.com"
+    },
+    {
+      "id": "SRC-OFF-GATES",
+      "title": "广州大学校友会/团委官方公告《城轨新站已开通！附大学城校区校门规范命名：学4门(红棉东门/近菊苑/广大站)、学3门(商中门/广大生活区站)、学2门(工行门/近竹苑梅苑)、学1门(梅苑东门/广大公寓站)》",
+      "date_collected": "2026-12-13",
+      "confidence": "VERIFIED",
+      "url": "http://xyh.gzhu.edu.cn/info/1034/6760.htm"
+    },
+    {
+      "id": "SRC-OFF-XSC-RX",
+      "title": "广州大学学生处《广州大学学生退宿申请流程（大学城校区榕轩1、榕轩4、榕轩5栋《研究生退宿申请表》；学生公寓中心梅苑2-108室）》",
+      "date_collected": "2026-12-13",
+      "confidence": "VERIFIED",
+      "url": "https://xsc.gzhu.edu.cn/info/1371/5423.htm"
+    },
+    {
+      "id": "SRC-OFF-GRAD-B21",
+      "title": "广州大学公共管理学院研招复试公告《大学城校区菊苑B21栋招待所》及羊城晚报《B21栋住着研究生，此前是招待所》",
+      "date_collected": "2026-12-13",
+      "confidence": "CROSS_CHECKED",
+      "url": "http://gupa.gzhu.edu.cn/info/1077/9970.htm"
+    },
+    {
+      "id": "SRC-OFF-GRAD-B22",
+      "title": "广州大学物理与材料科学学院《B22五室一站学生社区》",
+      "date_collected": "2026-12-13",
+      "confidence": "CROSS_CHECKED",
+      "url": "http://spee.gzhu.edu.cn/index/xsfc/5.htm"
+    },
+    {
+      "id": "SRC-OFF-FS-RX",
+      "title": "广州大学外国语学院教师名录《通讯地址：广州大学生活区榕轩7栋203室》",
+      "date_collected": "2026-12-13",
+      "confidence": "VERIFIED",
+      "url": "https://fs.gzhu.edu.cn/info/1090/1472.htm"
+    },
+    {
+      "id": "SRC-OFF-CHRONICLE",
+      "title": "广州大学党办校办《2022年学校大事记：梅苑8栋旁边的运动场》及京东校园服务店名录《梅苑9栋一层》",
+      "date_collected": "2026-12-13",
+      "confidence": "VERIFIED",
+      "url": "https://dbxb.gzhu.edu.cn/2022ZXDSJ.pdf"
+    },
+    {
+      "id": "SRC-DAYOO-2018",
+      "title": "广州日报/大洋网《大学城河涌通过暗涵和明涌流经》（核实合益围涌在生活区菊兰溪为明涌、在广大路/商中北段走地下暗涵）",
+      "date_collected": "2026-12-13",
+      "confidence": "VERIFIED",
+      "url": "https://news.dayoo.com/guangzhou/201804/04/139995_52134500.htm"
     },
     {
       "id": "SRC-CNR-2017",
@@ -92,28 +141,28 @@
     },
     {
       "id": "SRC-WIKI-2025",
-      "title": "Wikimedia Commons 2023-2025 GZHU HEMC Campus Photo Archive (27 High-Res Photos: Aerial View, Boya Bridge, Dexin Pavilion, Motto Tower & Zhishan Lake, Library, Innovation Hub, Seismic Center)",
+      "title": "Wikimedia Commons 2023-2025 GZHU HEMC Campus Photo Archive (27 High-Res Photos)",
       "date_collected": "2026-12-12",
       "confidence": "VERIFIED",
       "url": "https://commons.wikimedia.org/wiki/Category:Guangzhou_Higher_Education_Mega_Center_Campus,_Guangzhou_University"
     },
     {
       "id": "SRC-TENDER-2025",
-      "title": "广州大学2025年学生宿舍翻新招标公告（核实23栋宿舍编制：梅苑1-4/7-10栋、兰苑1-5栋、竹苑1-5栋、菊苑1-5栋）及B21招待所",
+      "title": "广州大学2025年学生宿舍翻新招标公告（核实23栋本科宿舍编制：梅苑1-4/7-10栋、兰苑1-5栋、竹苑1-5栋、菊苑1-5栋）",
       "date_collected": "2026-12-13",
       "confidence": "VERIFIED",
       "url": "https://app.gaokaozhitongche.com/news/h/VwaqkNbw"
     },
     {
       "id": "SRC-OFF-ECE",
-      "title": "广州大学电子与通信工程学院2026迎新指南（核实竹苑3栋B13、学2门、中/北快递驿站、行政西前座6楼结构）",
-      "date_collected": "2026-12-12",
+      "title": "广州大学电子与通信工程学院2026迎新指南（核实竹苑3栋B13、学2门、广大路北段兰苑饭堂对面榕轩小区、中驿站与北驿站分设）",
+      "date_collected": "2026-12-13",
       "confidence": "VERIFIED",
       "url": "http://ece.gzhu.edu.cn/info/1072/16906.htm"
     },
     {
       "id": "SRC-OFF-ARCH",
-      "title": "广州大学建筑与城市规划学院迎新指南（核实西北2门近菊苑商中、门诊部位于竹苑北近广大路/红棉路）",
+      "title": "广州大学建筑与城市规划学院迎新指南（核实门诊部位于竹苑北近广大路）",
       "date_collected": "2026-12-12",
       "confidence": "VERIFIED",
       "url": "https://arch.gzhu.edu.cn/info/1047/5635.htm"
@@ -134,17 +183,17 @@
     },
     {
       "id": "SRC-GOV-BUDGET",
-      "title": "广州市教育局部门预算（行政东楼等14栋屋顶绿化、演艺中心1000㎡舞台、河涌截污管网整治）",
+      "title": "广州市教育局部门预算（广大榕轩6外教宿舍2900㎡装修、行政东楼等14栋屋顶绿化、演艺中心1000㎡舞台）",
       "date_collected": "2026-12-13",
       "confidence": "VERIFIED",
       "url": "https://www.gz.gov.cn/attachment/7/7600/7600822/5529983.pdf"
     },
     {
       "id": "SRC-NEWS-2024",
-      "title": "广州日报/广大新闻网《2024新建创新大楼(8F/3.58万㎡)、文渊楼(129间智慧课室)、文济楼共9.59万㎡及梅苑新建3栋高标公寓》",
-      "date_collected": "2026-12-12",
+      "title": "中新网/广州日报《2024新建学生宿舍3栋以4人间和2人间为主新增床位2616个；新建创新大楼、文渊楼、文济楼共9.59万㎡》",
+      "date_collected": "2026-12-13",
       "confidence": "VERIFIED",
-      "url": "https://static.nfnews.com/content/202409/03/c9708164.html"
+      "url": "https://www.chinanews.com.cn/dwq/2024/06-24/10239296.shtml"
     },
     {
       "id": "SRC-WIKI-HEMC",
@@ -155,14 +204,14 @@
     },
     {
       "id": "SRC-STUDENT-JU2",
-      "title": "广大学生菊苑2栋（菊二）5楼走廊一手实拍双视角照片（U型三翼合院、竖贴灰白条砖、五横杆不锈钢栏杆、双拔高挑檐楼梯方塔、院内大榕树、屋顶热水箱与通信基站）",
+      "title": "广大学生菊苑2栋（菊二）5楼走廊一手实拍双视角照片",
       "date_collected": "2026-12-12",
       "confidence": "VERIFIED",
       "url": "local://student_photo_juyuan2_5f"
     },
     {
       "id": "SRC-STUDENT-01",
-      "title": "广大校友一手空间校准标记（校训塔方位、至善湖方位、校医室方位、菊苑6栋对望U型布局及菊二后方合益围涌小溪对望兰苑空间关系）",
+      "title": "广大校友一手空间校准标记（菊二后方合益围涌明涌小溪对望兰苑、广大商中北至菊苑饭堂南段为外层广大路路面而非明溪、学4门研究生宿舍记忆核验）",
       "date_collected": "2026-12-13",
       "confidence": "VERIFIED",
       "url": "local://alumni_spatial_calibration"

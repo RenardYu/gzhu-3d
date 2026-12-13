@@ -1001,7 +1001,7 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
   {
     id: 'heyiwei-stream',
     code: 'WTR-HYW',
-    name: '合益围涌（星光下道—菊苑菊二与兰苑间小溪—至善湖—珠江1390m水系）',
+    name: '合益围涌（明涌菊兰溪段 + 广大路/商中北地下暗涵段 + 连湖入江1390m水系）',
     shortName: '合益围涌（菊兰溪）',
     englishName: 'Heyiwei Ecological Campus Stream',
     zone: 'central_landmark',
@@ -1010,25 +1010,25 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
     rotationY: 0.25,
     dimensions: { length: 240, width: 12, height: 2.5, floors: 1 },
     architecture: {
-      footprintType: '全长1390米贯穿生活区与教学区的真实连续生态水系（上游穿行于菊二宿舍/菊苑饭堂与兰苑之间，经商中北与中环暗涵汇入至善湖，西出外环水闸入珠江）',
-      facadeMaterial: '阶梯式青石与花岗岩生态护岸 + 近岸鹅卵石浅滩 + 清澈蔚蓝/蓝青流动溪水 + 两岸红砖亲水碧道与石栏杆',
+      footprintType: '全长1390米“明涌+地下暗涵”复合生态水系（上游明涌穿行于菊二宿舍/菊苑饭堂东后方与兰苑之间，于菊苑饭堂东南转入广大路/商中北/中环西路地下箱涵，再于至善湖北湾出水连湖并西入珠江）',
+      facadeMaterial: '明涌段阶梯青石与花岗岩生态护岸、鹅卵石浅滩、清澈蔚蓝溪水与红砖碧道；暗涵段上方优先完整呈现广大路深灰沥青车行道、雨水篦与市政暗涵井盖',
       facadeColors: ['#2376a8', '#358ca6', '#cfc9be'],
       windowPattern: '无',
-      roofStructure: '开敞生态溪流配菊兰步桥、菊兰北桥、门诊部跨涌桥等差异化跨溪桥梁',
+      roofStructure: '明涌段配菊兰步桥与跨路平顺石栏涵桥；商中北至红棉路暗涵段地面100%优先展示广大路路面',
       signatureFeatures: [
-        '还原广大学子记忆中“菊二宿舍与菊苑饭堂后方小溪、小溪对面即兰苑”的真实空间格局',
-        '严格对应央广网/人民网/羊城晚报记载的1390米合益围涌全流域与碧道赏水点',
-        '溪畔两侧设连续林荫漫步道、护岸石栏杆与水生菖蒲睡莲群落'
+        '精准还原广大学子记忆：菊二宿舍与菊苑饭堂东侧后方为明涌小溪（对岸为兰苑），而菊苑饭堂南至广大商业中心北侧地面为连续广大路车行道（河涌在路面下方走暗涵）',
+        '严格对应广州日报/央广网《合益围涌通过暗涵和明涌流经广大生活区和教学区，与中心湖相连，全长1390米》官方水务记载',
+        '在菊苑饭堂东南设石砌入地暗涵洞口与拦污铁栅，并在全校所有道路跨越水系处严格执行“路面绝对优先展示在外层”'
       ]
     },
     precisionStage: 5,
     confidence: 'VERIFIED',
     sources: [
-      '央广网/广州日报《合益围涌属一类河涌，东起星光下道广大生活区，西至珠江沥滘水道，全长1390米》',
+      '广州日报/大洋网《大学城河涌通过暗涵和明涌流经》及央广网《合益围涌东起星光下道广大生活区，西至珠江沥滘水道，全长1390米》',
       '人民网《合益围涌流经大学城广州大学生活区和教学区，与广大中心湖相连，最后流入珠江》',
-      '羊城晚报《流经广州大学大学城校区的合益围涌正以清澈的涌水和两岸绿植提升着该校环境》及校友实景记忆校准'
+      '羊城晚报《流经广州大学大学城校区的合益围涌正以清澈的涌水和两岸绿植提升着该校环境》及校友一手路面/暗涵空间校准'
     ],
-    description: '广州大学城14条自然河涌之一，东起星光下道生活区，蜿蜒穿行于菊苑（菊二宿舍、菊苑饭堂后方）与兰苑宿舍区之间，经商中北侧与中环西路暗涵连通至善湖（中心湖），再向西汇入珠江沥滘水道，全长1390米。',
+    description: '广州大学城自然河涌之一，全长1390米，采用“明涌+地下暗涵”结合形态：上游明涌（菊兰溪）蜿蜒穿行于菊苑（菊二宿舍、菊苑饭堂后方）与兰苑之间；至菊苑饭堂东南入涵口转入地下箱涵，沿广大商业中心北侧的广大路及中环西路下方暗渠敷设（地面完整呈现连续广大路）；随后于至善湖北湾暗涵口涌出汇入中心湖，再向西入珠江。',
     priority: 1,
     cameraViewOffset: { x: -36, y: 42, z: 68 },
     walkAnchorOffset: { x: -11, z: -2 }
@@ -1041,8 +1041,8 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
     englishName: 'Julan Creek Footbridge',
     zone: 'gate_infrastructure',
     zoneLabel: '校门与交通',
-    gcj02: { lng: 113.374115, lat: 23.043045 },
-    rotationY: 0.06,
+    gcj02: { lng: 113.374154, lat: 23.042995 },
+    rotationY: 0.16,
     dimensions: { length: 22, width: 5.4, height: 3.4, floors: 1 },
     architecture: {
       footprintType: '单孔微拱青石与柚木踏面跨溪人行景观小桥 + 东西两岸亲水石阶桥头小广场',
@@ -1057,10 +1057,43 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
     sources: [
       '广大校友生活区记忆校准（菊二与菊苑饭堂后方小溪跨向兰苑通道）与合益围涌碧道整治报道'
     ],
-    description: '横跨菊苑与兰苑之间合益围涌（菊兰溪）的校园人行拱桥，西接菊二宿舍后方水泥道与菊苑饭堂，东达兰苑1栋（首层7-11便利店）与菊兰中街。',
+    description: '横跨菊苑与兰苑之间合益围涌（菊兰溪）的校园人行拱桥，西接菊二宿舍后方临溪水泥道与菊苑饭堂，东达兰苑1栋（首层7-11便利店）与菊兰中街。',
     priority: 2,
     cameraViewOffset: { x: -24, y: 20, z: 38 },
     walkAnchorOffset: { x: -11, z: 0 }
+  },
+  {
+    id: 'xue4-gate',
+    code: 'GAT-X4',
+    name: '学4门 / 学四门（红棉东门 · 邻近菊苑与研究生宿舍区）',
+    shortName: '学4门（红棉东门）',
+    englishName: 'Xue-4 Gate (Hongmian East Gate)',
+    zone: 'gate_infrastructure',
+    zoneLabel: '校门与交通',
+    gcj02: { lng: 113.37214, lat: 23.04382 },
+    rotationY: -1.52,
+    dimensions: { length: 24, width: 10, height: 6.2, floors: 1 },
+    architecture: {
+      footprintType: '生活区标准双铭牌次校门（“学4门 / 红棉东门”花岗岩校名墙 + 人脸识别闸机雨棚 + 安保岗亭）',
+      facadeMaterial: '浅暖灰花岗岩景墙 + 陶土红基座 + 氟碳深灰钢构挑檐雨棚',
+      facadeColors: ['#d6d1c7', '#9b5748', '#38414a'],
+      windowPattern: '门卫室通透观察玻璃窗',
+      roofStructure: '现代平顶钢铝悬挑雨棚',
+      signatureFeatures: [
+        '官方核实生活区次校门规范命名为“学4门”（双牌保留俗称“红棉东门”），与路西“教4门（红棉西门）”隔红棉路相望',
+        '紧邻红棉路【广大站】公交港湾，入内北通菊北研究生公寓区（B21–B23），南达菊苑1–5栋'
+      ]
+    },
+    precisionStage: 5,
+    confidence: 'VERIFIED',
+    sources: [
+      '广州大学校友会/团委2025官方推文《城轨新站已开通！附校门规范命名：学4门（红棉东门），邻近菊苑，对应公交广大站》',
+      '广州大学保卫处《治安工作简报（第29期）》与Google Maps【广大站】坐标核验'
+    ],
+    description: '位于生活区西北侧红棉路东侧，官方规范名称为“学4门”（俗称“红棉东门”），门外即大学城公交【广大站】且正对教学区教4门，门内紧邻菊苑与菊北研究生宿舍组团。',
+    priority: 2,
+    cameraViewOffset: { x: -38, y: 24, z: 36 },
+    walkAnchorOffset: { x: 8, z: 0 }
   },
   {
     id: 'west-gate',
@@ -1106,22 +1139,22 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
       facadeColors: ['#d6d1c7', '#38414a'],
       windowPattern: '安保亭玻璃窗',
       roofStructure: '平顶悬挑雨棚',
-      signatureFeatures: ['连接环校东路、演艺中心与梅苑生活区']
+      signatureFeatures: ['连接环校东路、演艺中心与梅苑学1门生活区']
     },
     precisionStage: 4,
     confidence: 'VERIFIED',
     sources: ['Google Maps《广州大学(南1门)》精确坐标 (113.3785290, 23.0392970)'],
-    description: '位于校区东端环校东路与中环西路交汇处，毗邻音舞艺术楼与梅苑生活区东南门。',
+    description: '位于校区东端环校东路与中环西路交汇处，毗邻音舞艺术楼与梅苑生活区学1门（梅苑东门）。',
     priority: 3,
     cameraViewOffset: { x: 45, y: 26, z: 45 },
     walkAnchorOffset: { x: -18, z: 10 }
   },
 
-  // ==================== 6. 生活区（广大商业中心 + 梅/兰/竹/菊四大苑区与四大食堂 + 门诊部） ====================
+  // ==================== 6. 生活区（广大商中 + 梅/兰/竹/菊四大本科苑区 + 学4门菊北研宿 & 榕轩公寓 + 四大食堂 + 双驿站 + 门诊部） ====================
   {
     id: 'commercial-center',
     code: 'COM-01',
-    name: '广大商业中心（广大商中）',
+    name: '广大商业中心（广大商中 · 邻学3门）',
     shortName: '广大商业中心',
     englishName: 'GZHU Commercial Center',
     zone: 'commerce_service',
@@ -1136,8 +1169,8 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
       windowPattern: '首层高4.5米通透商铺落地橱窗，二三层美食中心与影院带形幕墙',
       roofStructure: '错落平屋顶 + 中庭采光钢构天棚',
       signatureFeatures: [
-        '广州大学城两大核心商业体之一（与贝岗GOGO新天地并称）',
-        '中环西路商中过街天桥下桥即达南入口硬质商业广场',
+        '广州大学城两大核心商业体之一（北临广大路连续沥青主干道，河涌于路下走暗涵）',
+        '西接学3门（商中门）与中环西路商中过街天桥南广场',
         '首层A1028肯德基、超市、美食中心与奶茶夜宵一条街'
       ]
     },
@@ -1149,7 +1182,7 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
       '维基百科《广州大学城大型商业中心主要有广州大学商业中心》'
     ],
     description:
-      '坐落于中环西路东北侧、广大路与红棉路交汇处，与图书馆隔中环西路过街天桥相望，全街区采用暖米黄砂岩商业步行街铺装，集美食中心、品牌餐饮、超市、影院与生活服务于一体。',
+      '坐落于中环西路东北侧、广大路与红棉路交汇处（紧邻学3门/商中门），北侧为连续畅通的大学城广大路车行主干道，全街区采用暖米黄砂岩步行街铺装，集美食中心、品牌餐饮、超市、影院与生活服务于一体。',
     priority: 1,
     cameraViewOffset: { x: 92, y: 58, z: 95 },
     walkAnchorOffset: { x: -35, z: 42 }
@@ -1157,37 +1190,73 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
   {
     id: 'juyuan-dorms',
     code: 'DRM-JY',
-    name: '菊苑学生宿舍区（菊苑1–5栋 & B21栋双排6座U型合院组团）',
+    name: '菊苑学生宿舍区（菊苑1–5栋 / B16–B20 错落合院组团）',
     shortName: '菊苑宿舍区',
-    englishName: 'Juyuan Student Dormitories',
+    englishName: 'Juyuan Student Dormitories (Bldgs 1-5)',
     zone: 'living_dorm',
     zoneLabel: '学生生活区',
-    gcj02: { lng: 113.37298, lat: 23.04332 },
-    rotationY: 0.08,
-    dimensions: { length: 162, width: 126, height: 21.8, floors: 6 },
+    gcj02: { lng: 113.37306, lat: 23.04326 },
+    rotationY: 0.18,
+    dimensions: { length: 158, width: 118, height: 21.8, floors: 6 },
     architecture: {
-      footprintType: '双排3对共6座6层1:1真实U型三翼对望合院公寓（菊苑1–5栋+B21栋；菊二紧邻菊苑饭堂北侧且后方临合益围涌小溪对望兰苑）',
+      footprintType: '5座6层1:1真实U型三翼围合合院公寓（东翼菊二/菊五南北对望、中翼菊一/菊三南北对望、西翼菊四东向围合社区花园与宿区羽毛球场，楼间距23–25米）',
       facadeMaterial: '浅灰白竖贴条形瓷砖墙面 + 白色平滑梁底封板带 + 五横杆抛光不锈钢圆管内廊栏杆',
       facadeColors: ['#e2e5e8', '#f4f6f8', '#c0c7ce'],
-      windowPattern: '内院环绕开放式不锈钢栏杆走廊、内退白门配方形深色亮子高窗与绿色安全出口灯牌，外侧立面设独立生活阳台、晾衣区与空调机位',
-      roofStructure: '浅灰水泥防水隔热平屋面 + 金属防雷矮栏 + 右翼屋顶不锈钢保温热水箱、排气管与三扇区通信基站桅杆',
+      windowPattern: '内院环绕开放式不锈钢栏杆走廊、内退白门配方形亮子高窗与绿色安全出口灯牌，外立面设独立生活阳台与空调机位',
+      roofStructure: '浅灰水泥防水隔热平屋面 + 金属防雷矮栏 + 不锈钢保温热水箱、太阳能集热板与通信桅杆',
       signatureFeatures: [
-        '结合菊二5楼实拍照片与校友手绘空间校准：还原双排3对共6座U型对望合院与双拔高挑檐楼梯方塔',
-        '菊二（B17）紧邻菊苑饭堂北侧，后方即为合益围涌生态小溪与菊兰步桥，隔溪正对兰苑宿舍区',
-        '组团中央贯通浅灰拉毛水泥内街、晾晒休闲庭院、单车雨棚与5层高参天大榕树'
+        '严格依据2025招标公告核实为菊苑1–5栋（B16–B20）共5栋本科宿舍，彻底修正旧版3×2拥挤6盒阵列，顺应红棉路与菊兰溪自然偏转角排布',
+        '东南栋【菊二（B17）】紧邻菊苑饭堂北侧，后方即为清澈的合益围涌（菊兰溪）与菊兰步桥，隔溪正对兰苑1栋',
+        '组团内设宽敞中央拉毛水泥车行内街、南北红砖步街、西院宿区羽毛球场、晾晒架与单车停放棚'
       ]
     },
     precisionStage: 5,
     confidence: 'VERIFIED',
     sources: [
-      '广大学生菊二宿舍楼5楼走廊一手实景照片及手绘6座对望U型布局校准',
-      '广州大学2025宿舍翻新招标公告（菊苑1-5栋）与研招复试通知（菊苑B21栋招待所）',
-      'Google Maps《广州大学菊苑1》精确坐标 (113.3730600, 23.0432510)'
+      '广州大学2025年23栋学生宿舍翻新工程招标公告《含菊苑1-5栋、梅苑1-4/7-10栋、兰苑1-5栋、竹苑1-5栋》',
+      'Google Maps《广州大学菊苑1》精确坐标 (113.3730600, 23.0432510)',
+      '广大学生菊二宿舍5楼实拍U型走廊照片及溪流/食堂相对方位一手校准'
     ],
-    description: '位于生活区西北部红棉路东侧、菊苑饭堂北侧，由双排对望共6座6层U型三翼合院公寓组成；其中靠近菊苑饭堂的菊二宿舍后方紧邻清澈的合益围涌小溪，经菊兰步桥即可直达对岸兰苑。',
+    description: '位于生活区西北部学4门（红棉东门）东南侧、菊苑饭堂正北侧，由菊苑1–5栋（B16–B20）共5座6层U型合院公寓错落围合而成；其中靠近菊苑饭堂的菊二宿舍后方紧邻合益围涌（菊兰溪），经菊兰步桥直通对岸兰苑。',
     priority: 1,
-    cameraViewOffset: { x: 112, y: 72, z: 108 },
-    walkAnchorOffset: { x: 84, z: 26 }
+    cameraViewOffset: { x: 108, y: 74, z: 112 },
+    walkAnchorOffset: { x: 78, z: 24 }
+  },
+  {
+    id: 'graduate-dorms',
+    code: 'DRM-GRD',
+    name: '学4门研究生宿舍区（菊北B21/B22研究生公寓 & 新建高标研宿组团）',
+    shortName: '研究生宿舍区（学4门）',
+    englishName: 'Xue-4 Gate Graduate Student Apartments (B21-B23)',
+    zone: 'living_dorm',
+    zoneLabel: '学生生活区',
+    gcj02: { lng: 113.37315, lat: 23.04435 },
+    rotationY: 0.14,
+    dimensions: { length: 116, width: 74, height: 26.8, floors: 8 },
+    architecture: {
+      footprintType: '学4门内北侧独立研究生生活院落（含6层B21研究生公寓/原招待所、7层B22“五室一站”研究生楼及8层新建2/4人间高标电梯研宿 + 研途木廊读书庭院）',
+      facadeMaterial: '暖米白细条砖与浅陶土红竖向分格立面 + 深灰铝合金断桥窗与独立阳台玻璃栏板（与本科6层冷灰白U型宿舍形成清晰代际与功能区分）',
+      facadeColors: ['#e6e2da', '#9c5647', '#354856'],
+      windowPattern: '2人间/4人间研究生套间规整采光窗带，外设整齐空调百叶机位与独立阳台，首层设研究生学术交流厅与党团工作站',
+      roofStructure: '浅灰水泥防水平屋顶 + 集中空气能热泵机组与太阳能光伏板',
+      signatureFeatures: [
+        '多源官方核实：紧邻学4门（红棉东门）与菊苑北侧，包含公管学院研招通知记载的“菊苑B21栋招待所（现住研究生）”及物科院披露的“B22五室一站”研究生社区',
+        '东邻生活区北快递驿站与菊兰北路，西接何世杰体育馆与学4门（广大站公交口），闹中取静',
+        '院落中央专设“研途静思木廊”、电动单车/自行车遮阳棚与独立门禁庭院'
+      ]
+    },
+    precisionStage: 4,
+    confidence: 'CROSS_CHECKED',
+    sources: [
+      '广州大学公管学院研招复试公告《大学城校区菊苑B21栋招待所》与羊城晚报《她所住的B21栋住着研究生，此前是招待所》',
+      '物理与材料科学学院官网《B22五室一站学生社区》及中新网2024报道《新建学生宿舍以4人间和2人间为主》',
+      '校门命名公告《学4门（红棉东门）邻近菊苑，对应广大站》及校友学4门研宿记忆核实'
+    ],
+    estimationNotes: 'B21/B22研究生住宿属性与学4门毗邻关系已由多份官方通知交叉证实；具体三栋合院排布依据菊兰北路北侧地块红线保守建模。',
+    description: '位于生活区西北角学4门（红棉东门）内北侧、菊兰北路以北，紧邻菊苑与何世杰体育馆，由B21研究生公寓（原招待所）、B22研究生社区楼及新建高标电梯研宿围合而成，环境安静整洁。',
+    priority: 1,
+    cameraViewOffset: { x: 86, y: 58, z: 92 },
+    walkAnchorOffset: { x: -16, z: 42 }
   },
   {
     id: 'juyuan-canteen',
@@ -1206,7 +1275,7 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
       facadeColors: ['#e0dbd0', '#9b5748', '#2a3f4d'],
       windowPattern: '1-3层大开间明亮落地就餐窗',
       roofStructure: '平屋顶 + 排油烟净化机组围挡',
-      signatureFeatures: ['原盅药膳炖汤闻名', '三楼特色清真/新疆风味餐厅', '位于菊苑与商中之间']
+      signatureFeatures: ['原盅药膳炖汤闻名', '三楼特色清真/新疆风味餐厅', '东后方临菊兰溪明涌，东南侧即为河涌转入广大路地下暗涵洞口']
     },
     precisionStage: 5,
     confidence: 'VERIFIED',
@@ -1214,7 +1283,7 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
       'Google Maps《菊苑餐厅》精确坐标 (113.3735633, 23.0426048)',
       '21财经/公管学院迎新指南《菊苑饭堂临近商业区，原盅药膳炖品与3楼风味餐厅出名》'
     ],
-    description: '位于菊苑宿舍区东南侧、紧邻广大商业中心，共3层，以20余种原盅药膳炖汤及三楼新疆风味大盘菜著称。',
+    description: '位于菊苑2栋（菊二）南侧、广大路北侧，共3层，东后方紧邻合益围涌明涌段，南侧正对连续畅通的大学城广大路（河涌在饭堂东南口转入路下暗涵）。',
     priority: 2,
     cameraViewOffset: { x: 64, y: 38, z: 68 },
     walkAnchorOffset: { x: 0, z: 28 }
@@ -1222,66 +1291,105 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
   {
     id: 'zhuyuan-dorms',
     code: 'DRM-ZY',
-    name: '竹苑学生宿舍区（竹苑1–5栋 / B11–B15 组团）',
+    name: '竹苑学生宿舍区（竹苑1–5栋 / B11–B15 合院组团）',
     shortName: '竹苑宿舍区',
-    englishName: 'Zhuyuan Student Dormitories',
+    englishName: 'Zhuyuan Student Dormitories (Bldgs 1-5)',
     zone: 'living_dorm',
     zoneLabel: '学生生活区',
-    gcj02: { lng: 113.37435, lat: 23.04118 },
-    rotationY: 0.04,
-    dimensions: { length: 158, width: 118, height: 21.8, floors: 6 },
+    gcj02: { lng: 113.37442, lat: 23.04104 },
+    rotationY: -0.08,
+    dimensions: { length: 156, width: 112, height: 21.8, floors: 6 },
     architecture: {
-      footprintType: '5座6层U型三翼围合内廊合院公寓（竹苑1–5栋即B11–B15） + 首层架空层（五室一站/信心充电站） + 中央水泥内街',
-      facadeMaterial: '浅灰白竖贴条形瓷砖 + 白色梁底横带 + 五横杆不锈钢内廊护栏 + 竹青灰标识点缀',
+      footprintType: '北3南2共5座6层U型三翼围合内廊合院公寓（竹苑1–5栋即B11–B15，南北楼间距24米） + 首层架空层（B13五室一站/信心充电站）',
+      facadeMaterial: '浅灰白竖贴条形瓷砖 + 白色梁底横带 + 五横杆不锈钢内廊护栏 + 竹青灰标识牌点缀',
       facadeColors: ['#e2e5e8', '#4a6158', '#c0c7ce'],
       windowPattern: '内侧U型环廊配方形亮子高窗与安全出口指示灯，外侧连续生活阳台，首层通透架空层',
       roofStructure: '浅灰水泥防水平屋顶 + 金属防雷栏杆 + 集中太阳能空气能热水箱组',
-      signatureFeatures: ['2025招标核实含竹苑1–5栋（其中竹苑3栋即B13）', '紧邻中环西路学2门（工行门）过街天桥与广大路', '组团内贯通水泥车行支道与晾晒单车院落']
-    },
-    precisionStage: 5,
-    confidence: 'VERIFIED',
-    sources: [
-      'Google Maps《广州大学竹苑4》精确坐标 (113.3739230, 23.0407560) 与2025招标公告（竹苑1-5栋）',
-      '电信学院2026迎新指南《竹苑3栋(B13)南侧架空层，自驾导航学2门(工行门)》'
-    ],
-    description: '位于生活区南侧、临近中环西路学2门（工行门）与广大路，由竹苑1–5栋（B11–B15）共5座6层U型合院公寓组成，过学2门天桥前往文科楼群极为便利。',
-    priority: 1,
-    cameraViewOffset: { x: 98, y: 64, z: 102 },
-    walkAnchorOffset: { x: -20, z: 58 }
-  },
-  {
-    id: 'lanyuan-dorms',
-    code: 'DRM-LY',
-    name: '兰苑学生宿舍区（兰苑1–5栋 & 榕轩公寓 · 隔合益围涌对望菊苑）',
-    shortName: '兰苑宿舍区',
-    englishName: 'Lanyuan Student Dormitories & Rongxuan',
-    zone: 'living_dorm',
-    zoneLabel: '学生生活区',
-    gcj02: { lng: 113.37556, lat: 23.04308 },
-    rotationY: 0.08,
-    dimensions: { length: 166, width: 126, height: 21.8, floors: 6 },
-    architecture: {
-      footprintType: '5座6层U型三翼对望合院学生公寓（兰苑1–5栋） + 东北侧榕轩学生公寓 + 兰苑1栋首层7-ELEVEN便利店',
-      facadeMaterial: '浅灰白竖贴条形瓷砖 + 五横杆不锈钢圆管内廊栏杆 + 外立面生活阳台与晾晒架',
-      facadeColors: ['#e2e5e8', '#94524a', '#c0c7ce'],
-      windowPattern: 'U型合院不锈钢内廊与双拔高楼梯方塔，首层架空共享空间、7-11便利店橱窗与单车停放区',
-      roofStructure: '浅灰水泥防水平屋面 + 金属防雷护栏 + 保温热水箱机组',
       signatureFeatures: [
-        '西临合益围涌（菊兰溪）与菊兰中街，经菊兰步桥与西岸菊二宿舍、菊苑饭堂直接连通',
-        '官方商业网点核实兰苑1栋首层设有广大学子高频光顾的7-ELEVEN校园便利店',
-        '南接广大路旗舰兰苑饭堂，组团中央贯通水泥内街与红砖庭院步道'
+        '2025招标核实含竹苑1–5栋（B11–B15），竹苑4栋与竹苑3栋(B13)严格对齐Google Maps实测坐标',
+        '南临中环西路学2门（工行门）钢桁架过街天桥，北隔广大路衔接校医室与中快递驿站',
+        '组团内贯通拉毛水泥车行支道、红砖步街与晾晒单车院落'
       ]
     },
     precisionStage: 5,
     confidence: 'VERIFIED',
     sources: [
-      '广州大学2025宿舍翻新招标公告（兰苑1-5栋）、7-11加盟网点《广州大学兰苑1栋首层》',
-      '兰苑餐厅精确坐标 (113.376050, 23.042379)、电信迎新指南《榕轩小区》及校友溪流对望方位校准'
+      'Google Maps《广州大学竹苑4》(113.373923, 23.040756)、《广州大学竹苑3》(113.374740, 23.040631)',
+      '广州大学2025宿舍翻新招标公告（竹苑1-5栋）与电信学院2026迎新指南《竹苑3栋(B13)，导航学2门(工行门)》'
     ],
-    description: '坐落于合益围涌（菊兰溪）东岸、兰苑饭堂北侧，包含兰苑1–5栋（首层含7-11便利店）及榕轩公寓组团，隔清澈溪水与西岸菊苑（菊二宿舍）相望。',
+    description: '位于生活区南侧、广大路以南至中环西路学2门（工行门）之间，由竹苑1–5栋（B11–B15）共5座6层U型合院公寓组成，过学2门天桥直达文俊东楼与文渊楼。',
     priority: 1,
-    cameraViewOffset: { x: -108, y: 68, z: 106 },
-    walkAnchorOffset: { x: -82, z: 4 }
+    cameraViewOffset: { x: 98, y: 66, z: 102 },
+    walkAnchorOffset: { x: -18, z: 56 }
+  },
+  {
+    id: 'lanyuan-dorms',
+    code: 'DRM-LY',
+    name: '兰苑学生宿舍区（兰苑1–5栋 · 隔合益围涌对望菊苑）',
+    shortName: '兰苑宿舍区',
+    englishName: 'Lanyuan Student Dormitories (Bldgs 1-5)',
+    zone: 'living_dorm',
+    zoneLabel: '学生生活区',
+    gcj02: { lng: 113.37552, lat: 23.04306 },
+    rotationY: 0.16,
+    dimensions: { length: 156, width: 116, height: 21.8, floors: 6 },
+    architecture: {
+      footprintType: '5座6层U型三翼围合合院学生公寓（西翼兰苑1/2栋、中翼兰苑3/4栋南北对望，东翼兰苑5栋西向合院，将原误置的榕轩迁回兰苑饭堂对面真实地块）',
+      facadeMaterial: '浅灰白竖贴条形瓷砖 + 五横杆不锈钢圆管内廊栏杆 + 外立面生活阳台与晾晒架',
+      facadeColors: ['#e2e5e8', '#94524a', '#c0c7ce'],
+      windowPattern: 'U型合院不锈钢内廊与双拔高楼梯方塔，首层架空共享空间、兰苑1栋7-11便利店橱窗与单车停放区',
+      roofStructure: '浅灰水泥防水平屋面 + 金属防雷护栏 + 保温热水箱机组',
+      signatureFeatures: [
+        '严格核实为兰苑1–5栋共5座U型合院楼，西临合益围涌（菊兰溪）与菊兰中街，经菊兰步桥与西岸菊二宿舍、菊苑饭堂直接连通',
+        '官方商业网点核实兰苑1栋首层设有广大学子高频光顾的7-ELEVEN校园便利店（正对菊兰步桥东桥头）',
+        '南接旗舰兰苑饭堂与中快递驿站，组团中央贯通水泥内街与红砖庭院步道'
+      ]
+    },
+    precisionStage: 5,
+    confidence: 'VERIFIED',
+    sources: [
+      '广州大学2025宿舍翻新招标公告（兰苑1-5栋）、7-11官方网点《广州大学兰苑1栋首层》',
+      '兰苑餐厅精确坐标 (113.376050, 23.042379) 及校友溪流对望方位校准'
+    ],
+    description: '坐落于合益围涌（菊兰溪）东岸、兰苑饭堂正北侧，由兰苑1–5栋共5座6层U型合院公寓组成（兰苑1栋首层设7-11便利店），隔清澈溪水与西岸菊二宿舍相望。',
+    priority: 1,
+    cameraViewOffset: { x: -106, y: 68, z: 106 },
+    walkAnchorOffset: { x: -76, z: 6 }
+  },
+  {
+    id: 'rongxuan-apartments',
+    code: 'DRM-RX',
+    name: '榕轩公寓区（榕轩1–7栋 · 研究生与外教教工公寓小区）',
+    shortName: '榕轩公寓（研宿/教工）',
+    englishName: 'Rongxuan Graduate & Faculty Apartments',
+    zone: 'living_dorm',
+    zoneLabel: '学生生活区',
+    gcj02: { lng: 113.37623, lat: 23.041539 },
+    rotationY: -0.08,
+    dimensions: { length: 136, width: 54, height: 21.6, floors: 6 },
+    architecture: {
+      footprintType: '独立围合板式住宅公寓小区（含榕轩1、4、5栋研究生公寓、榕轩6栋外教公寓及榕轩7栋教工公寓共5座6层板式住宅楼 + 临广大路小区门楼）',
+      facadeMaterial: '暖杏米黄与浅陶土分色住宅外墙面砖 + 住宅式凸窗与玻璃护栏阳台 + 浅坡挑檐压顶（显著区别于本科U型内廊宿舍）',
+      facadeColors: ['#e5dccd', '#a45c4c', '#3c4f5c'],
+      windowPattern: '一梯多户独立套间住宅窗列与南向生活阳台，小区北门正对广大路与兰苑饭堂',
+      roofStructure: '带挑檐腰线的住宅防水平屋顶 + 太阳能热水器阵列',
+      signatureFeatures: [
+        '三大官方信源+Google Maps精确定位：坐落于广大路南侧、正对兰苑饭堂、北邻广大路、南隔榕梅内街接梅苑',
+        '学生处《退宿申请流程》明确列出“大学城校区榕轩1、榕轩4、榕轩5栋《研究生退宿申请表》”，为广大生活区另一重要研究生与教工居住组团',
+        '门前广大路路肩人行道为电信迎新指南披露的新生生活用品购置点'
+      ]
+    },
+    precisionStage: 5,
+    confidence: 'VERIFIED',
+    sources: [
+      'Google Maps《广州大学榕轩4》精确坐标 (113.3762300, 23.0415390)',
+      '广州大学学生处《广州大学学生退宿申请流程：大学城校区榕轩1、榕轩4、榕轩5栋（附研究生退宿申请表）》',
+      '电信学院2026迎新指南《广大路北段（兰苑饭堂对面）榕轩小区一侧路肩人行道》及市教育局预算《广大榕轩6外教宿舍》、外语学院《榕轩7栋》'
+    ],
+    description: '坐落于大学城广大路南侧、正对兰苑饭堂（南邻梅苑宿舍区），包含榕轩1–7栋6层住宅式公寓楼，是广州大学研究生、外籍教师与青年教工的核心居住小区。',
+    priority: 1,
+    cameraViewOffset: { x: -72, y: 52, z: -76 },
+    walkAnchorOffset: { x: -8, z: -28 }
   },
   {
     id: 'lanyuan-canteen',
@@ -1300,7 +1408,7 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
       facadeColors: ['#dfd9ce', '#3c524b', '#283d4a'],
       windowPattern: '三层通透大玻璃窗，夜间室内暖黄餐饮灯光极富烟火气',
       roofStructure: '悬挑平屋顶',
-      signatureFeatures: ['广大规模最大、菜品最丰富的饭堂', '汤粉面与9大风味窗口口碑第一', '广大路北段标志性生活节点']
+      signatureFeatures: ['广大规模最大、菜品最丰富的饭堂', '汤粉面与9大风味窗口口碑第一', '南隔广大路正对榕轩公寓区，西邻中快递驿站']
     },
     precisionStage: 5,
     confidence: 'VERIFIED',
@@ -1308,45 +1416,50 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
       'Google Maps《兰苑餐厅》精确坐标 (113.3760500, 23.0423790)',
       '21财经《兰苑饭堂被学生称为广大最好吃的饭堂，也是最大饭堂》'
     ],
-    description: '坐落于广大路北段核心位置，地上3层，是广州大学规模最大、菜式最丰富的学生食堂，亦是大学城著名的“深夜食堂”。',
+    description: '坐落于广大路北段核心位置（南隔广大路正对榕轩研究生与教工公寓小区），地上3层，是广州大学规模最大、菜式最丰富的学生食堂。',
     priority: 1,
     cameraViewOffset: { x: 68, y: 40, z: 72 },
-    walkAnchorOffset: { x: -24, z: 32 }
+    walkAnchorOffset: { x: -18, z: 30 }
   },
   {
     id: 'meiyuan-dorms',
     code: 'DRM-MY',
-    name: '梅苑学生宿舍区（梅苑1–4/7–10栋 & B5一卡通中心）',
+    name: '梅苑学生宿舍区（梅苑1–4/7–10栋 & 梅苑8栋旁运动场）',
     shortName: '梅苑宿舍区',
-    englishName: 'Meiyuan Student Dormitories',
+    englishName: 'Meiyuan Student Dormitories (Bldgs 1-4, 7-10)',
     zone: 'living_dorm',
     zoneLabel: '学生生活区',
-    gcj02: { lng: 113.37645, lat: 23.04108 },
-    rotationY: 0.04,
-    dimensions: { length: 174, width: 132, height: 28.2, floors: 8 },
+    gcj02: { lng: 113.37658, lat: 23.04058 },
+    rotationY: -0.08,
+    dimensions: { length: 214, width: 106, height: 28.2, floors: 8 },
     architecture: {
-      footprintType: '西区4座6层经典U型三翼合院公寓 + 东区3座2024新建8层高标电梯公寓 + 临梅苑饭堂B5首层校园一卡通管理中心',
-      facadeMaterial: '浅灰白竖贴条形瓷砖（U型一期楼） + 米白与绛红现代质感墙面（8层新建楼） + 不锈钢与玻璃栏杆',
-      facadeColors: ['#e2e5e8', '#8e454b', '#8da6b8'],
-      windowPattern: '经典6层U型内廊合院楼与东侧新建8层现代高层公寓高低错落，贯通水泥内街与庭院步砖',
+      footprintType: '西中区6座6层经典U型合院公寓（梅苑1–4、9–10栋，含梅苑2栋学生公寓中心、梅苑9栋京东校园店、B5一卡通中心） + 东区梅苑7/8栋(B8)高层公寓 + 梅苑8栋旁社区篮球运动场',
+      facadeMaterial: '浅灰白竖贴条形瓷砖（U型一期楼） + 米白与绛红现代质感墙面（东区高层楼） + 硅PU蓝绿社区运动球场',
+      facadeColors: ['#e2e5e8', '#8e454b', '#365b6d'],
+      windowPattern: '经典6层U型内廊合院楼与东侧8层现代高层公寓高低错落，贯通水泥内街与庭院步砖',
       roofStructure: '浅灰水泥防水平屋顶 + 太阳能与空气能集中热水机组',
-      signatureFeatures: ['2025招标核实含梅苑1-4、7-10栋，东临梅苑饭堂设B5一卡通中心', '涵盖经典U型合院与近年新建3栋高标准公寓（新增2616床位）']
+      signatureFeatures: [
+        '严格对照2025招标公告还原梅苑1–4、7–10栋共8栋建制，梅苑10与梅苑8号B8座精确对齐Google Maps实测坐标',
+        '还原党办校办大事记记载的“梅苑8栋旁边的运动场”，以及梅苑2-108学生公寓中心、梅苑9栋一层京东店与B5一卡通中心',
+        '东临环校东路梅苑饭堂与学1门（梅苑东门 / 广大公寓站），北隔榕梅内街接榕轩公寓'
+      ]
     },
     precisionStage: 5,
     confidence: 'VERIFIED',
     sources: [
-      'Google Maps《广州大学梅苑10》精确坐标 (113.3758490, 23.0408250) 与2025招标公告（梅苑1-4、7-10栋）',
-      '广州日报2024招生报道《新建学生宿舍3栋新增床位2616个》及公管学院《B5楼下梅苑饭堂对面校园卡中心》'
+      'Google Maps《广州大学梅苑10》(113.375849, 23.040825)、《梅苑8号B8座》(113.377611, 23.040573)',
+      '广州大学2025招标公告（梅苑1-4、7-10栋）、党办校办《2022大事记：梅苑8栋旁边的运动场》',
+      '学生处《学生公寓中心（梅苑2-108室）》、京东校园店名录《梅苑9栋一层》、公管学院《B5一楼校园卡中心》'
     ],
-    description: '位于生活区东南部（广大路东侧至环校东路梅苑饭堂之间），融合经典6层U型三翼合院公寓群与近年新建的3栋8层高标准电梯公寓。',
+    description: '位于生活区东南部（竹梅中街以东、榕轩公寓以南、梅苑饭堂与学1门以西），涵盖梅苑1–4、7–10栋共8座新老学生公寓及梅苑8栋旁社区运动场。',
     priority: 1,
-    cameraViewOffset: { x: 112, y: 70, z: 110 },
-    walkAnchorOffset: { x: -32, z: 62 }
+    cameraViewOffset: { x: 118, y: 74, z: 112 },
+    walkAnchorOffset: { x: -32, z: -52 }
   },
   {
     id: 'meiyuan-canteen',
     code: 'CAN-MY',
-    name: '梅苑饭堂（广式糖水胜地）',
+    name: '梅苑饭堂（广式糖水胜地 · 邻学1门）',
     shortName: '梅苑饭堂',
     englishName: 'Meiyuan Dining Hall',
     zone: 'living_canteen',
@@ -1360,7 +1473,7 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
       facadeColors: ['#e3ddd3', '#8e454b', '#283d4a'],
       windowPattern: '1-3层明亮餐饮条窗',
       roofStructure: '挑檐平屋顶',
-      signatureFeatures: ['二楼广式糖水与宵夜被誉为“糖水胜地”', '一楼现磨豆浆与老火靓汤', '位于梅苑东侧环校东路旁']
+      signatureFeatures: ['二楼广式糖水与宵夜被誉为“糖水胜地”', '一楼现磨豆浆与老火靓汤', '位于梅苑东侧环校东路旁，南邻学1门（广大公寓站）']
     },
     precisionStage: 5,
     confidence: 'VERIFIED',
@@ -1368,10 +1481,10 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
       'Google Maps《梅苑餐厅》精确坐标 (113.3783501, 23.0407639)',
       '21财经《梅苑饭堂二楼供应各式糖水和宵夜，被誉为糖水胜地》'
     ],
-    description: '位于梅苑生活区东侧环校东路沿线，共3层，以正宗广式糖水、老火靓汤与一楼现磨豆浆深受师生喜爱。',
+    description: '位于梅苑生活区东侧环校东路沿线（毗邻学1门与广大公寓公交站），共3层，以正宗广式糖水、老火靓汤与一楼现磨豆浆深受师生喜爱。',
     priority: 2,
     cameraViewOffset: { x: 64, y: 38, z: 68 },
-    walkAnchorOffset: { x: -24, z: 24 }
+    walkAnchorOffset: { x: -26, z: 18 }
   },
   {
     id: 'campus-clinic',
@@ -1381,55 +1494,81 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
     englishName: 'GZHU Campus Clinic & Hospital',
     zone: 'commerce_service',
     zoneLabel: '商业与服务',
-    gcj02: { lng: 113.374528, lat: 23.042114 },
-    rotationY: 0.04,
-    dimensions: { length: 44, width: 28, height: 17.5, floors: 4 },
+    gcj02: { lng: 113.37466, lat: 23.04224 },
+    rotationY: -0.06,
+    dimensions: { length: 42, width: 26, height: 17.5, floors: 4 },
     architecture: {
       footprintType: '4层主门诊楼 + 2024新建连体医疗加建翼楼 + 无障碍坡道与救护车落客雨棚',
       facadeMaterial: '洁净医疗白外墙砖 + 医疗青灰腰线 + 采光玻璃连廊 + 醒目立体红十字标识',
       facadeColors: ['#eef2f5', '#3d6875', '#b83232'],
       windowPattern: '4层规整诊室与观察病房采光条窗',
       roofStructure: '平屋顶女儿墙配立体医疗红十字灯箱标志',
-      signatureFeatures: ['坐落于菊苑饭堂、竹苑与兰苑交汇核心位（竹苑北靠近广大路/红棉路）', '2024年完成校医院加建工程', '配备无障碍通道与校园医疗救护车位']
+      signatureFeatures: ['坐落于广大路与菊兰中街交口东北角（竹苑北面、菊苑饭堂东面、兰苑南面核心医疗节点）', '2024年完成校医院加建工程', '配备无障碍通道与校园医疗救护车位']
     },
     precisionStage: 5,
     confidence: 'VERIFIED',
     sources: [
-      '建筑学院2024迎新一本通《门诊部地址：在红棉路上（竹苑靠近广大路）》',
-      'Google Maps《广州大学门诊部 / 广州大学生活区门诊部》POI 与广大校友实景方位核验',
-      '广州日报2024报道《大学城校区校医院已完成加建》'
+      '建筑学院2024迎新一本通《门诊部地址：竹苑靠近广大路》',
+      'Google Maps《广州大学门诊部》POI 与广州日报2024报道《大学城校区校医院已完成加建》'
     ],
-    description: '位于生活区菊苑饭堂东南、竹苑正北与兰苑西南交汇处（红棉路与广大路核心节点），2024年完成加建升级，为全校师生提供门诊、急诊、体检与医保服务。',
+    description: '位于生活区广大路与菊兰中街交口东北侧（竹苑正北、菊苑饭堂东南与兰苑西南交汇处），2024年完成加建升级，为全校师生提供门诊、急诊、体检与医保服务。',
     priority: 1,
     cameraViewOffset: { x: -48, y: 36, z: 62 },
     walkAnchorOffset: { x: -4, z: 18 }
   },
   {
     id: 'parcel-stations',
-    code: 'SRV-EXP',
-    name: '生活区快递服务中心（北驿站 & 中驿站）',
-    shortName: '北/中快递驿站',
-    englishName: 'North & Central Parcel Service Hubs',
+    code: 'SRV-EXPN',
+    name: '生活区北快递驿站（服务菊苑 & 学4门研究生宿舍区）',
+    shortName: '北快递驿站',
+    englishName: 'North Living Zone Parcel Hub',
     zone: 'commerce_service',
     zoneLabel: '商业与服务',
-    gcj02: { lng: 113.37388, lat: 23.04408 },
-    rotationY: 0.12,
-    dimensions: { length: 42, width: 22, height: 6.5, floors: 1 },
+    gcj02: { lng: 113.37402, lat: 23.04408 },
+    rotationY: 0.14,
+    dimensions: { length: 36, width: 20, height: 6.2, floors: 1 },
     architecture: {
-      footprintType: '轻钢结构大跨度分拣大厅 + 室外遮雨扫码取件长廊 + 取件硬化前坪',
-      facadeMaterial: '银灰金属夹芯板 + 深蓝灰钢结构雨棚 + 丰巢/菜鸟智能快递柜列',
-      facadeColors: ['#dce1e7', '#334e68', '#9c7c4c'],
-      windowPattern: '取件窗口与通风高窗',
+      footprintType: '轻钢大跨度分拣仓 + 室外遮雨扫码取件长廊 + 智能快递柜列',
+      facadeMaterial: '银灰金属夹芯板 + 深蓝钢构遮雨棚 + 菜鸟/顺丰/京东自助取件柜',
+      facadeColors: ['#dce1e7', '#1e4b7a', '#d99b26'],
+      windowPattern: '取件窗口与高侧通风窗',
       roofStructure: '轻钢缓坡金属屋面',
-      signatureFeatures: ['官方核实生活区设北驿站与中驿站分流包裹', '毗邻菊兰北路与合益围涌北桥西侧']
+      signatureFeatures: ['位于菊兰北路北侧（菊北研究生宿舍区东侧、合益围涌北桥西畔）', '与广大路中快递驿站南北分流不同快递公司包裹']
     },
     precisionStage: 4,
     confidence: 'CROSS_CHECKED',
     sources: ['电信学院2026迎新指南《快递点：生活区设中驿站、北驿站，分别存放不同快递公司的包裹》'],
-    description: '位于生活区北侧菊兰北路沿线（菊苑北门东侧、合益围涌北桥西畔），承担师生日常网购包裹的集中分拣与自助扫码取件服务。',
+    description: '位于生活区北侧菊兰北路沿线（学4门研究生宿舍区东侧、菊苑北门东北侧），主要服务菊苑、研究生宿舍区与兰苑北部学子的日常包裹寄取。',
     priority: 2,
-    cameraViewOffset: { x: 46, y: 28, z: 52 },
-    walkAnchorOffset: { x: 0, z: 16 }
+    cameraViewOffset: { x: 42, y: 26, z: 48 },
+    walkAnchorOffset: { x: 0, z: 14 }
+  },
+  {
+    id: 'central-parcel-station',
+    code: 'SRV-EXPC',
+    name: '生活区中快递驿站（服务兰苑 / 竹苑 / 榕轩 / 梅苑）',
+    shortName: '中快递驿站',
+    englishName: 'Central Living Zone Parcel Hub',
+    zone: 'commerce_service',
+    zoneLabel: '商业与服务',
+    gcj02: { lng: 113.37516, lat: 23.04222 },
+    rotationY: -0.06,
+    dimensions: { length: 34, width: 18, height: 6.0, floors: 1 },
+    architecture: {
+      footprintType: '模块化快递超市取件大厅 + 临街防雨等候廊 + 拆包回收台',
+      facadeMaterial: '浅暖灰金属板 + 墨绿与暖黄品牌标识檐口 + 丰巢智能柜矩阵',
+      facadeColors: ['#e2dfd9', '#245c48', '#d99b26'],
+      windowPattern: '连续自助扫码出库通道门',
+      roofStructure: '现代平挑檐轻钢顶',
+      signatureFeatures: ['坐落于生活区几何中心广大路北侧（校医室与兰苑饭堂之间，南对竹苑与榕轩）', '官方迎新指南明确记载与北驿站分流存放不同快递包裹']
+    },
+    precisionStage: 4,
+    confidence: 'CROSS_CHECKED',
+    sources: ['电信学院2026迎新指南《快递点：生活区设中驿站、北驿站，分别存放不同快递公司的包裹》'],
+    description: '坐落于生活区腹地大学城广大路中段（校医室东侧、兰苑饭堂西侧），辐射兰苑、竹苑、榕轩公寓与梅苑师生的快递收寄需求。',
+    priority: 2,
+    cameraViewOffset: { x: 38, y: 26, z: 46 },
+    walkAnchorOffset: { x: 0, z: 13 }
   }
 ];
 
@@ -1453,9 +1592,9 @@ export const ZONE_FILTERS: ZoneFilterOption[] = [
   { key: 'central_landmark', label: '核心地标' },
   { key: 'teaching_humanities', label: '文科楼群' },
   { key: 'teaching_science', label: '理工科研' },
-  { key: 'living_dorm', label: '梅兰竹菊宿区' },
+  { key: 'living_dorm', label: '四苑与研宿' },
   { key: 'living_canteen', label: '四大饭堂' },
-  { key: 'commerce_service', label: '商中与服务' },
+  { key: 'commerce_service', label: '商中与驿站' },
   { key: 'sports_venue', label: '体育场馆' },
   { key: 'gate_infrastructure', label: '校门与天桥' }
 ];
@@ -1485,17 +1624,17 @@ export const AERIAL_PRESETS: AerialPreset[] = [
   },
   {
     id: 'juyuan-creek-lanyuan',
-    name: '菊二 · 菊兰溪 · 兰苑',
-    subtitle: '俯瞰菊苑6栋对望U型宿舍、菊二与菊苑饭堂后方合益围涌小溪、菊兰步桥及对岸兰苑',
-    camPos: { x: 358, y: 88, z: -152 },
-    target: { x: 386, y: 8, z: -278 }
+    name: '菊苑 · 学4门研宿 · 菊兰溪',
+    subtitle: '俯瞰重排后的菊苑1–5栋、学4门研究生宿舍区、菊二后方合益围涌明涌及广大路外层主干道',
+    camPos: { x: 255, y: 128, z: -128 },
+    target: { x: 345, y: 10, z: -295 }
   },
   {
     id: 'boya-living',
-    name: '商中天桥与生活圈',
-    subtitle: '跨越八车道中环西路，俯瞰广大商中步行街与梅兰竹菊四大生活苑区',
-    camPos: { x: 115, y: 145, z: 165 },
-    target: { x: 350, y: 10, z: -135 }
+    name: '生活区全景（四苑+榕轩）',
+    subtitle: '跨越中环西路，俯瞰广大商中、广大路、梅兰竹菊四苑、榕轩研宿及南北双驿站',
+    camPos: { x: 465, y: 215, z: 165 },
+    target: { x: 495, y: 12, z: -165 }
   },
   {
     id: 'science-observatory',

@@ -18,6 +18,7 @@ import { buildLivingZone } from '../buildings/livingZone';
 import {
   AnimatedSwan,
   buildTerrainWaterAndRoads,
+  HEYIWEI_CULVERT_PTS,
   HEYIWEI_TEACHING_INLET_PTS,
   HEYIWEI_UPSTREAM_PTS,
   HEYIWEI_WEST_OUTFALL_PTS,
@@ -704,7 +705,19 @@ export class TwinEngine {
     ctx.closePath();
     ctx.fill();
 
-    // 合益围涌 1390m 全流域生态水系（星光下道 -> 菊二/兰苑间小溪 -> 商中北 -> 至善湖 -> 珠江）
+    // 合益围涌 1390m 水系：明涌段（实线蓝）+ 广大路/商中北地下暗涵段（半透明虚线绘于路网底层，外层优先展示广大路！）
+    ctx.save();
+    ctx.setLineDash([2.5, 3.0]);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.36)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    HEYIWEI_CULVERT_PTS.forEach(([sx, sz], i) => {
+      if (i === 0) ctx.moveTo(mapX(sx), mapY(sz));
+      else ctx.lineTo(mapX(sx), mapY(sz));
+    });
+    ctx.stroke();
+    ctx.restore();
+
     ctx.strokeStyle = '#3498db';
     ctx.lineWidth = 2.1;
     for (const seg of [HEYIWEI_UPSTREAM_PTS, HEYIWEI_TEACHING_INLET_PTS, HEYIWEI_WEST_OUTFALL_PTS]) {
@@ -722,8 +735,8 @@ export class TwinEngine {
     ctx.beginPath();
     ctx.moveTo(mapX(-70), mapY(-19.5));
     ctx.lineTo(mapX(-128), mapY(-21.5));
-    ctx.moveTo(mapX(373), mapY(-274));
-    ctx.lineTo(mapX(395), mapY(-273));
+    ctx.moveTo(mapX(377), mapY(-268));
+    ctx.lineTo(mapX(399), mapY(-268));
     ctx.stroke();
 
     // 五级校道（市政沥青 / 校园沥青 / 水泥混凝土 / 透水步砖 / 绿道）分层绘制

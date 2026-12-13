@@ -121,15 +121,15 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "heyiwei-canal-upstream",
-        "name": "合益围涌（生活区星光下道—菊苑菊二与兰苑间小溪—商中北—至善湖段）",
-        "water_type": "stream_canal",
-        "width_m": 10.2,
+        "id": "heyiwei-open-julan-creek",
+        "name": "合益围涌明涌段（星光下道—菊二宿舍/菊苑饭堂后方与兰苑间菊兰溪—入涵口）",
+        "water_type": "open_stream",
+        "surface_visibility": "open_water",
+        "width_m": 9.6,
         "total_canal_length_m": 1390,
         "confidence": "VERIFIED",
         "sources": [
           "SRC-CNR-2017",
-          "SRC-PEOPLE-2018",
           "SRC-YCWB-2020",
           "SRC-STUDENT-01"
         ]
@@ -138,60 +138,114 @@
         "type": "LineString",
         "coordinates": [
           [
-            113.3702772,
-            23.0469299
+            113.3703064,
+            23.0469479
           ],
           [
-            113.3696633,
-            23.0465695
+            113.3697023,
+            23.0465875
           ],
           [
-            113.3691761,
-            23.046209
+            113.3692151,
+            23.046227
           ],
           [
-            113.3688157,
+            113.3688839,
             23.0458663
           ],
           [
-            113.3686111,
-            23.0455777
+            113.36865,
+            23.0455416
           ],
           [
-            113.3685137,
-            23.0451807
+            113.3685429,
+            23.0451626
           ],
           [
-            113.3682603,
-            23.0447838
+            113.3684552,
+            23.044946
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "heyiwei-guangda-underground-culvert",
+        "name": "合益围涌地下暗涵段（菊苑饭堂南—广大商业中心北广大路路下—中环西路地下箱涵）",
+        "water_type": "underground_box_culvert",
+        "surface_visibility": "hidden_under_guangda_road_outer_priority",
+        "width_m": 8.2,
+        "total_canal_length_m": 1390,
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-DAYOO-2018",
+          "SRC-CNR-2017",
+          "SRC-STUDENT-01"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3684552,
+            23.044946
           ],
           [
-            113.367744,
-            23.0445858
+            113.3682604,
+            23.0447025
           ],
           [
-            113.3669645,
-            23.0444964
+            113.3677537,
+            23.0446309
           ],
           [
-            113.3660779,
-            23.0444072
+            113.3669938,
+            23.0444332
           ],
           [
-            113.3652791,
-            23.044354
+            113.3662923,
+            23.0441903
           ],
           [
-            113.3645387,
-            23.0443549
+            113.3651816,
+            23.044318
           ],
           [
-            113.364071,
-            23.0443555
+            113.3638372,
+            23.0442655
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "heyiwei-zhishan-inlet",
+        "name": "合益围涌至善湖北湾出水短明渠",
+        "water_type": "open_stream",
+        "surface_visibility": "open_water",
+        "width_m": 9.8,
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-PEOPLE-2018",
+          "SRC-DAYOO-2018"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3638372,
+            23.0442655
           ],
           [
-            113.3637398,
-            23.0443198
+            113.363769,
+            23.0442385
+          ],
+          [
+            113.3637242,
+            23.044216
           ]
         ]
       }
@@ -200,9 +254,10 @@
       "type": "Feature",
       "properties": {
         "id": "heyiwei-canal-downstream",
-        "name": "合益围涌（教学区西出水口—理学绿廊—外环西路水闸—珠江沥滘水道段）",
-        "water_type": "stream_canal",
-        "width_m": 8.6,
+        "name": "合益围涌西出水段（至善湖西出水口—理学绿廊—外环西路水闸—珠江沥滘水道）",
+        "water_type": "open_stream",
+        "surface_visibility": "open_water_with_road_outer_priority",
+        "width_m": 8.4,
         "total_canal_length_m": 1390,
         "confidence": "CROSS_CHECKED",
         "sources": [

@@ -41,7 +41,7 @@
       "type": "Feature",
       "properties": {
         "id": "zhonghuan-overpass",
-        "name": "中环西路商中过街天桥（簕杜鹃钢箱梁人行天桥）",
+        "name": "中环西路商中过街天桥（学3门簕杜鹃钢箱梁人行天桥）",
         "width_m": 6.8,
         "bridge_type": "arterial_pedestrian_overpass",
         "crosses": "middle-ring-west",
@@ -96,10 +96,10 @@
       "type": "Feature",
       "properties": {
         "id": "julan-footbridge",
-        "name": "菊兰步桥（菊二宿舍/菊苑饭堂—兰苑1栋跨合益围涌拱形步桥）",
+        "name": "菊兰步桥（菊二宿舍/菊苑饭堂—兰苑1栋7-11跨合益围涌拱形步桥）",
         "width_m": 5.2,
         "bridge_type": "stream_arch_footbridge",
-        "crosses": "heyiwei-canal-upstream",
+        "crosses": "heyiwei-open-julan-creek",
         "confidence": "CROSS_CHECKED",
         "sources": [
           "SRC-STUDENT-01",
@@ -110,12 +110,12 @@
         "type": "LineString",
         "coordinates": [
           [
-            113.3684941,
-            23.0455959
+            113.3685429,
+            23.0455417
           ],
           [
-            113.368728,
-            23.0455776
+            113.3687572,
+            23.0455415
           ]
         ]
       }
@@ -123,11 +123,11 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "julan-north-bridge",
-        "name": "菊兰北路跨涌石桥",
-        "width_m": 12.0,
-        "bridge_type": "road_beam_bridge",
-        "crosses": "heyiwei-canal-upstream",
+        "id": "julan-north-culvert-bridge",
+        "name": "菊兰北路平顺跨涌石栏涵桥（路面优先外层展示）",
+        "width_m": 15.4,
+        "bridge_type": "flush_road_culvert_bridge",
+        "crosses": "heyiwei-open-julan-creek",
         "confidence": "CROSS_CHECKED",
         "sources": [
           "SRC-CNR-2017"
@@ -137,12 +137,12 @@
         "type": "LineString",
         "coordinates": [
           [
-            113.3690787,
-            23.0462993
+            113.3690982,
+            23.0462632
           ],
           [
-            113.3692931,
-            23.0461366
+            113.3693126,
+            23.0461908
           ]
         ]
       }
@@ -150,65 +150,10 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "clinic-stream-bridge",
-        "name": "广大路门诊部西跨涌桥",
-        "width_m": 15.0,
-        "bridge_type": "road_culvert_bridge",
-        "crosses": "heyiwei-canal-upstream",
-        "confidence": "CROSS_CHECKED",
-        "sources": [
-          "SRC-CNR-2017",
-          "SRC-MAP-01"
-        ]
-      },
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            113.3681337,
-            23.0446756
-          ],
-          [
-            113.3683968,
-            23.0448558
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "hongmian-stream-bridge",
-        "name": "红棉路跨合益围涌石桥",
-        "width_m": 14.0,
-        "bridge_type": "road_beam_bridge",
-        "crosses": "heyiwei-canal-upstream",
-        "confidence": "CROSS_CHECKED",
-        "sources": [
-          "SRC-CNR-2017"
-        ]
-      },
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            113.3662143,
-            23.0445153
-          ],
-          [
-            113.3662923,
-            23.0443167
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "gewu-stream-bridge",
-        "name": "格物路跨合益围涌西桥",
-        "width_m": 13.0,
-        "bridge_type": "road_stone_bridge",
+        "id": "gewu-stream-culvert-bridge",
+        "name": "格物路平顺跨涌石栏涵桥（路面优先外层展示）",
+        "width_m": 17.1,
+        "bridge_type": "flush_road_culvert_bridge",
         "crosses": "heyiwei-canal-downstream",
         "confidence": "CROSS_CHECKED",
         "sources": [

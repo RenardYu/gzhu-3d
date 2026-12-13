@@ -390,10 +390,10 @@ function buildGzhuUShapedDormBuilding(
   const corrWallMat = getDormInnerCorridorWallMaterial();
   const steelMat = getStainlessSteelRailMaterial();
 
-  const totalW = 39.6;   // U型总宽（精确留出楼间 12m+ 林荫步道与消防通道）
-  const totalD = 42.4;   // U型总进深
-  const wingT = 11.6;    // 单翼进深
-  const innerW = totalW - wingT * 2; // 内院净宽 16.4m
+  const totalW = 36.2;   // U型标准总宽（精确还原23–25m阳光院落间距与18m+通风火巷，彻底消除拥挤盒子感）
+  const totalD = 37.8;   // U型标准总进深
+  const wingT = 10.6;    // 单翼进深
+  const innerW = totalW - wingT * 2; // 内院净宽 15.0m
   const floors = 6;
   const pilotisH = 3.6;
   const floorH = 3.32;
@@ -849,6 +849,173 @@ function buildCommercialCenter(pbr: PbrMaterialLibrary): THREE.Group {
   return g;
 }
 
+/**
+ * 宿区社区运动场与花园节点（用于菊苑西院羽毛球/休闲花园及党办大事记记载的“梅苑8栋旁边的运动场”）
+ */
+function buildDormCommunityCourt(
+  parent: THREE.Object3D,
+  x: number,
+  z: number,
+  rotY: number,
+  w: number,
+  d: number,
+  isBasketball: boolean,
+  pbr: PbrMaterialLibrary
+) {
+  const g = new THREE.Group();
+  g.position.set(x, 0.06, z);
+  g.rotation.y = rotY;
+
+  box(g, w + 1.6, 0.12, d + 1.6, 0, 0.06, 0, pbr.sidewalkTile);
+  const court = new THREE.Mesh(new THREE.PlaneGeometry(w, d), pbr.basketballCourt);
+  court.rotation.x = -Math.PI / 2;
+  court.position.y = 0.13;
+  court.receiveShadow = true;
+  g.add(court);
+
+  const fenceMat = new THREE.MeshStandardMaterial({ color: 0x254b37, roughness: 0.55 });
+  for (const sx of [-w * 0.5 - 0.3, w * 0.5 + 0.3]) {
+    for (const sz of [-d * 0.45, 0, d * 0.45]) {
+      box(g, 0.1, 3.1, 0.1, sx, 1.6, sz, fenceMat);
+    }
+    box(g, 0.06, 0.08, d, sx, 3.1, 0, fenceMat);
+  }
+
+  if (isBasketball) {
+    for (const ez of [-d * 0.44, d * 0.44]) {
+      box(g, 0.18, 3.1, 0.18, 0, 1.58, ez, pbr.structuralSteelDark);
+      box(g, 1.65, 0.98, 0.08, 0, 3.18, ez * 0.92, pbr.balconyGlass);
+    }
+  } else {
+    // 宿区双片羽毛球网柱与球网
+    for (const bx of [-w * 0.24, w * 0.24]) {
+      box(g, 0.06, 1.55, 0.06, bx - 2.9, 0.85, 0, pbr.structuralSteelDark);
+      box(g, 0.06, 1.55, 0.06, bx + 2.9, 0.85, 0, pbr.structuralSteelDark);
+      box(g, 5.8, 0.65, 0.04, bx, 1.25, 0, pbr.balconyGlass);
+    }
+  }
+  parent.add(g);
+}
+
+/**
+ * 学4门研究生公寓单体（菊北 B21 原招待所研宿 / B22 五室一站研宿）：
+ * 暖米白与陶土红竖向分格立面、2/4人间套间独立阳台与空调百叶机位、首层学术交流门厅，与本科6层冷白条砖U型宿舍形成清晰建筑语言区分！
+ */
+function buildGraduateSuiteBuilding(
+  parent: THREE.Object3D,
+  x: number,
+  z: number,
+  rotY: number,
+  floors: number,
+  lengthM: number,
+  buildingCode: string,
+  subTitle: string,
+  pbr: PbrMaterialLibrary
+) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  g.rotation.y = rotY;
+
+  const D = 15.2;
+  const pilotisH = 3.7;
+  const floorH = 3.3;
+  const upperH = (floors - 1) * floorH;
+  const totalH = pilotisH + upperH;
+
+  box(g, lengthM + 1.8, 0.14, D + 1.8, 0, 0.07, 0, pbr.sidewalkTile);
+  // 首层研究生学术交流大厅、门禁大堂与花岗岩柱廊
+  for (let px = -lengthM * 0.44; px <= lengthM * 0.44; px += 5.8) {
+    box(g, 0.68, pilotisH, 0.68, px, pilotisH * 0.5, D * 0.38, pbr.graniteWarm);
+    box(g, 0.68, pilotisH, 0.68, px, pilotisH * 0.5, -D * 0.38, pbr.graniteWarm);
+  }
+  box(g, lengthM * 0.58, pilotisH - 0.16, D - 3.0, 0, pilotisH * 0.5, 0, pbr.lobbyWarmGlass);
+  box(g, 8.4, 0.28, 3.6, 0, pilotisH + 0.1, D * 0.5 + 1.4, pbr.titaniumSilverRoof);
+
+  // 2F–顶层暖米白与陶土分色主体
+  box(g, lengthM, upperH, D - 1.4, 0, pilotisH + upperH * 0.5, 0, pbr.facadeHumanities);
+  for (const sx of [-lengthM * 0.5 + 2.4, lengthM * 0.5 - 2.4]) {
+    box(g, 4.8, totalH + 0.9, D + 0.3, sx, (totalH + 0.9) * 0.5, 0, pbr.terracottaCladding);
+  }
+  box(g, 6.2, totalH + 1.9, D + 0.8, 0, (totalH + 1.9) * 0.5, -0.4, pbr.graniteLight);
+
+  // 双侧研究生2/4人间独立生活阳台 + 深灰铝合金空调百叶格栅
+  for (let f = 0; f < floors - 1; f++) {
+    const fy = pilotisH + f * floorH;
+    for (const side of [-1, 1]) {
+      box(g, lengthM - 11.0, 0.22, 1.35, 0, fy + 0.11, side * (D * 0.5 - 0.1), pbr.graniteLight);
+      box(g, lengthM - 11.4, 0.95, 0.1, 0, fy + 0.68, side * (D * 0.5 + 0.52), pbr.balconyGlass);
+    }
+  }
+  for (let bx = -lengthM * 0.32; bx <= lengthM * 0.32; bx += 7.6) {
+    box(g, 1.15, upperH - 0.6, 0.45, bx, pilotisH + upperH * 0.5, D * 0.5 + 0.15, pbr.structuralSteelDark);
+  }
+
+  // 灰色水泥防水屋顶 + 空气能热水机组
+  box(g, lengthM + 0.5, 0.36, D + 0.5, 0, totalH + 0.18, 0, pbr.roofWaterproofConcrete);
+  box(g, lengthM + 1.1, 0.42, 0.34, 0, totalH + 0.52, D * 0.5 + 0.2, pbr.graniteWarm);
+  box(g, lengthM + 1.1, 0.42, 0.34, 0, totalH + 0.52, -D * 0.5 - 0.2, pbr.graniteWarm);
+  box(g, 6.8, 1.4, 3.2, -lengthM * 0.22, totalH + 1.0, 0, pbr.structuralSteelDark);
+
+  const plaque = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.8, 1.72),
+    getArchitecturalPlaqueMaterial(buildingCode, subTitle, '#6e2c24', '#f8fafc')
+  );
+  plaque.position.set(0, totalH - 0.95, D * 0.5 + 0.52);
+  g.add(plaque);
+  parent.add(g);
+}
+
+/**
+ * 榕轩公寓小区住宅式6层板楼（榕轩1、4、5栋研究生公寓 / 榕轩6栋外教公寓 / 榕轩7栋教工公寓）：
+ * 一梯两户/四户住宅套间格局、暖杏米黄与陶土腰线、凸窗阳台与挑檐屋面，与学生大内廊宿舍截然不同！
+ */
+function buildRongxuanResidentialSlab(
+  parent: THREE.Object3D,
+  x: number,
+  z: number,
+  rotY: number,
+  codeLabel: string,
+  roleLabel: string,
+  pbr: PbrMaterialLibrary
+) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  g.rotation.y = rotY;
+
+  const L = 27.6;
+  const D = 13.4;
+  const H = 19.6;
+
+  box(g, L + 1.4, 0.16, D + 1.4, 0, 0.08, 0, pbr.sidewalkTile);
+  box(g, L, 3.4, D, 0, 1.7, 0, pbr.graniteWarm);
+  box(g, L, H - 3.4, D - 0.4, 0, 3.4 + (H - 3.4) * 0.5, 0, pbr.facadeHumanities);
+  // 两个单元楼梯/电梯竖向采光玻璃井与陶土门头
+  for (const ux of [-6.8, 6.8]) {
+    box(g, 3.4, H + 1.1, D + 0.6, ux, (H + 1.1) * 0.5, 0, pbr.terracottaCladding);
+    box(g, 1.8, H - 2.6, 0.4, ux, H * 0.5 + 1.0, -D * 0.5 - 0.22, pbr.curtainGlassCoated);
+    box(g, 3.8, 0.24, 2.4, ux, 3.25, -D * 0.5 - 1.1, pbr.titaniumSilverRoof);
+  }
+  // 南北向家庭式独立悬挑生活阳台
+  for (let f = 1; f < 6; f++) {
+    const fy = f * 3.2;
+    for (const bx of [-10.2, 0, 10.2]) {
+      box(g, 4.6, 0.2, 1.4, bx, fy, D * 0.5 + 0.5, pbr.graniteLight);
+      box(g, 4.5, 0.92, 0.1, bx, fy + 0.56, D * 0.5 + 1.15, pbr.balconyGlass);
+    }
+  }
+  box(g, L + 1.2, 0.46, D + 1.2, 0, H + 0.23, 0, pbr.terracottaCladding);
+  box(g, L + 0.4, 0.28, D + 0.4, 0, H + 0.55, 0, pbr.roofWaterproofConcrete);
+
+  const plaque = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.4, 1.4),
+    getArchitecturalPlaqueMaterial(codeLabel, roleLabel, '#7c362a', '#f8fafc')
+  );
+  plaque.position.set(0, H - 1.2, -D * 0.5 - 0.36);
+  plaque.rotation.y = Math.PI;
+  g.add(plaque);
+  parent.add(g);
+}
+
 export function buildLivingZone(
   root: THREE.Group,
   pbr: PbrMaterialLibrary,
@@ -899,41 +1066,76 @@ export function buildLivingZone(
   collisions.addBoxCollider(commRec.meterPos.x, commRec.meterPos.z - 28, 118, 25, commRec.rotationY, 17);
 
   // =========================================================================
-  // 2. 菊苑学生宿舍区（严格对应用户手绘标注与2025招标：双排3对共6座U型合院宿舍楼！）
-  //    - 移除旧版高于路面的 0.16m 整片底盒，让中央浅灰水泥内街 (y=0.116m) 与两条南北红砖步街完全显露！
-  //    - 东南角 [+52, +26.8] 即为【菊苑2栋（菊二 · B17）】：南邻菊苑饭堂，东侧后方紧邻合益围涌小溪与菊兰步桥，隔溪正对兰苑！
+  // 2. 【第一优先级重排】菊苑学生宿舍区（菊苑1–5栋 = B16–B20 错落合院组团）
+  //    - 彻底告别旧版拥挤死板的 3×2 六盒阵列：按2025招标严格还原5座6层U型宿舍楼，顺应红棉路与菊兰溪 0.18rad 自然偏角！
+  //    - 东临溪对望组：菊二(B17, [+54,+30]) 紧邻菊苑饭堂且后方直面合益围涌明涌与菊兰步桥，北对菊五(B20, [+54,-31])（23m阳光庭院）
+  //    - 中轴对望组：菊一(B16, [-2,+30]) 与菊三(B18, [-2,-31])
+  //    - 西翼围合组：菊四(B19, [-56,-2, π/2]) 开口东向围合菊苑社区花园与宿区双片羽毛球场！
   // =========================================================================
   const juyuanG = new THREE.Group();
   const juyuanUBlocks: Array<[number, number, number, string, boolean]> = [
-    [-52, -26.8, 0, '菊苑 5栋 (B20)', false],
-    [0, -26.8, 0, '菊苑 3栋 (菊三·B18)', true],
-    [52, -26.8, 0, '菊苑 B21栋 (招待所)', false],
-    [-52, 26.8, Math.PI, '菊苑 1栋 (菊一·B16)', false],
-    [0, 26.8, Math.PI, '菊苑 4栋 (菊四·B19)', false],
-    [52, 26.8, Math.PI, '菊苑 2栋 (菊二·B17)', true]
+    [54, 30, Math.PI, '菊苑 2栋 (菊二·B17)', true],
+    [54, -31, 0, '菊苑 5栋 (菊五·B20)', false],
+    [-2, 30, Math.PI, '菊苑 1栋 (菊一·B16)', false],
+    [-2, -31, 0, '菊苑 3栋 (菊三·B18)', true],
+    [-56, -2, Math.PI * 0.5, '菊苑 4栋 (菊四·B19)', false]
   ];
   for (const [ox, oz, ry, code, mast] of juyuanUBlocks) {
     buildGzhuUShapedDormBuilding(juyuanG, ox, oz, ry, code, mast, pbr.facadeDormCool, pbr);
   }
-  buildDormLifeCourtyardProps(juyuanG, -26, -12, 0, pbr);
-  buildDormLifeCourtyardProps(juyuanG, 26, 12, Math.PI, pbr);
+  buildDormCommunityCourt(juyuanG, -30, 22, 0, 18, 16, false, pbr);
+  buildDormLifeCourtyardProps(juyuanG, -28, -22, 0, pbr);
+  buildDormLifeCourtyardProps(juyuanG, 26, 8, Math.PI, pbr);
   mount('juyuan-dorms', juyuanG, false);
 
   // =========================================================================
-  // 3. 兰苑学生宿舍区 & 榕轩公寓组团（位于合益围涌东岸，隔溪与菊二/菊苑对望！）
-  //    - 包含兰苑1–5栋 + 榕轩公寓共6座6层合院公寓
-  //    - 西南首栋 [-68, +26.8] 为【兰苑1栋】，首层还原官方核实的【7-ELEVEN 便利店】正对菊兰步桥东口！
+  // 3. 【第二优先级补全】学4门（红棉东门）研究生宿舍区（菊北 B21 / B22 / 新建8F研宿 B23 + 研途木廊庭院）
+  //    - 位于学4门内北侧、菊兰北路以北、北快递驿站以西，独立安静院落与暖米白陶土分色立面！
+  // =========================================================================
+  const gradG = new THREE.Group();
+  buildGraduateSuiteBuilding(
+    gradG,
+    -26,
+    18,
+    Math.PI,
+    6,
+    42,
+    '菊北 B21栋 (研究生公寓)',
+    'GRADUATE RESIDENCE & GUESTHOUSE',
+    pbr
+  );
+  buildGraduateSuiteBuilding(
+    gradG,
+    -22,
+    -20,
+    0,
+    7,
+    44,
+    '菊北 B22栋 (研究生社区)',
+    'FIVE-ROOMS ONE-STATION GRAD HUB',
+    pbr
+  );
+  buildModern2024HighRiseDorm(gradG, 36, -1, -Math.PI * 0.5, '新建研宿 B23栋 (8F)', pbr);
+  // 研途静思木廊花架与单车充电棚
+  for (const px of [-6, 0, 6]) {
+    box(gradG, 0.24, 3.0, 0.24, px, 1.5, -1.5, pbr.teakTimber);
+    box(gradG, 0.24, 3.0, 0.24, px, 1.5, 2.5, pbr.teakTimber);
+  }
+  box(gradG, 14.5, 0.2, 5.2, 0, 3.1, 0.5, pbr.teakTimber);
+  buildDormLifeCourtyardProps(gradG, 14, 18, 0, pbr);
+  mount('graduate-dorms', gradG, false);
+
+  // =========================================================================
+  // 4. 兰苑学生宿舍区（兰苑1–5栋 · 合益围涌东岸，隔菊兰溪与西岸菊二对望）
+  //    - 还原兰苑1–5栋真实5座6层U型合院，西南首栋【兰苑1栋】首层设7-ELEVEN便利店正对菊兰步桥东桥头！
   // =========================================================================
   const lanyuanG = new THREE.Group();
   const lanyuanUBlocks: Array<
     [number, number, number, string, boolean, { title: string; sub: string; bgHex: string; accentHex: string }?]
   > = [
-    [-68, -26.8, 0, '兰苑 2栋 (B10)', false],
-    [-21, -26.8, 0, '兰苑 4栋 (B8)', true],
-    [34, -26.8, 0, '榕轩学生公寓', false],
     [
-      -68,
-      26.8,
+      -56,
+      29,
       Math.PI,
       '兰苑 1栋 (B9 · 7-11)',
       true,
@@ -944,30 +1146,53 @@ export function buildLivingZone(
         accentHex: '#f58220'
       }
     ],
-    [-21, 26.8, Math.PI, '兰苑 3栋 (B7·热水服务)', false],
-    [34, 26.8, Math.PI, '兰苑 5栋 (B6·宿管中心)', true]
+    [-56, -31, 0, '兰苑 2栋 (B10)', false],
+    [0, 29, Math.PI, '兰苑 3栋 (B7·热水服务)', false],
+    [0, -31, 0, '兰苑 4栋 (B8)', true],
+    [56, -1, -Math.PI * 0.5, '兰苑 5栋 (B6·宿管中心)', true]
   ];
   for (const [ox, oz, ry, code, mast, shop] of lanyuanUBlocks) {
     buildGzhuUShapedDormBuilding(lanyuanG, ox, oz, ry, code, mast, pbr.facadeDormCool, pbr, shop);
   }
-  buildDormLifeCourtyardProps(lanyuanG, -44.5, 11, 0, pbr);
-  buildDormLifeCourtyardProps(lanyuanG, 8, -11, Math.PI, pbr);
+  buildDormLifeCourtyardProps(lanyuanG, -28, 2, 0, pbr);
+  buildDormLifeCourtyardProps(lanyuanG, 26, -8, Math.PI, pbr);
   mount('lanyuan-dorms', lanyuanG, false);
 
   // =========================================================================
-  // 4. 竹苑学生宿舍区（2025招标核实竹苑1–5栋即B11–B15共5座U型合院楼，竹苑4精确对齐Google Maps坐标，竹苑3设五室一站）
+  // 5. 榕轩公寓区（榕轩1–7栋研究生与外教教工公寓小区 · 坐落于广大路南侧正对兰苑饭堂！）
+  // =========================================================================
+  const rongxuanG = new THREE.Group();
+  buildRongxuanResidentialSlab(rongxuanG, -46, -13, 0, '榕轩 1栋', 'GRADUATE APARTMENT', pbr);
+  buildRongxuanResidentialSlab(rongxuanG, 0, -13, 0, '榕轩 4栋', 'GRADUATE APARTMENT', pbr);
+  buildRongxuanResidentialSlab(rongxuanG, 46, -13, 0, '榕轩 5栋', 'GRADUATE APARTMENT', pbr);
+  buildRongxuanResidentialSlab(rongxuanG, -24, 14, 0, '榕轩 6栋 (外教公寓)', 'INTERNATIONAL FACULTY', pbr);
+  buildRongxuanResidentialSlab(rongxuanG, 26, 14, 0, '榕轩 7栋 (教工公寓)', 'FACULTY RESIDENCE', pbr);
+  // 临广大路（正对兰苑饭堂）榕轩小区门楼
+  box(rongxuanG, 9.2, 4.2, 1.8, -22, 2.1, -24.5, pbr.graniteWarm);
+  box(rongxuanG, 10.4, 0.38, 2.6, -22, 4.35, -24.5, pbr.terracottaCladding);
+  const rxGateSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.4, 1.25),
+    getArchitecturalPlaqueMaterial('榕轩公寓小区', 'RONGXUAN GRADUATE & FACULTY COMPOUND', '#7a2426', '#f8fafc')
+  );
+  rxGateSign.position.set(-22, 3.35, -25.45);
+  rxGateSign.rotation.y = Math.PI;
+  rongxuanG.add(rxGateSign);
+  mount('rongxuan-apartments', rongxuanG, false);
+
+  // =========================================================================
+  // 6. 竹苑学生宿舍区（竹苑1–5栋 = B11–B15，竹苑4与竹苑3严格对齐Google Maps，南接学2门/工行门）
   // =========================================================================
   const zhuyuanG = new THREE.Group();
   const zhuyuanUBlocks: Array<
     [number, number, number, string, boolean, { title: string; sub: string; bgHex: string; accentHex: string }?]
   > = [
-    [-54, -27.2, 0, '竹苑 1栋 (B11)', false],
-    [22, -27.2, 0, '竹苑 2栋 (B12)', true],
-    [66, -27.2, 0, '竹苑 5栋 (B15)', false],
-    [-44, 27.2, Math.PI, '竹苑 4栋 (B14)', true],
+    [-54, -30, 0, '竹苑 1栋 (B11)', false],
+    [0, -30, 0, '竹苑 2栋 (B12)', true],
+    [54, -30, 0, '竹苑 5栋 (B15)', false],
+    [-46, 31, Math.PI, '竹苑 4栋 (B14)', true],
     [
-      34,
-      27.2,
+      26,
+      31,
       Math.PI,
       '竹苑 3栋 (B13)',
       false,
@@ -982,39 +1207,74 @@ export function buildLivingZone(
   for (const [ox, oz, ry, code, mast, shop] of zhuyuanUBlocks) {
     buildGzhuUShapedDormBuilding(zhuyuanG, ox, oz, ry, code, mast, pbr.facadeDormCool, pbr, shop);
   }
-  buildDormLifeCourtyardProps(zhuyuanG, -14, 12, 0, pbr);
+  buildDormLifeCourtyardProps(zhuyuanG, -10, 4, 0, pbr);
+  buildDormLifeCourtyardProps(zhuyuanG, 56, 20, Math.PI * 0.5, pbr);
   mount('zhuyuan-dorms', zhuyuanG, false);
 
   // =========================================================================
-  // 5. 梅苑学生宿舍区（西中区4座经典6层U型白条砖合院楼含梅苑10与B5一卡通中心 + 东区3座2024新建8层现代电梯公寓）
+  // 7. 梅苑学生宿舍区（2025招标核实梅苑1–4、7–10栋共8栋 + 梅苑8栋旁社区运动场 + 公寓中心 + 京东店 + B5一卡通中心）
   // =========================================================================
   const meiyuanG = new THREE.Group();
-  buildGzhuUShapedDormBuilding(meiyuanG, -62, -27.5, 0, '梅苑 1栋 (B1)', true, pbr.facadeDormCool, pbr);
-  buildGzhuUShapedDormBuilding(meiyuanG, -62, 27.5, Math.PI, '梅苑 10栋', false, pbr.facadeDormCool, pbr);
-  buildGzhuUShapedDormBuilding(meiyuanG, 24, -27.5, 0, '梅苑 3栋 (B3)', false, pbr.facadeDormCool, pbr);
+  buildGzhuUShapedDormBuilding(meiyuanG, -80, -28, 0, '梅苑 1栋 (B1)', true, pbr.facadeDormCool, pbr);
   buildGzhuUShapedDormBuilding(
     meiyuanG,
-    24,
-    27.5,
+    -26,
+    -28,
+    0,
+    '梅苑 2栋 (B2)',
+    false,
+    pbr.facadeDormCool,
+    pbr,
+    {
+      title: '广州大学学生公寓中心',
+      sub: '梅苑2栋108室 · 全校学生住宿与退宿服务大厅',
+      bgHex: '#23496d',
+      accentHex: '#ffd166'
+    }
+  );
+  buildGzhuUShapedDormBuilding(meiyuanG, 28, -28, 0, '梅苑 3栋 (B3)', false, pbr.facadeDormCool, pbr);
+  buildGzhuUShapedDormBuilding(meiyuanG, -76, 28, Math.PI, '梅苑 10栋', false, pbr.facadeDormCool, pbr);
+  buildGzhuUShapedDormBuilding(
+    meiyuanG,
+    -22,
+    28,
     Math.PI,
-    '梅苑 5栋 (B5)',
+    '梅苑 9栋 (京东店)',
+    false,
+    pbr.facadeDormCool,
+    pbr,
+    {
+      title: '京东校园生活服务店',
+      sub: '梅苑9栋一层 · 校园文创数码生活便利',
+      bgHex: '#b91c1c',
+      accentHex: '#ffffff'
+    }
+  );
+  buildGzhuUShapedDormBuilding(
+    meiyuanG,
+    32,
+    28,
+    Math.PI,
+    '梅苑 4栋 (B5一卡通)',
     true,
     pbr.facadeDormCool,
     pbr,
     {
       title: '校园一卡通管理中心',
-      sub: '广大B5首层（梅苑饭堂对面） · 校园卡办卡充值',
+      sub: '广大B5首层（梅苑饭堂西） · 校园卡办卡充值',
       bgHex: '#7a2426',
       accentHex: '#ffd166'
     }
   );
-  buildModern2024HighRiseDorm(meiyuanG, 74, -36, 0, '梅苑 新7栋 (8F)', pbr);
-  buildModern2024HighRiseDorm(meiyuanG, 74, 22, 0, '梅苑 新8栋 (8F)', pbr);
-  buildModern2024HighRiseDorm(meiyuanG, 74, 48, 0, '梅苑 新9栋 (8F)', pbr);
-  buildDormLifeCourtyardProps(meiyuanG, -22, -12, 0, pbr);
+  buildModern2024HighRiseDorm(meiyuanG, 84, -30, 0, '梅苑 7栋 (B7·8F)', pbr);
+  buildModern2024HighRiseDorm(meiyuanG, 84, 4, 0, '梅苑 8栋 (B8座·8F)', pbr);
+  // 官方党办校办《2022大事记》核实：梅苑8栋旁边的社区运动场！
+  buildDormCommunityCourt(meiyuanG, 84, 32, 0, 28, 18, true, pbr);
+  buildDormLifeCourtyardProps(meiyuanG, -52, 0, 0, pbr);
+  buildDormLifeCourtyardProps(meiyuanG, 4, 0, Math.PI, pbr);
   mount('meiyuan-dorms', meiyuanG, false);
 
-  // 6. 兰苑、菊苑、梅苑三大独立食堂
+  // 8. 兰苑、菊苑、梅苑三大独立食堂
   mount(
     'lanyuan-canteen',
     buildLivingCanteen(
@@ -1049,7 +1309,7 @@ export function buildLivingZone(
     )
   );
 
-  // 7. 广州大学门诊部 / 校医室
+  // 9. 广州大学门诊部 / 校医室
   const clinicG = new THREE.Group();
   const medCrossMat = new THREE.MeshStandardMaterial({
     color: 0xc92a2a,
@@ -1063,36 +1323,36 @@ export function buildLivingZone(
     metalness: 0.15
   });
 
-  box(clinicG, 44, 0.18, 28, 0, 0.09, 0, pbr.granitePlaza);
-  box(clinicG, 26, 16.6, 15.2, -7, 8.3, -1, pbr.facadeAdmin);
-  box(clinicG, 26.6, 0.52, 15.8, -7, 4.4, -1, medTealMat);
-  box(clinicG, 26.2, 0.42, 15.4, -7, 16.75, -1, pbr.roofWaterproofConcrete);
-  box(clinicG, 16, 13.6, 16.4, 13, 6.8, 0.5, pbr.facadeModern2024);
-  box(clinicG, 16.2, 0.42, 16.6, 13, 13.75, 0.5, pbr.roofWaterproofConcrete);
-  box(clinicG, 6.8, 13.2, 13.8, 2, 6.7, -0.5, pbr.curtainGlassCoated);
+  box(clinicG, 42, 0.18, 26, 0, 0.09, 0, pbr.granitePlaza);
+  box(clinicG, 25, 16.6, 14.8, -7, 8.3, -1, pbr.facadeAdmin);
+  box(clinicG, 25.6, 0.52, 15.4, -7, 4.4, -1, medTealMat);
+  box(clinicG, 25.2, 0.42, 15.0, -7, 16.75, -1, pbr.roofWaterproofConcrete);
+  box(clinicG, 15, 13.6, 15.8, 12.5, 6.8, 0.5, pbr.facadeModern2024);
+  box(clinicG, 15.2, 0.42, 16.0, 12.5, 13.75, 0.5, pbr.roofWaterproofConcrete);
+  box(clinicG, 6.6, 13.2, 13.4, 2, 6.7, -0.5, pbr.curtainGlassCoated);
 
-  box(clinicG, 11.5, 0.36, 5.2, -7, 4.25, 9.2, pbr.titaniumSilverRoof);
-  for (const px of [-11.8, -2.2]) {
-    box(clinicG, 0.35, 4.1, 0.35, px, 2.1, 11.3, pbr.structuralSteelDark);
+  box(clinicG, 11.2, 0.36, 5.0, -7, 4.25, 8.8, pbr.titaniumSilverRoof);
+  for (const px of [-11.5, -2.2]) {
+    box(clinicG, 0.35, 4.1, 0.35, px, 2.1, 10.9, pbr.structuralSteelDark);
   }
-  const ramp = box(clinicG, 6.5, 0.2, 2.2, -15.5, 0.18, 8.2, pbr.sidewalkTile);
+  const ramp = box(clinicG, 6.2, 0.2, 2.2, -14.8, 0.18, 7.8, pbr.sidewalkTile);
   ramp.rotation.z = 0.04;
 
-  box(clinicG, 5.2, 3.8, 1.1, -7, 18.8, 6.2, pbr.graniteLight);
-  box(clinicG, 2.5, 0.72, 1.32, -7, 18.9, 6.2, medCrossMat);
-  box(clinicG, 0.72, 2.5, 1.32, -7, 18.9, 6.2, medCrossMat);
-  box(clinicG, 1.9, 0.55, 0.3, 13, 10.8, 8.75, medCrossMat);
-  box(clinicG, 0.55, 1.9, 0.3, 13, 10.8, 8.75, medCrossMat);
+  box(clinicG, 5.2, 3.8, 1.1, -7, 18.8, 6.0, pbr.graniteLight);
+  box(clinicG, 2.5, 0.72, 1.32, -7, 18.9, 6.0, medCrossMat);
+  box(clinicG, 0.72, 2.5, 1.32, -7, 18.9, 6.0, medCrossMat);
+  box(clinicG, 1.9, 0.55, 0.3, 12.5, 10.8, 8.45, medCrossMat);
+  box(clinicG, 0.55, 1.9, 0.3, 12.5, 10.8, 8.45, medCrossMat);
 
   const clinicSign = new THREE.Mesh(
     new THREE.PlaneGeometry(11.2, 2.2),
     getArchitecturalPlaqueMaterial('广州大学门诊部（校医室）', 'GZHU CAMPUS CLINIC & HOSPITAL', '#1f5460', '#f8fafc')
   );
-  clinicSign.position.set(-7, 5.7, 6.72);
+  clinicSign.position.set(-7, 5.7, 6.5);
   clinicG.add(clinicSign);
 
   const amb = new THREE.Group();
-  amb.position.set(12.5, 0.2, 10.8);
+  amb.position.set(12.0, 0.2, 10.2);
   amb.rotation.y = 0.22;
   const ambWhite = new THREE.MeshStandardMaterial({ color: 0xf4f6f8, roughness: 0.3 });
   const ambBlueLight = new THREE.MeshStandardMaterial({
@@ -1108,26 +1368,54 @@ export function buildLivingZone(
 
   mount('campus-clinic', clinicG);
 
-  // 8. 生活区北驿站 & 中驿站
-  const expG = new THREE.Group();
-  const parcelYellowMat = new THREE.MeshStandardMaterial({ color: 0xd99b26, roughness: 0.45 });
-  const parcelBlueMat = new THREE.MeshStandardMaterial({ color: 0x1e5688, roughness: 0.48 });
-  box(expG, 42, 0.16, 22, 0, 0.08, 0, pbr.sidewalkTile);
-  box(expG, 24, 5.8, 12, -8, 2.9, 2, pbr.facadeModern2024);
-  box(expG, 24.8, 0.45, 12.8, -8, 5.95, 2, pbr.titaniumSilverRoof);
-  box(expG, 15, 5.4, 11, 13, 2.7, 2, pbr.graniteLight);
-  box(expG, 15.6, 0.42, 11.6, 13, 5.55, 2, pbr.titaniumSilverRoof);
-  box(expG, 41, 0.28, 5.6, 1, 4.15, -6.6, parcelBlueMat);
-  for (let lx = -17; lx <= 19; lx += 6) {
-    box(expG, 4.6, 2.2, 0.85, lx, 1.3, -4.4, lx % 12 === 0 ? parcelYellowMat : parcelBlueMat);
-    box(expG, 0.16, 4.0, 0.16, lx, 2.1, -9.1, pbr.structuralSteelDark);
-  }
-  const expSign = new THREE.Mesh(
-    new THREE.PlaneGeometry(11.5, 2.1),
-    getShopSignMaterial('生活区快递服务中心', '北驿站 · 中驿站 · 智能自助取件长廊', '#1e4b7a', '#ffffff', '#ffd166')
+  // 10. 分设南北两处真实生活区快递驿站：【北快递驿站】（菊兰北路）&【中快递驿站】（广大路中段）
+  const buildParcelStationModel = (
+    title: string,
+    sub: string,
+    themeHex: string,
+    wM: number,
+    faceSouth: boolean
+  ) => {
+    const g = new THREE.Group();
+    const parcelYellowMat = new THREE.MeshStandardMaterial({ color: 0xd99b26, roughness: 0.45 });
+    const parcelAccentMat = new THREE.MeshStandardMaterial({ color: themeHex, roughness: 0.48 });
+    const dir = faceSouth ? 1 : -1;
+    box(g, wM, 0.16, 18, 0, 0.08, 0, pbr.sidewalkTile);
+    box(g, wM - 4, 5.4, 10.5, 0, 2.7, -dir * 2.2, pbr.facadeModern2024);
+    box(g, wM - 3.2, 0.42, 11.4, 0, 5.55, -dir * 2.2, pbr.titaniumSilverRoof);
+    box(g, wM - 2, 0.26, 4.8, 0, 3.95, dir * 5.2, parcelAccentMat);
+    for (let lx = -wM * 0.4 + 2; lx <= wM * 0.4 - 2; lx += 5.6) {
+      box(g, 4.2, 2.15, 0.82, lx, 1.25, dir * 3.4, Math.abs(lx) < 3 ? parcelYellowMat : parcelAccentMat);
+      box(g, 0.15, 3.8, 0.15, lx, 1.95, dir * 7.3, pbr.structuralSteelDark);
+    }
+    const sign = new THREE.Mesh(
+      new THREE.PlaneGeometry(10.8, 1.95),
+      getShopSignMaterial(title, sub, themeHex, '#ffffff', '#ffd166')
+    );
+    sign.position.set(0, 4.65, dir * 3.25);
+    if (!faceSouth) sign.rotation.y = Math.PI;
+    g.add(sign);
+    return g;
+  };
+
+  mount(
+    'parcel-stations',
+    buildParcelStationModel(
+      '生活区 · 北快递驿站',
+      '菜鸟 · 顺丰 · 菊苑 & 学4门研究生宿舍区服务点',
+      '#1e4b7a',
+      36,
+      true
+    )
   );
-  expSign.position.set(-8, 4.8, -4.15);
-  expSign.rotation.y = Math.PI;
-  expG.add(expSign);
-  mount('parcel-stations', expG);
+  mount(
+    'central-parcel-station',
+    buildParcelStationModel(
+      '生活区 · 中快递驿站',
+      '京东 · 邮政 · 兰苑 / 竹苑 / 榕轩 / 梅苑服务点',
+      '#235c46',
+      34,
+      true
+    )
+  );
 }
