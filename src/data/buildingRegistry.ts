@@ -970,6 +970,99 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
     walkAnchorOffset: { x: -18, z: 16 }
   },
   {
+    id: 'east-zhonghuan-overpass',
+    code: 'INF-EZH',
+    name: '中环西路东侧人行天桥（文俊楼—竹苑学2门钢桁架天桥）',
+    shortName: '学2门过街天桥',
+    englishName: 'East Middle Ring Truss Overpass',
+    zone: 'gate_infrastructure',
+    zoneLabel: '校门与交通',
+    gcj02: { lng: 113.37406, lat: 23.04016 },
+    rotationY: -0.14,
+    dimensions: { length: 46, width: 10, height: 9.2, floors: 1 },
+    architecture: {
+      footprintType: '下承式蓝色钢拱桁架跨街天桥（区别于商中钢箱梁天桥） + 双侧折跑引梯 + 学2门集散小广场',
+      facadeMaterial: '蓝灰钢拱桁架结构 + 防滑花岗岩桥面 + 夹胶玻璃护栏 + 紫红簕杜鹃花箱',
+      facadeColors: ['#3b546d', '#dfe5ec', '#b52663'],
+      windowPattern: '通透玻璃护栏配跨街钢桁架斜腹杆',
+      roofStructure: '半透明阳光板遮雨拱顶',
+      signatureFeatures: ['连接竹苑学2门（工行门）与文俊东楼/文渊楼教学区', '采用独立下承式弧形钢桁架构造，与商中天桥明显区分']
+    },
+    precisionStage: 5,
+    confidence: 'CROSS_CHECKED',
+    sources: [
+      'Google Maps 中环西路东段过街天桥位置与电信学院迎新指南《学2门（工行门）近竹苑与文科楼》'
+    ],
+    description: '横跨中环西路东段，北接竹苑南侧学2门（工行门），南达文俊东楼架空层与2024新建文渊楼，是竹苑与梅苑学子前往文科教学区的高频跨街天桥。',
+    priority: 2,
+    cameraViewOffset: { x: 48, y: 28, z: 52 },
+    walkAnchorOffset: { x: -4, z: -22 }
+  },
+  {
+    id: 'heyiwei-stream',
+    code: 'WTR-HYW',
+    name: '合益围涌（星光下道—菊苑菊二与兰苑间小溪—至善湖—珠江1390m水系）',
+    shortName: '合益围涌（菊兰溪）',
+    englishName: 'Heyiwei Ecological Campus Stream',
+    zone: 'central_landmark',
+    zoneLabel: '标志性建筑',
+    gcj02: { lng: 113.37412, lat: 23.04303 },
+    rotationY: 0.25,
+    dimensions: { length: 240, width: 12, height: 2.5, floors: 1 },
+    architecture: {
+      footprintType: '全长1390米贯穿生活区与教学区的真实连续生态水系（上游穿行于菊二宿舍/菊苑饭堂与兰苑之间，经商中北与中环暗涵汇入至善湖，西出外环水闸入珠江）',
+      facadeMaterial: '阶梯式青石与花岗岩生态护岸 + 近岸鹅卵石浅滩 + 清澈蔚蓝/蓝青流动溪水 + 两岸红砖亲水碧道与石栏杆',
+      facadeColors: ['#2376a8', '#358ca6', '#cfc9be'],
+      windowPattern: '无',
+      roofStructure: '开敞生态溪流配菊兰步桥、菊兰北桥、门诊部跨涌桥等差异化跨溪桥梁',
+      signatureFeatures: [
+        '还原广大学子记忆中“菊二宿舍与菊苑饭堂后方小溪、小溪对面即兰苑”的真实空间格局',
+        '严格对应央广网/人民网/羊城晚报记载的1390米合益围涌全流域与碧道赏水点',
+        '溪畔两侧设连续林荫漫步道、护岸石栏杆与水生菖蒲睡莲群落'
+      ]
+    },
+    precisionStage: 5,
+    confidence: 'VERIFIED',
+    sources: [
+      '央广网/广州日报《合益围涌属一类河涌，东起星光下道广大生活区，西至珠江沥滘水道，全长1390米》',
+      '人民网《合益围涌流经大学城广州大学生活区和教学区，与广大中心湖相连，最后流入珠江》',
+      '羊城晚报《流经广州大学大学城校区的合益围涌正以清澈的涌水和两岸绿植提升着该校环境》及校友实景记忆校准'
+    ],
+    description: '广州大学城14条自然河涌之一，东起星光下道生活区，蜿蜒穿行于菊苑（菊二宿舍、菊苑饭堂后方）与兰苑宿舍区之间，经商中北侧与中环西路暗涵连通至善湖（中心湖），再向西汇入珠江沥滘水道，全长1390米。',
+    priority: 1,
+    cameraViewOffset: { x: -36, y: 42, z: 68 },
+    walkAnchorOffset: { x: -11, z: -2 }
+  },
+  {
+    id: 'julan-bridge',
+    code: 'INF-JLB',
+    name: '菊兰步桥（菊二宿舍/菊苑饭堂—兰苑1栋跨溪拱桥）',
+    shortName: '菊兰步桥',
+    englishName: 'Julan Creek Footbridge',
+    zone: 'gate_infrastructure',
+    zoneLabel: '校门与交通',
+    gcj02: { lng: 113.374115, lat: 23.043045 },
+    rotationY: 0.06,
+    dimensions: { length: 22, width: 5.4, height: 3.4, floors: 1 },
+    architecture: {
+      footprintType: '单孔微拱青石与柚木踏面跨溪人行景观小桥 + 东西两岸亲水石阶桥头小广场',
+      facadeMaterial: '花岗岩拱券桥身 + 防滑柚木桥面板 + 石质望柱护栏 + 暖光庭院桥头灯',
+      facadeColors: ['#cfc9be', '#725136', '#333c46'],
+      windowPattern: '无',
+      roofStructure: '开敞微拱步桥',
+      signatureFeatures: ['直接连接西岸菊苑2栋（菊二）/菊苑饭堂与东岸兰苑1栋（7-11便利店）', '凭栏可俯瞰合益围涌清澈溪水与两岸浓荫细叶榕']
+    },
+    precisionStage: 4,
+    confidence: 'CROSS_CHECKED',
+    sources: [
+      '广大校友生活区记忆校准（菊二与菊苑饭堂后方小溪跨向兰苑通道）与合益围涌碧道整治报道'
+    ],
+    description: '横跨菊苑与兰苑之间合益围涌（菊兰溪）的校园人行拱桥，西接菊二宿舍后方水泥道与菊苑饭堂，东达兰苑1栋（首层7-11便利店）与菊兰中街。',
+    priority: 2,
+    cameraViewOffset: { x: -24, y: 20, z: 38 },
+    walkAnchorOffset: { x: -11, z: 0 }
+  },
+  {
     id: 'west-gate',
     code: 'GAT-02',
     name: '广州大学西门（外环西路门）',
@@ -1064,32 +1157,37 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
   {
     id: 'juyuan-dorms',
     code: 'DRM-JY',
-    name: '菊苑学生宿舍区（B16–B21 栋组团）',
+    name: '菊苑学生宿舍区（菊苑1–5栋 & B21栋双排6座U型合院组团）',
     shortName: '菊苑宿舍区',
     englishName: 'Juyuan Student Dormitories',
     zone: 'living_dorm',
     zoneLabel: '学生生活区',
-    gcj02: { lng: 113.37315, lat: 23.04322 },
-    rotationY: 0.05,
-    dimensions: { length: 156, width: 124, height: 21.8, floors: 6 },
+    gcj02: { lng: 113.37298, lat: 23.04332 },
+    rotationY: 0.08,
+    dimensions: { length: 162, width: 126, height: 21.8, floors: 6 },
     architecture: {
-      footprintType: '4座6层1:1真实U型三翼围合内廊合院公寓（含菊二实拍同款：开口两端双拔高挑檐平顶无窗楼梯方塔 + 院内5层高参天大榕树）',
+      footprintType: '双排3对共6座6层1:1真实U型三翼对望合院公寓（菊苑1–5栋+B21栋；菊二紧邻菊苑饭堂北侧且后方临合益围涌小溪对望兰苑）',
       facadeMaterial: '浅灰白竖贴条形瓷砖墙面 + 白色平滑梁底封板带 + 五横杆抛光不锈钢圆管内廊栏杆',
       facadeColors: ['#e2e5e8', '#f4f6f8', '#c0c7ce'],
-      windowPattern: '内院环绕开放式不锈钢栏杆走廊、内退白门配方形深色亮子高窗与绿色安全出口灯牌，外侧立面设独立生活阳台与空调机位',
-      roofStructure: '平屋顶金属防雷矮栏 + 右翼屋顶不锈钢保温热水箱、排气管与三扇区通信基站桅杆',
-      signatureFeatures: ['基于菊二宿舍5楼一手实拍照片1:1还原U型三翼合院与双拔高楼梯方塔', '紧邻红棉路、广大商中与菊苑饭堂', '合院内设透水砖庭院铺装、花岗岩树池与单车棚']
+      windowPattern: '内院环绕开放式不锈钢栏杆走廊、内退白门配方形深色亮子高窗与绿色安全出口灯牌，外侧立面设独立生活阳台、晾衣区与空调机位',
+      roofStructure: '浅灰水泥防水隔热平屋面 + 金属防雷矮栏 + 右翼屋顶不锈钢保温热水箱、排气管与三扇区通信基站桅杆',
+      signatureFeatures: [
+        '结合菊二5楼实拍照片与校友手绘空间校准：还原双排3对共6座U型对望合院与双拔高挑檐楼梯方塔',
+        '菊二（B17）紧邻菊苑饭堂北侧，后方即为合益围涌生态小溪与菊兰步桥，隔溪正对兰苑宿舍区',
+        '组团中央贯通浅灰拉毛水泥内街、晾晒休闲庭院、单车雨棚与5层高参天大榕树'
+      ]
     },
     precisionStage: 5,
     confidence: 'VERIFIED',
     sources: [
-      '广大学生菊二宿舍楼5楼走廊一手实景拍摄照片双视角核验',
-      'Google Maps《广州大学菊苑1》精确坐标 (113.3730600, 23.0432510) 与建筑学院迎新指南'
+      '广大学生菊二宿舍楼5楼走廊一手实景照片及手绘6座对望U型布局校准',
+      '广州大学2025宿舍翻新招标公告（菊苑1-5栋）与研招复试通知（菊苑B21栋招待所）',
+      'Google Maps《广州大学菊苑1》精确坐标 (113.3730600, 23.0432510)'
     ],
-    description: '位于生活区西北部红棉路旁、紧邻广大商业中心北侧，采用广大学子熟悉的6层U型三翼围合合院式结构，浅灰白竖贴条砖配不锈钢横杆内廊、双拔高楼梯方塔及院内参天绿荫。',
+    description: '位于生活区西北部红棉路东侧、菊苑饭堂北侧，由双排对望共6座6层U型三翼合院公寓组成；其中靠近菊苑饭堂的菊二宿舍后方紧邻清澈的合益围涌小溪，经菊兰步桥即可直达对岸兰苑。',
     priority: 1,
-    cameraViewOffset: { x: 105, y: 68, z: 105 },
-    walkAnchorOffset: { x: -24, z: 66 }
+    cameraViewOffset: { x: 112, y: 72, z: 108 },
+    walkAnchorOffset: { x: 84, z: 26 }
   },
   {
     id: 'juyuan-canteen',
@@ -1124,30 +1222,29 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
   {
     id: 'zhuyuan-dorms',
     code: 'DRM-ZY',
-    name: '竹苑学生宿舍区（含竹苑3栋 B13 等组团）',
+    name: '竹苑学生宿舍区（竹苑1–5栋 / B11–B15 组团）',
     shortName: '竹苑宿舍区',
     englishName: 'Zhuyuan Student Dormitories',
     zone: 'living_dorm',
     zoneLabel: '学生生活区',
     gcj02: { lng: 113.37435, lat: 23.04118 },
     rotationY: 0.04,
-    dimensions: { length: 148, width: 112, height: 21.8, floors: 6 },
+    dimensions: { length: 158, width: 118, height: 21.8, floors: 6 },
     architecture: {
-      footprintType: '4座6层U型三翼围合内廊合院学生公寓 + 首层架空层（五室一站） + 硬质院落步砖绿道',
+      footprintType: '5座6层U型三翼围合内廊合院公寓（竹苑1–5栋即B11–B15） + 首层架空层（五室一站/信心充电站） + 中央水泥内街',
       facadeMaterial: '浅灰白竖贴条形瓷砖 + 白色梁底横带 + 五横杆不锈钢内廊护栏 + 竹青灰标识点缀',
       facadeColors: ['#e2e5e8', '#4a6158', '#c0c7ce'],
       windowPattern: '内侧U型环廊配方形亮子高窗与安全出口指示灯，外侧连续生活阳台，首层通透架空层',
-      roofStructure: '平屋顶金属防雷栏杆 + 集中太阳能空气能热水箱组',
-      signatureFeatures: ['官方核实竹苑3栋即B13栋', '靠近中环西路学2门（工行门）与广大路', 'U型合院内植高大榕树并铺设组团步道']
+      roofStructure: '浅灰水泥防水平屋顶 + 金属防雷栏杆 + 集中太阳能空气能热水箱组',
+      signatureFeatures: ['2025招标核实含竹苑1–5栋（其中竹苑3栋即B13）', '紧邻中环西路学2门（工行门）过街天桥与广大路', '组团内贯通水泥车行支道与晾晒单车院落']
     },
     precisionStage: 5,
     confidence: 'VERIFIED',
     sources: [
-      'Google Maps《广州大学竹苑4》精确坐标 (113.3739230, 23.0407560) 与广大U型宿舍实景样貌统一校准',
-      '电信学院2026迎新指南《竹苑3栋(B13)南侧架空层，自驾导航学2门(工行门)》',
-      '建筑学院迎新指南《东南门近梅苑和竹苑；门诊部在红棉路上(竹苑靠近广大路)》'
+      'Google Maps《广州大学竹苑4》精确坐标 (113.3739230, 23.0407560) 与2025招标公告（竹苑1-5栋）',
+      '电信学院2026迎新指南《竹苑3栋(B13)南侧架空层，自驾导航学2门(工行门)》'
     ],
-    description: '位于生活区南侧、临近中环西路学2门（工行门）与广大路，由6层U型三翼合院公寓组团构成，过天桥前往文科楼群上课极为便利。',
+    description: '位于生活区南侧、临近中环西路学2门（工行门）与广大路，由竹苑1–5栋（B11–B15）共5座6层U型合院公寓组成，过学2门天桥前往文科楼群极为便利。',
     priority: 1,
     cameraViewOffset: { x: 98, y: 64, z: 102 },
     walkAnchorOffset: { x: -20, z: 58 }
@@ -1155,31 +1252,36 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
   {
     id: 'lanyuan-dorms',
     code: 'DRM-LY',
-    name: '兰苑学生宿舍区 & 榕轩公寓组团',
+    name: '兰苑学生宿舍区（兰苑1–5栋 & 榕轩公寓 · 隔合益围涌对望菊苑）',
     shortName: '兰苑宿舍区',
     englishName: 'Lanyuan Student Dormitories & Rongxuan',
     zone: 'living_dorm',
     zoneLabel: '学生生活区',
-    gcj02: { lng: 113.37545, lat: 23.04285 },
-    rotationY: 0.05,
-    dimensions: { length: 164, width: 126, height: 21.8, floors: 6 },
+    gcj02: { lng: 113.37556, lat: 23.04308 },
+    rotationY: 0.08,
+    dimensions: { length: 166, width: 126, height: 21.8, floors: 6 },
     architecture: {
-      footprintType: '4座6层U型三翼围合内廊合院学生公寓 + 广大路北段榕轩公寓与林荫步道',
-      facadeMaterial: '浅灰白竖贴条形瓷砖 + 五横杆不锈钢圆管内廊栏杆 + 外立面生活阳台',
+      footprintType: '5座6层U型三翼对望合院学生公寓（兰苑1–5栋） + 东北侧榕轩学生公寓 + 兰苑1栋首层7-ELEVEN便利店',
+      facadeMaterial: '浅灰白竖贴条形瓷砖 + 五横杆不锈钢圆管内廊栏杆 + 外立面生活阳台与晾晒架',
       facadeColors: ['#e2e5e8', '#94524a', '#c0c7ce'],
-      windowPattern: 'U型合院不锈钢内廊与拔高楼梯方塔，首层架空共享空间与单车停放硬质铺地',
-      roofStructure: '平屋顶金属防雷护栏 + 保温热水箱机组',
-      signatureFeatures: ['广大路北段兰苑饭堂对面设榕轩小区林荫带', '组团内铺设透水庭院砖与红砖步道系统']
+      windowPattern: 'U型合院不锈钢内廊与双拔高楼梯方塔，首层架空共享空间、7-11便利店橱窗与单车停放区',
+      roofStructure: '浅灰水泥防水平屋面 + 金属防雷护栏 + 保温热水箱机组',
+      signatureFeatures: [
+        '西临合益围涌（菊兰溪）与菊兰中街，经菊兰步桥与西岸菊二宿舍、菊苑饭堂直接连通',
+        '官方商业网点核实兰苑1栋首层设有广大学子高频光顾的7-ELEVEN校园便利店',
+        '南接广大路旗舰兰苑饭堂，组团中央贯通水泥内街与红砖庭院步道'
+      ]
     },
     precisionStage: 5,
-    confidence: 'CROSS_CHECKED',
+    confidence: 'VERIFIED',
     sources: [
-      '由兰苑餐厅精确坐标 (113.376050, 23.042379)、电信迎新指南《榕轩小区一侧》及U型宿舍实景校准'
+      '广州大学2025宿舍翻新招标公告（兰苑1-5栋）、7-11加盟网点《广州大学兰苑1栋首层》',
+      '兰苑餐厅精确坐标 (113.376050, 23.042379)、电信迎新指南《榕轩小区》及校友溪流对望方位校准'
     ],
-    description: '位于生活区东北部广大路北段两侧，包含6层U型合院式兰苑公寓群与对面的榕轩公寓组团，绿树成荫、生活气息浓郁。',
+    description: '坐落于合益围涌（菊兰溪）东岸、兰苑饭堂北侧，包含兰苑1–5栋（首层含7-11便利店）及榕轩公寓组团，隔清澈溪水与西岸菊苑（菊二宿舍）相望。',
     priority: 1,
-    cameraViewOffset: { x: 105, y: 68, z: 108 },
-    walkAnchorOffset: { x: -18, z: 66 }
+    cameraViewOffset: { x: -108, y: 68, z: 106 },
+    walkAnchorOffset: { x: -82, z: 4 }
   },
   {
     id: 'lanyuan-canteen',
@@ -1214,31 +1316,31 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
   {
     id: 'meiyuan-dorms',
     code: 'DRM-MY',
-    name: '梅苑学生宿舍区（含2024新建高层学生公寓）',
+    name: '梅苑学生宿舍区（梅苑1–4/7–10栋 & B5一卡通中心）',
     shortName: '梅苑宿舍区',
     englishName: 'Meiyuan Student Dormitories',
     zone: 'living_dorm',
     zoneLabel: '学生生活区',
     gcj02: { lng: 113.37645, lat: 23.04108 },
     rotationY: 0.04,
-    dimensions: { length: 168, width: 124, height: 28.2, floors: 8 },
+    dimensions: { length: 174, width: 132, height: 28.2, floors: 8 },
     architecture: {
-      footprintType: '3座6层经典U型三翼合院公寓 + 东侧2座2024新建8层高标准四人间/二人间现代公寓',
-      facadeMaterial: '浅灰白竖贴条形瓷砖（U型老楼） + 米白与暗红现代质感墙面（8层新楼） + 不锈钢与玻璃栏杆',
+      footprintType: '西区4座6层经典U型三翼合院公寓 + 东区3座2024新建8层高标电梯公寓 + 临梅苑饭堂B5首层校园一卡通管理中心',
+      facadeMaterial: '浅灰白竖贴条形瓷砖（U型一期楼） + 米白与绛红现代质感墙面（8层新建楼） + 不锈钢与玻璃栏杆',
       facadeColors: ['#e2e5e8', '#8e454b', '#8da6b8'],
-      windowPattern: '经典6层U型内廊合院楼与东侧新建8层现代高层公寓高低错落，共享硬质庭院铺装',
-      roofStructure: '平屋顶防雷矮栏 + 太阳能与空气能集中热水机组',
-      signatureFeatures: ['Google Maps核实梅苑10位于广大路东侧', '涵盖经典U型合院公寓与近年新建高标准学生公寓（2616床位）']
+      windowPattern: '经典6层U型内廊合院楼与东侧新建8层现代高层公寓高低错落，贯通水泥内街与庭院步砖',
+      roofStructure: '浅灰水泥防水平屋顶 + 太阳能与空气能集中热水机组',
+      signatureFeatures: ['2025招标核实含梅苑1-4、7-10栋，东临梅苑饭堂设B5一卡通中心', '涵盖经典U型合院与近年新建3栋高标准公寓（新增2616床位）']
     },
     precisionStage: 5,
     confidence: 'VERIFIED',
     sources: [
-      'Google Maps《广州大学梅苑10》精确坐标 (113.3758490, 23.0408250) 与U型宿舍实景校准',
-      '广州日报2024招生报道《大学城校区近年新建学生宿舍3栋，以4人间和2人间为主，新增床位2616个》'
+      'Google Maps《广州大学梅苑10》精确坐标 (113.3758490, 23.0408250) 与2025招标公告（梅苑1-4、7-10栋）',
+      '广州日报2024招生报道《新建学生宿舍3栋新增床位2616个》及公管学院《B5楼下梅苑饭堂对面校园卡中心》'
     ],
-    description: '位于生活区东南部（广大路东侧至环校东路之间），既有经典的6层U型三翼合院公寓群，也涵盖近年新建投用的8层高标准公寓楼。',
+    description: '位于生活区东南部（广大路东侧至环校东路梅苑饭堂之间），融合经典6层U型三翼合院公寓群与近年新建的3栋8层高标准电梯公寓。',
     priority: 1,
-    cameraViewOffset: { x: 108, y: 68, z: 108 },
+    cameraViewOffset: { x: 112, y: 70, z: 110 },
     walkAnchorOffset: { x: -32, z: 62 }
   },
   {
@@ -1310,24 +1412,24 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
     englishName: 'North & Central Parcel Service Hubs',
     zone: 'commerce_service',
     zoneLabel: '商业与服务',
-    gcj02: { lng: 113.374684, lat: 23.043562 },
-    rotationY: 0.16,
+    gcj02: { lng: 113.37388, lat: 23.04408 },
+    rotationY: 0.12,
     dimensions: { length: 42, width: 22, height: 6.5, floors: 1 },
     architecture: {
-      footprintType: '轻钢结构大跨度分拣大厅 + 室外遮雨扫码取件长廊',
-      facadeMaterial: '银灰金属夹芯板 + 深蓝灰钢结构雨棚 + 智能快递柜列',
+      footprintType: '轻钢结构大跨度分拣大厅 + 室外遮雨扫码取件长廊 + 取件硬化前坪',
+      facadeMaterial: '银灰金属夹芯板 + 深蓝灰钢结构雨棚 + 丰巢/菜鸟智能快递柜列',
       facadeColors: ['#dce1e7', '#334e68', '#9c7c4c'],
       windowPattern: '取件窗口与通风高窗',
       roofStructure: '轻钢缓坡金属屋面',
-      signatureFeatures: ['官方核实生活区设北驿站与中驿站分流包裹']
+      signatureFeatures: ['官方核实生活区设北驿站与中驿站分流包裹', '毗邻菊兰北路与合益围涌北桥西侧']
     },
     precisionStage: 4,
     confidence: 'CROSS_CHECKED',
     sources: ['电信学院2026迎新指南《快递点：生活区设中驿站、北驿站，分别存放不同快递公司的包裹》'],
-    description: '位于生活区北侧菊兰北路（菊苑与兰苑北端交汇口），承担师生日常网购包裹的集中分拣与自助扫码取件服务。',
+    description: '位于生活区北侧菊兰北路沿线（菊苑北门东侧、合益围涌北桥西畔），承担师生日常网购包裹的集中分拣与自助扫码取件服务。',
     priority: 2,
-    cameraViewOffset: { x: 46, y: 28, z: -52 },
-    walkAnchorOffset: { x: 0, z: -15 }
+    cameraViewOffset: { x: 46, y: 28, z: 52 },
+    walkAnchorOffset: { x: 0, z: 16 }
   }
 ];
 
@@ -1370,21 +1472,28 @@ export const AERIAL_PRESETS: AerialPreset[] = [
   {
     id: 'full-panorama',
     name: '全校鸟瞰全景',
-    subtitle: '从珠江南岸高空俯瞰广州大学 1:1 西南扇形全貌',
+    subtitle: '从珠江南岸高空俯瞰广州大学 1:1 清晰校道网、至善湖与合益围涌全貌',
     camPos: { x: 90, y: 490, z: 860 },
     target: { x: 145, y: 0, z: 25 }
   },
   {
     id: 'one-tower-lake-lib',
-    name: '一塔湖图同框',
-    subtitle: '从至善湖西北岸桃李园/德馨亭望向东南：至善湖（前）+ 图书馆（左）+ 校训塔钟楼（右后）经典同框',
-    camPos: { x: -178, y: 46, z: -122 },
-    target: { x: -52, y: 15, z: 22 }
+    name: '一塔湖图 · 博雅德馨',
+    subtitle: '蔚蓝至善湖、五跨50主梁博雅桥、重檐德馨亭、图书馆与校训塔经典同框',
+    camPos: { x: -178, y: 46, z: -118 },
+    target: { x: -56, y: 12, z: 16 }
+  },
+  {
+    id: 'juyuan-creek-lanyuan',
+    name: '菊二 · 菊兰溪 · 兰苑',
+    subtitle: '俯瞰菊苑6栋对望U型宿舍、菊二与菊苑饭堂后方合益围涌小溪、菊兰步桥及对岸兰苑',
+    camPos: { x: 358, y: 88, z: -152 },
+    target: { x: 386, y: 8, z: -278 }
   },
   {
     id: 'boya-living',
-    name: '博雅桥与商中生活圈',
-    subtitle: '跨越八车道中环西路，俯瞰广大商中与梅兰竹菊四大生活苑区',
+    name: '商中天桥与生活圈',
+    subtitle: '跨越八车道中环西路，俯瞰广大商中步行街与梅兰竹菊四大生活苑区',
     camPos: { x: 115, y: 145, z: 165 },
     target: { x: 350, y: 10, z: -135 }
   },

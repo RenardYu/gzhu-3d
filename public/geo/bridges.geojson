@@ -1,0 +1,233 @@
+{
+  "type": "FeatureCollection",
+  "name": "GZHU_HEMC_Bridges",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "boya-bridge",
+        "name": "博雅桥（跨至善湖50主梁五跨微拱景观桥）",
+        "width_m": 9.0,
+        "bridge_type": "lake_landscape_bridge",
+        "crosses": "zhishan-lake",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-OFF-HQ-BOYA",
+          "SRC-OFF-ZSJY",
+          "SRC-WIKI-2025"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3641861,
+            23.0433037
+          ],
+          [
+            113.3636269,
+            23.0433225
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "zhonghuan-overpass",
+        "name": "中环西路商中过街天桥（簕杜鹃钢箱梁人行天桥）",
+        "width_m": 6.8,
+        "bridge_type": "arterial_pedestrian_overpass",
+        "crosses": "middle-ring-west",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.365737,
+            23.0432612
+          ],
+          [
+            113.3660195,
+            23.043631
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "east-zhonghuan-overpass",
+        "name": "中环西路东侧过街天桥（文俊楼—竹苑学2门弧形钢桁架天桥）",
+        "width_m": 6.0,
+        "bridge_type": "truss_pedestrian_overpass",
+        "crosses": "middle-ring-west",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-MAP-01",
+          "SRC-OFF-ECE"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.368582,
+            23.0425087
+          ],
+          [
+            113.3685333,
+            23.0429059
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "julan-footbridge",
+        "name": "菊兰步桥（菊二宿舍/菊苑饭堂—兰苑1栋跨合益围涌拱形步桥）",
+        "width_m": 5.2,
+        "bridge_type": "stream_arch_footbridge",
+        "crosses": "heyiwei-canal-upstream",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-STUDENT-01",
+          "SRC-YCWB-2020"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3684941,
+            23.0455959
+          ],
+          [
+            113.368728,
+            23.0455776
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "julan-north-bridge",
+        "name": "菊兰北路跨涌石桥",
+        "width_m": 12.0,
+        "bridge_type": "road_beam_bridge",
+        "crosses": "heyiwei-canal-upstream",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-CNR-2017"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3690787,
+            23.0462993
+          ],
+          [
+            113.3692931,
+            23.0461366
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "clinic-stream-bridge",
+        "name": "广大路门诊部西跨涌桥",
+        "width_m": 15.0,
+        "bridge_type": "road_culvert_bridge",
+        "crosses": "heyiwei-canal-upstream",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-CNR-2017",
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3681337,
+            23.0446756
+          ],
+          [
+            113.3683968,
+            23.0448558
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "hongmian-stream-bridge",
+        "name": "红棉路跨合益围涌石桥",
+        "width_m": 14.0,
+        "bridge_type": "road_beam_bridge",
+        "crosses": "heyiwei-canal-upstream",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-CNR-2017"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3662143,
+            23.0445153
+          ],
+          [
+            113.3662923,
+            23.0443167
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gewu-stream-bridge",
+        "name": "格物路跨合益围涌西桥",
+        "width_m": 13.0,
+        "bridge_type": "road_stone_bridge",
+        "crosses": "heyiwei-canal-downstream",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-PEOPLE-2018"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3632723,
+            23.0432913
+          ],
+          [
+            113.3632723,
+            23.0431469
+          ]
+        ]
+      }
+    }
+  ]
+}

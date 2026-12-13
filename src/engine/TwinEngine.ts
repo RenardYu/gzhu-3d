@@ -18,6 +18,9 @@ import { buildLivingZone } from '../buildings/livingZone';
 import {
   AnimatedSwan,
   buildTerrainWaterAndRoads,
+  HEYIWEI_TEACHING_INLET_PTS,
+  HEYIWEI_UPSTREAM_PTS,
+  HEYIWEI_WEST_OUTFALL_PTS,
   MovingTraffic
 } from '../environment/terrainAndRoads';
 import { buildSubtropicalVegetationAndFurniture } from '../environment/vegetation';
@@ -701,29 +704,48 @@ export class TwinEngine {
     ctx.closePath();
     ctx.fill();
 
+    // 合益围涌 1390m 全流域生态水系（星光下道 -> 菊二/兰苑间小溪 -> 商中北 -> 至善湖 -> 珠江）
+    ctx.strokeStyle = '#3498db';
+    ctx.lineWidth = 2.1;
+    for (const seg of [HEYIWEI_UPSTREAM_PTS, HEYIWEI_TEACHING_INLET_PTS, HEYIWEI_WEST_OUTFALL_PTS]) {
+      ctx.beginPath();
+      seg.forEach(([sx, sz], i) => {
+        if (i === 0) ctx.moveTo(mapX(sx), mapY(sz));
+        else ctx.lineTo(mapX(sx), mapY(sz));
+      });
+      ctx.stroke();
+    }
+
+    // 博雅桥与菊兰步桥高亮标示
     ctx.strokeStyle = '#f5deb3';
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 1.9;
     ctx.beginPath();
     ctx.moveTo(mapX(-70), mapY(-19.5));
     ctx.lineTo(mapX(-128), mapY(-21.5));
+    ctx.moveTo(mapX(373), mapY(-274));
+    ctx.lineTo(mapX(395), mapY(-273));
     ctx.stroke();
 
-    // 真实三级校道与环岛路网分层绘制
+    // 五级校道（市政沥青 / 校园沥青 / 水泥混凝土 / 透水步砖 / 绿道）分层绘制
     for (const road of CAMPUS_ROADS) {
       ctx.strokeStyle =
         road.type === 'municipal_arterial' || road.type === 'municipal_ring'
-          ? 'rgba(248, 250, 252, 0.78)'
-          : road.type === 'greenway'
-            ? 'rgba(225, 112, 85, 0.80)'
-            : road.type === 'campus_walkway' || road.type === 'pedestrian_axis'
-              ? 'rgba(232, 185, 138, 0.68)'
-              : 'rgba(203, 213, 225, 0.64)';
+          ? 'rgba(248, 250, 252, 0.84)'
+          : road.type === 'concrete_lane'
+            ? 'rgba(203, 213, 225, 0.82)'
+            : road.type === 'greenway'
+              ? 'rgba(225, 112, 85, 0.82)'
+              : road.type === 'campus_walkway' || road.type === 'warm_plaza_walk' || road.type === 'pedestrian_axis'
+                ? 'rgba(232, 185, 138, 0.72)'
+                : 'rgba(148, 163, 184, 0.85)';
       ctx.lineWidth =
         road.type === 'municipal_arterial'
-          ? 2.4
+          ? 2.5
           : road.type === 'municipal_ring' || road.type === 'campus_main'
-            ? 1.5
-            : 1.0;
+            ? 1.7
+            : road.type === 'concrete_lane'
+              ? 1.25
+              : 1.0;
       ctx.beginPath();
       road.points.forEach(([rx, rz], i) => {
         if (i === 0) ctx.moveTo(mapX(rx), mapY(rz));
@@ -789,6 +811,10 @@ export class TwinEngine {
     if (this.pbr.lakeWater.normalMap) {
       this.pbr.lakeWater.normalMap.offset.x = -elapsed * 0.014;
       this.pbr.lakeWater.normalMap.offset.y = elapsed * 0.01;
+    }
+    if (this.pbr.streamWater.normalMap) {
+      this.pbr.streamWater.normalMap.offset.x = -elapsed * 0.024;
+      this.pbr.streamWater.normalMap.offset.y = elapsed * 0.018;
     }
 
     // 2. 至善湖黑天鹅游弋动画

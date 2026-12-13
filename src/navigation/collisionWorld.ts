@@ -5,13 +5,56 @@ export interface OrientedCollider {
   halfD: number;
   rotY: number;
   maxY: number;
-  isWalkableDeck?: boolean; // 例如博雅桥桥面或图书馆二层大台阶平台，允许行人踏上行走
+  isWalkableDeck?: boolean;
   deckMinY?: number;
+}
+
+const HEYIWEI_LIVING_COLLISION_PTS: Array<[number, number]> = [
+  [555, -422],
+  [492, -382],
+  [442, -342],
+  [405, -304],
+  [384, -272],
+  [374, -228],
+  [348, -184],
+  [295, -162],
+  [215, -152],
+  [124, -142],
+  [42, -136]
+];
+
+const HEYIWEI_WEST_COLLISION_PTS: Array<[number, number]> = [
+  [-138, -8],
+  [-164, -10],
+  [-218, -28],
+  [-272, -48],
+  [-332, -64],
+  [-402, -64],
+  [-482, -66]
+];
+
+function distToPolyline(px: number, pz: number, pts: Array<[number, number]>): number {
+  let bestSq = Infinity;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, az] = pts[i];
+    const [bx, bz] = pts[i + 1];
+    const vx = bx - ax;
+    const vz = bz - az;
+    const lenSq = vx * vx + vz * vz;
+    let t = lenSq > 1e-4 ? ((px - ax) * vx + (pz - az) * vz) / lenSq : 0;
+    if (t < 0) t = 0;
+    else if (t > 1) t = 1;
+    const dx = px - (ax + t * vx);
+    const dz = pz - (az + t * vz);
+    const dSq = dx * dx + dz * dz;
+    if (dSq < bestSq) bestSq = dSq;
+  }
+  return Math.sqrt(bestSq);
 }
 
 /**
  * 轻量高性能 2.5D OBB 物理碰撞与地形/桥面高程采样系统
- * 支撑第一人称 1.70m 真实成年人视角在校园道路、广场、大台阶与博雅桥天桥上的重力行走与墙壁阻挡。
+ * 支撑第一人称 1.70m 真实成年人视角在校园道路、广场、博雅桥、菊兰步桥与过街天桥上的重力行走与水岸阻挡。
  */
 export class CollisionWorld {
   private colliders: OrientedCollider[] = [];
@@ -42,9 +85,6 @@ export class CollisionWorld {
     });
   }
 
-  /**
-   * 解析玩家水平移动碰撞，并返回当前脚下真实地面/台阶/天桥高程 groundY
-   */
   public resolvePlayerMovement(
     prevX: number,
     prevZ: number,
@@ -56,6 +96,7 @@ export class CollisionWorld {
     let rx = nextX;
     let rz = nextZ;
     let groundY = 0;
+    let onWalkableBridge = false;
 
     for (const col of this.colliders) {
       const dx = rx - col.cx;
@@ -67,15 +108,14 @@ export class CollisionWorld {
 
       if (col.isWalkableDeck) {
         if (Math.abs(lx) <= col.halfW && Math.abs(lz) <= col.halfD) {
-          // 斜坡或天桥平坦桥面采样
           if (feetY >= (col.deckMinY ?? 0) - 1.2) {
             groundY = Math.max(groundY, col.maxY);
+            onWalkableBridge = true;
           }
         }
         continue;
       }
 
-      // 若玩家处于建筑屋顶上方（如无人机切换），不阻挡
       if (feetY > col.maxY + 0.2) continue;
 
       const exW = col.halfW + radius;
@@ -97,18 +137,28 @@ export class CollisionWorld {
       }
     }
 
-    // 校园外围边界保护（珠江岸堤防溺水阻挡）
     if (rx < -452) rx = -452;
     if (rx > 895) rx = 895;
-    if (rz < -535) rz = -535;
+    if (rz < -535) rx = -535;
     if (rz > 488) rz = 488;
-    // 至善湖水岸防落水保护（保留博雅桥跨湖走廊 z ∈ [-25, -16] 可自由通行）
+
+    // 至善湖水岸防落水保护（开放博雅桥跨湖通道与北涵桥）
     const lakeDx = (rx + 109) / 37;
     const lakeDz = (rz + 37) / 66;
     const onBoyaLakeBridge = rz >= -25.5 && rz <= -15.5 && rx >= -132 && rx <= -68;
-    if (!onBoyaLakeBridge && lakeDx * lakeDx + lakeDz * lakeDz < 0.88) {
+    if (!onBoyaLakeBridge && !onWalkableBridge && lakeDx * lakeDx + lakeDz * lakeDz < 0.88) {
       rx = prevX;
       rz = prevZ;
+    }
+
+    // 合益围涌溪岸防落水保护（在菊兰步桥、菊兰北桥、门诊部桥、红棉路桥、格物路桥等可通行桥面处自动放行）
+    if (!onWalkableBridge) {
+      const dUp = distToPolyline(rx, rz, HEYIWEI_LIVING_COLLISION_PTS);
+      const dWest = distToPolyline(rx, rz, HEYIWEI_WEST_COLLISION_PTS);
+      if (dUp < 4.4 || dWest < 3.8) {
+        rx = prevX;
+        rz = prevZ;
+      }
     }
 
     return { x: rx, z: rz, groundY };

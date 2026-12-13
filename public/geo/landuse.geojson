@@ -1,0 +1,372 @@
+{
+  "type": "FeatureCollection",
+  "name": "GZHU_HEMC_Landuse_Surfaces",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "library-south-plaza",
+        "name": "图书馆南礼仪大广场",
+        "landuse_material": "granite_inlay_plaza",
+        "confidence": "VERIFIED"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3641833,
+              23.0429354
+            ],
+            [
+              113.3655652,
+              23.0429927
+            ],
+            [
+              113.3655957,
+              23.0423795
+            ],
+            [
+              113.3642138,
+              23.0423223
+            ],
+            [
+              113.3641833,
+              23.0429354
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "library-west-promenade",
+        "name": "图书馆西岸书香滨水广场",
+        "landuse_material": "warm_sandstone_plaza",
+        "confidence": "VERIFIED"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3641369,
+              23.0436188
+            ],
+            [
+              113.3643705,
+              23.0436285
+            ],
+            [
+              113.3644145,
+              23.0427447
+            ],
+            [
+              113.3641809,
+              23.0427351
+            ],
+            [
+              113.3641369,
+              23.0436188
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "central-ceremonial-square",
+        "name": "图书馆中心广场",
+        "landuse_material": "granite_inlay_plaza",
+        "confidence": "VERIFIED"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3642497,
+              23.0422868
+            ],
+            [
+              113.3655538,
+              23.0423408
+            ],
+            [
+              113.3656112,
+              23.0411866
+            ],
+            [
+              113.3643072,
+              23.0411326
+            ],
+            [
+              113.3642497,
+              23.0422868
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "motto-tower-square",
+        "name": "校训塔复合景观广场及映塔平台",
+        "landuse_material": "granite_inlay_plaza",
+        "confidence": "VERIFIED"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3637579,
+              23.042823
+            ],
+            [
+              113.364517,
+              23.0428544
+            ],
+            [
+              113.3645403,
+              23.0423855
+            ],
+            [
+              113.3637812,
+              23.0423541
+            ],
+            [
+              113.3637579,
+              23.042823
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "commercial-pedestrian-zone",
+        "name": "广大商业中心全硬质步行街区",
+        "landuse_material": "warm_sandstone_plaza",
+        "confidence": "VERIFIED"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3662285,
+              23.0441698
+            ],
+            [
+              113.3676614,
+              23.0446378
+            ],
+            [
+              113.3680319,
+              23.0436672
+            ],
+            [
+              113.366599,
+              23.0431993
+            ],
+            [
+              113.3662285,
+              23.0441698
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "juyuan-courtyard-hardscape",
+        "name": "菊苑6栋U型合院硬质院落区",
+        "landuse_material": "courtyard_paver_and_concrete",
+        "confidence": "VERIFIED"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3666113,
+              23.0463841
+            ],
+            [
+              113.3682429,
+              23.0465034
+            ],
+            [
+              113.3683426,
+              23.0453516
+            ],
+            [
+              113.366711,
+              23.0452323
+            ],
+            [
+              113.3666113,
+              23.0463841
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "lanyuan-courtyard-hardscape",
+        "name": "兰苑6栋U型合院硬质院落区",
+        "landuse_material": "courtyard_paver_and_concrete",
+        "confidence": "CROSS_CHECKED"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3691884,
+              23.0461411
+            ],
+            [
+              113.3708201,
+              23.0462605
+            ],
+            [
+              113.3709199,
+              23.0451087
+            ],
+            [
+              113.3692881,
+              23.0449893
+            ],
+            [
+              113.3691884,
+              23.0461411
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "zhuyuan-courtyard-hardscape",
+        "name": "竹苑5栋U型合院硬质院落区",
+        "landuse_material": "courtyard_paver_and_concrete",
+        "confidence": "VERIFIED"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3680235,
+              23.0442575
+            ],
+            [
+              113.3696202,
+              23.044315
+            ],
+            [
+              113.3696685,
+              23.0431965
+            ],
+            [
+              113.3680719,
+              23.0431391
+            ],
+            [
+              113.3680235,
+              23.0442575
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "meiyuan-courtyard-hardscape",
+        "name": "梅苑新老公寓硬质院落区",
+        "landuse_material": "courtyard_paver_and_concrete",
+        "confidence": "VERIFIED"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3700508,
+              23.0442067
+            ],
+            [
+              113.3717839,
+              23.0442692
+            ],
+            [
+              113.371837,
+              23.0430425
+            ],
+            [
+              113.3701039,
+              23.04298
+            ],
+            [
+              113.3700508,
+              23.0442067
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "north-athletics-field",
+        "name": "北区400米标准田径场",
+        "landuse_material": "sports_synthetic_track",
+        "confidence": "VERIFIED"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3640893,
+              23.0478956
+            ],
+            [
+              113.3658577,
+              23.0475271
+            ],
+            [
+              113.3656111,
+              23.0465055
+            ],
+            [
+              113.3638428,
+              23.0468741
+            ],
+            [
+              113.3640893,
+              23.0478956
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

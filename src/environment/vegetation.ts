@@ -3,6 +3,11 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { CAMPUS_ROADS } from '../data/roadNetwork';
 import { BUILDING_REGISTRY } from '../data/buildingRegistry';
 import {
+  HEYIWEI_TEACHING_INLET_PTS,
+  HEYIWEI_UPSTREAM_PTS,
+  HEYIWEI_WEST_OUTFALL_PTS
+} from './terrainAndRoads';
+import {
   PbrMaterialLibrary,
   getShopSignMaterial
 } from '../materials/pbrLibrary';
@@ -213,15 +218,32 @@ export function buildSubtropicalVegetationAndFurniture(
   const trashBinPts: Array<[number, number, number]> = [];
   const bikeBayPts: Array<[number, number, number]> = [];
 
+  const isInWaterOrPlaza = (x: number, z: number): boolean => {
+    // 1. 严格避让合益围涌 1390m 全流域河道、石砌护岸与跨涌桥头（9.2m 净空保护带，绝不出现水中长树！）
+    if (distToSamples(x, z, HEYIWEI_UPSTREAM_PTS) < 9.2) return true;
+    if (distToSamples(x, z, HEYIWEI_TEACHING_INLET_PTS) < 9.2) return true;
+    if (distToSamples(x, z, HEYIWEI_WEST_OUTFALL_PTS) < 8.4) return true;
+
+    // 2. 严格避让非规则 21 湾至善湖水域、博雅桥东西桥头、德馨亭岬角与校训塔圆盘广场
+    if (Math.hypot((x + 109) / 50, (z + 37) / 78) < 1.08) return true;
+    if (x > -136 && x < -98 && z > -148 && z < -98) return true;
+    if (Math.hypot(x + 132.0, z + 33.8) < 16.5) return true;
+    if (Math.hypot(x + 129.8, z + 21.5) < 14.0) return true;
+    if (Math.hypot(x + 67.5, z + 19.5) < 16.0) return true;
+    if (Math.hypot(x + 88.0, z - 60.4) < 31.5) return true;
+    if (Math.hypot(x - 384.0, z + 273.5) < 15.0) return true;
+
+    // 3. 严格避让图书馆南礼仪大广场、中轴礼仪广场中通道与正门升旗圆岛
+    if (x > -58 && x < 62 && z > 22 && z < 82) return true;
+    if (Math.abs(x - 8) < 16 && z > 80 && z < 455) return true;
+    if (Math.hypot(x - 16.5, z - 368) < 26) return true;
+    return false;
+  };
+
   const isInsideBuilding = (x: number, z: number, pad = 5.5): boolean => {
-    // 避开非规则多湾至善湖水域、北端合益围涌水道、博雅桥桥头与德馨亭平台
-    if (Math.hypot((x + 106) / 48, (z + 34) / 76) < 1.06) return true;
-    if (x > -134 && x < -102 && z > -146 && z < -100) return true;
-    if (Math.hypot(x + 132.2, z + 33.8) < 15.5) return true;
-    if (Math.hypot(x + 67.5, z + 19.5) < 15.5) return true;
-    if (Math.hypot(x + 88, z - 60.4) < 30.5) return true;
+    if (isInWaterOrPlaza(x, z)) return true;
     for (const b of BUILDING_REGISTRY) {
-      if (b.id === 'zhishan-lake') continue;
+      if (b.id === 'zhishan-lake' || b.id === 'heyiwei-stream') continue;
       const dx = x - b.meterPos.x;
       const dz = z - b.meterPos.z;
       const c = Math.cos(-b.rotationY);
@@ -235,7 +257,7 @@ export function buildSubtropicalVegetationAndFurniture(
     return false;
   };
 
-  const isOnAnyCarriageway = (x: number, z: number, margin = 1.6): boolean => {
+  const isOnAnyCarriageway = (x: number, z: number, margin = 2.4): boolean => {
     for (const cw of carriageways) {
       if (distToSamples(x, z, cw.samples) < cw.halfWidth + margin) {
         return true;
@@ -243,6 +265,29 @@ export function buildSubtropicalVegetationAndFurniture(
     }
     return false;
   };
+
+  // 0. 沿合益围涌（菊二后方—菊兰步桥—兰苑溪段及商中北溪段）外侧生态绿岸点缀自然垂荫细叶榕与宫粉紫荆（严格落在步道外侧绿地，不侵占水面与步道！）
+  const streamCurve = new THREE.CatmullRomCurve3(
+    HEYIWEI_UPSTREAM_PTS.map(([sx, sz]) => new THREE.Vector3(sx, 0, sz)),
+    false,
+    'catmullrom',
+    0.26
+  );
+  for (let i = 1; i <= 18; i++) {
+    const u = i / 19;
+    const pt = streamCurve.getPoint(u);
+    const tan = streamCurve.getTangent(u).setY(0).normalize();
+    const nx = -tan.z;
+    const nz = tan.x;
+    for (const side of [-1, 1]) {
+      const tx = pt.x + nx * side * 13.8;
+      const tz = pt.z + nz * side * 13.8;
+      if (!isInWaterOrPlaza(tx, tz) && !isOnAnyCarriageway(tx, tz, 3.2) && !isInsideBuilding(tx, tz, 2.5)) {
+        if ((i + (side > 0 ? 1 : 0)) % 3 === 0) bauhiniaPts.push([tx, tz]);
+        else banyanPts.push([tx, tz]);
+      }
+    }
+  }
 
   // 1. 沿全校 29 条三级校道两侧精准布设 4 类差异化乔木、树池、修剪绿篱带、路灯、长椅与分类垃圾桶
   for (const road of CAMPUS_ROADS) {

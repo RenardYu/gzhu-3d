@@ -189,7 +189,35 @@ function buildNorthStadiumComplex(pbr: PbrMaterialLibrary): THREE.Group {
   trackMesh.receiveShadow = true;
   g.add(trackMesh);
 
-  // 跑道外圈墨绿包塑防风铁丝围网立柱与排水沟石缘
+  // 标准 400 米 8 跑道白色分道线与起跑线
+  const laneLineMat = new THREE.MeshBasicMaterial({
+    color: 0xf4f6f8,
+    transparent: true,
+    opacity: 0.86,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2
+  });
+  for (let ln = 0; ln <= 8; ln++) {
+    const lr = 36.6 + ln * 1.22;
+    const pts3d: THREE.Vector3[] = [];
+    for (let s = 0; s <= 24; s++) {
+      const a = Math.PI + (s / 24) * Math.PI;
+      pts3d.push(new THREE.Vector3(Math.cos(a) * lr, 0.165, -halfStraight + Math.sin(a) * lr));
+    }
+    for (let s = 0; s <= 24; s++) {
+      const a = (s / 24) * Math.PI;
+      pts3d.push(new THREE.Vector3(Math.cos(a) * lr, 0.165, halfStraight + Math.sin(a) * lr));
+    }
+    pts3d.push(pts3d[0].clone());
+    const lineGeo = new THREE.BufferGeometry().setFromPoints(pts3d);
+    g.add(new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0xf1f5f9 })));
+  }
+  const finishBar = new THREE.Mesh(new THREE.PlaneGeometry(9.8, 0.32), laneLineMat);
+  finishBar.rotation.x = -Math.PI / 2;
+  finishBar.position.set(41.5, 0.166, 38.0);
+  g.add(finishBar);
+
   for (let wz = -72; wz <= 72; wz += 12) {
     box(g, 0.18, 2.8, 0.18, 49.5, 1.4, wz, pbr.structuralSteelDark);
   }
@@ -200,6 +228,31 @@ function buildNorthStadiumComplex(pbr: PbrMaterialLibrary): THREE.Group {
   pitch.position.y = 0.19;
   pitch.receiveShadow = true;
   g.add(pitch);
+
+  const centerCircle = new THREE.Mesh(new THREE.RingGeometry(9.0, 9.22, 36), laneLineMat);
+  centerCircle.rotation.x = -Math.PI / 2;
+  centerCircle.position.y = 0.205;
+  g.add(centerCircle);
+  const midLine = new THREE.Mesh(new THREE.PlaneGeometry(64, 0.22), laneLineMat);
+  midLine.rotation.x = -Math.PI / 2;
+  midLine.position.y = 0.205;
+  g.add(midLine);
+  for (const sz of [-1, 1]) {
+    const endLine = new THREE.Mesh(new THREE.PlaneGeometry(64, 0.22), laneLineMat);
+    endLine.rotation.x = -Math.PI / 2;
+    endLine.position.set(0, 0.205, sz * 50.5);
+    g.add(endLine);
+    const penBox = new THREE.Mesh(new THREE.PlaneGeometry(40.3, 0.2), laneLineMat);
+    penBox.rotation.x = -Math.PI / 2;
+    penBox.position.set(0, 0.205, sz * 34.0);
+    g.add(penBox);
+  }
+  for (const sx of [-1, 1]) {
+    const sideLine = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 101), laneLineMat);
+    sideLine.rotation.x = -Math.PI / 2;
+    sideLine.position.set(sx * 32.0, 0.205, 0);
+    g.add(sideLine);
+  }
 
   // 南北标准足球球门架
   const goalMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
@@ -499,32 +552,89 @@ export function buildLandmarksAndSports(
   place('north-stadium', buildNorthStadiumComplex(pbr), 24, 112);
   place('sports-courts', buildOutdoorCourts(pbr));
 
-  // 5. 西门 & 南1门 & 东侧第二座中环过街天桥（带广州标志性簕杜鹃紫红花箱与折跑梯道）
+  // 5. 西门、南1门、学2门（工行门）、西北2门、中环沿街校园石柱铁艺围墙 & 东侧下承式蓝色钢拱桁架过街天桥
   place('west-gate', buildSecondaryGate('广州大学 · 西门', pbr));
   place('south1-gate', buildSecondaryGate('广州大学 · 南1门', pbr));
 
+  const xue2Gate = buildSecondaryGate('广州大学 · 学2门', pbr);
+  xue2Gate.scale.setScalar(0.68);
+  xue2Gate.position.set(362, 0, 20);
+  xue2Gate.rotation.y = -0.14;
+  root.add(xue2Gate);
+
+  const nw2Gate = buildSecondaryGate('广州大学 · 西北2门', pbr);
+  nw2Gate.scale.setScalar(0.64);
+  nw2Gate.position.set(161, 0, -342);
+  nw2Gate.rotation.y = 1.52;
+  root.add(nw2Gate);
+
+  const fenceLines: Array<[[number, number], [number, number]]> = [
+    [[142, -26], [344, 24]],
+    [[406, 32], [538, 48]],
+    [[118, 12], [352, 66]]
+  ];
+  for (const [[x1, z1], [x2, z2]] of fenceLines) {
+    const segs = Math.max(4, Math.floor(Math.hypot(x2 - x1, z2 - z1) / 9));
+    const ang = Math.atan2(x2 - x1, z2 - z1);
+    const segLen = Math.hypot(x2 - x1, z2 - z1) / segs;
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const fx = x1 + (x2 - x1) * t;
+      const fz = z1 + (z2 - z1) * t;
+      box(root, 0.52, 2.15, 0.52, fx, 1.08, fz, pbr.graniteWarm);
+      if (i < segs) {
+        const mx = x1 + (x2 - x1) * (t + 0.5 / segs);
+        const mz = z1 + (z2 - z1) * (t + 0.5 / segs);
+        const wallBase = box(root, 0.36, 0.52, segLen, mx, 0.26, mz, pbr.graniteLight);
+        wallBase.rotation.y = ang;
+        const ironTop = box(root, 0.08, 1.32, segLen - 0.45, mx, 1.25, mz, pbr.structuralSteelDark);
+        ironTop.rotation.y = ang;
+      }
+    }
+  }
+
   const eastBridge = new THREE.Group();
-  eastBridge.position.set(378, 0, 46);
-  eastBridge.rotation.y = -0.14;
-  box(eastBridge, 5.6, 0.88, 44, 0, 6.0, 0, pbr.titaniumSilverRoof);
-  box(eastBridge, 5.8, 0.24, 38, 0, 9.1, 0, pbr.titaniumSilverRoof);
+  const steelBlueMat = new THREE.MeshStandardMaterial({
+    color: 0x36526e,
+    roughness: 0.34,
+    metalness: 0.68
+  });
+  box(eastBridge, 5.4, 0.65, 45, 0, 6.0, 0, steelBlueMat);
+  box(eastBridge, 4.8, 0.14, 44.6, 0, 6.38, 0, pbr.granitePlaza);
+  box(eastBridge, 5.8, 0.18, 40, 0, 9.5, 0, pbr.balconyGlass);
   for (const side of [-1, 1]) {
-    box(eastBridge, 0.14, 1.2, 44, side * 2.55, 7.0, 0, pbr.balconyGlass);
-    box(eastBridge, 0.48, 0.38, 41, side * 2.95, 6.25, 0, pbr.structuralSteelDark);
-    box(eastBridge, 0.58, 0.34, 40.5, side * 3.0, 6.58, 0, pbr.bougainvilleaFlower);
+    box(eastBridge, 0.14, 1.15, 44, side * 2.5, 7.0, 0, pbr.balconyGlass);
+    box(eastBridge, 0.52, 0.36, 41, side * 2.88, 6.3, 0, pbr.structuralSteelDark);
+    box(eastBridge, 0.56, 0.32, 40.5, side * 2.92, 6.6, 0, pbr.bougainvilleaFlower);
+    const archSegs = 8;
+    for (let a = 0; a < archSegs; a++) {
+      const u0 = a / archSegs;
+      const u1 = (a + 1) / archSegs;
+      const z0 = (u0 - 0.5) * 40;
+      const z1 = (u1 - 0.5) * 40;
+      const y0 = 6.2 + 3.15 * Math.sin(Math.PI * u0);
+      const y1 = 6.2 + 3.15 * Math.sin(Math.PI * u1);
+      const chordL = Math.hypot(z1 - z0, y1 - y0);
+      const rib = box(eastBridge, 0.28, 0.32, chordL + 0.1, side * 2.55, (y0 + y1) * 0.5, (z0 + z1) * 0.5, steelBlueMat);
+      rib.rotation.x = -Math.atan2(y1 - y0, z1 - z0);
+      const hangerH = (y0 + y1) * 0.5 - 6.1;
+      box(eastBridge, 0.14, hangerH, 0.14, side * 2.55, 6.1 + hangerH * 0.5, (z0 + z1) * 0.5, steelBlueMat);
+    }
   }
-  for (const pz of [-16, -8, 0, 8, 16]) {
-    box(eastBridge, 0.2, 2.7, 0.2, -2.5, 7.7, pz, pbr.structuralSteelDark);
-    box(eastBridge, 0.2, 2.7, 0.2, 2.5, 7.7, pz, pbr.structuralSteelDark);
-  }
-  for (const pz of [-18, 18]) {
-    box(eastBridge, 0.95, 5.8, 0.95, -1.9, 2.9, pz, pbr.structuralSteelDark);
-    box(eastBridge, 0.95, 5.8, 0.95, 1.9, 2.9, pz, pbr.structuralSteelDark);
+  for (const pz of [-18.5, 18.5]) {
+    box(eastBridge, 1.05, 5.9, 1.05, -1.9, 2.95, pz, pbr.graniteWarm);
+    box(eastBridge, 1.05, 5.9, 1.05, 1.9, 2.95, pz, pbr.graniteWarm);
   }
   for (let st = 0; st < 10; st++) {
     const sy = (st + 1) * 0.58;
-    box(eastBridge, 2.8, sy, 1.35, -4.3, sy * 0.5, -20 + st * 1.2, pbr.titaniumSilverRoof);
-    box(eastBridge, 2.8, sy, 1.35, 4.3, sy * 0.5, 20 - st * 1.2, pbr.titaniumSilverRoof);
+    box(eastBridge, 2.6, sy, 1.35, -4.2, sy * 0.5, -20 + st * 1.2, pbr.graniteLight);
+    box(eastBridge, 2.6, sy, 1.35, 4.2, sy * 0.5, 20 - st * 1.2, pbr.graniteLight);
   }
-  root.add(eastBridge);
+  const eastBridgePlaque = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.6, 1.2),
+    getArchitecturalPlaqueMaterial('学2门过街天桥', 'EAST MIDDLE RING OVERPASS', '#25425e', '#f8fafc')
+  );
+  eastBridgePlaque.position.set(0, 6.05, 22.6);
+  eastBridge.add(eastBridgePlaque);
+  place('east-zhonghuan-overpass', eastBridge, 6.0, 45, true);
 }

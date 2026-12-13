@@ -11,86 +11,42 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "gzhu-campus-boundary",
-        "name": "广州大学（大学城校区）用地范围",
-        "category": "boundary",
-        "land_area_sqm": 988849,
-        "floor_area_sqm": 811537,
-        "green_ratio": 0.44,
-        "source": "广州市规划和自然资源局 穗规划资源业务函〔2023〕14161号",
-        "confidence": "VERIFIED"
+        "id": "library-main",
+        "name": "广州大学图书馆（主馆）",
+        "zone": "central_landmark",
+        "floors": 5,
+        "height_m": 26.8,
+        "footprint_type": "complex",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-MAP-01",
+          "SRC-OFF-LIB",
+          "SRC-WIKI-2025"
+        ]
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [
           [
             [
-              113.3610217,
-              23.0478256
+              113.3642867,
+              23.0434822
             ],
             [
-              113.3677437,
-              23.0478173
+              113.3654156,
+              23.043529
             ],
             [
-              113.3693028,
-              23.0466872
+              113.3654533,
+              23.0427715
             ],
             [
-              113.3711542,
-              23.0455118
+              113.3643244,
+              23.0427248
             ],
             [
-              113.3729084,
-              23.0443366
-            ],
-            [
-              113.3732009,
-              23.0417818
-            ],
-            [
-              113.3716419,
-              23.0394635
-            ],
-            [
-              113.3688648,
-              23.038988
-            ],
-            [
-              113.3664778,
-              23.0387922
-            ],
-            [
-              113.3646559,
-              23.0388485
-            ],
-            [
-              113.3637499,
-              23.0391114
-            ],
-            [
-              113.3623568,
-              23.0399256
-            ],
-            [
-              113.361217,
-              23.0412811
-            ],
-            [
-              113.3606032,
-              23.0427894
-            ],
-            [
-              113.3604278,
-              23.0441255
-            ],
-            [
-              113.360564,
-              23.0459758
-            ],
-            [
-              113.3610217,
-              23.0478256
+              113.3642867,
+              23.0434822
             ]
           ]
         ]
@@ -99,36 +55,41 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "library-main",
-        "name": "广州大学图书馆",
-        "category": "building",
-        "height_m": 26.8,
+        "id": "library-annex",
+        "name": "图书馆副楼（报告厅/校史展览厅）",
+        "zone": "central_landmark",
         "floors": 5,
-        "confidence": "VERIFIED"
+        "height_m": 21.5,
+        "footprint_type": "complex",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-MAP-01",
+          "SRC-OFF-ECE"
+        ]
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [
           [
             [
-              113.3643049,
-              23.0435067
+              113.3650886,
+              23.0428154
             ],
             [
-              113.365435,
-              23.0435053
+              113.3655363,
+              23.042834
             ],
             [
-              113.3654351,
-              23.0427471
+              113.3655516,
+              23.0425274
             ],
             [
-              113.364305,
-              23.0427485
+              113.3651039,
+              23.0425088
             ],
             [
-              113.3643049,
-              23.0435067
+              113.3650886,
+              23.0428154
             ]
           ]
         ]
@@ -138,35 +99,40 @@
       "type": "Feature",
       "properties": {
         "id": "admin-west",
-        "name": "行政西楼",
-        "category": "building",
-        "height_m": 24.6,
+        "name": "行政西楼（含1F竹苑餐厅）",
+        "zone": "central_landmark",
         "floors": 6,
-        "confidence": "VERIFIED"
+        "height_m": 24.6,
+        "footprint_type": "complex",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-MAP-01",
+          "SRC-OFF-ECE"
+        ]
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [
           [
             [
-              113.363779,
-              23.0410241
+              113.3637654,
+              23.0410158
             ],
             [
-              113.3645389,
-              23.0410232
+              113.3645245,
+              23.0410472
             ],
             [
-              113.3645389,
-              23.0404996
+              113.3645505,
+              23.0405242
             ],
             [
-              113.363779,
-              23.0405006
+              113.3637915,
+              23.0404928
             ],
             [
-              113.363779,
-              23.0410241
+              113.3637654,
+              23.0410158
             ]
           ]
         ]
@@ -177,262 +143,39 @@
       "properties": {
         "id": "admin-east",
         "name": "行政东楼",
-        "category": "building",
+        "zone": "central_landmark",
+        "floors": 6,
         "height_m": 24.6,
-        "floors": 6,
-        "confidence": "VERIFIED"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              113.3654596,
-              23.0406375
-            ],
-            [
-              113.3662195,
-              23.0406366
-            ],
-            [
-              113.3662195,
-              23.0401131
-            ],
-            [
-              113.3654596,
-              23.040114
-            ],
-            [
-              113.3654596,
-              23.0406375
-            ]
-          ]
+        "footprint_type": "complex",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-MAP-01",
+          "SRC-GOV-BUDGET"
         ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "motto-tower",
-        "name": "广场校训塔（报时塔/钟楼）",
-        "category": "building",
-        "height_m": 38.5,
-        "floors": 1,
-        "confidence": "VERIFIED"
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [
           [
             [
-              113.3638763,
-              23.0427093
+              113.3654489,
+              23.040631
             ],
             [
-              113.3641491,
-              23.0427089
+              113.366208,
+              23.0406625
             ],
             [
-              113.3641491,
-              23.0424562
+              113.366234,
+              23.0401395
             ],
             [
-              113.3638763,
-              23.0424565
+              113.3654749,
+              23.040108
             ],
             [
-              113.3638763,
-              23.0427093
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "main-gate",
-        "name": "广州大学正门",
-        "category": "building",
-        "height_m": 8.5,
-        "floors": 1,
-        "confidence": "CROSS_CHECKED"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              113.3647533,
-              23.0390019
-            ],
-            [
-              113.3654158,
-              23.0390011
-            ],
-            [
-              113.3654158,
-              23.0388025
-            ],
-            [
-              113.3647534,
-              23.0388033
-            ],
-            [
-              113.3647533,
-              23.0390019
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "wenqing",
-        "name": "文清楼",
-        "category": "building",
-        "height_m": 20.8,
-        "floors": 5,
-        "confidence": "VERIFIED"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              113.3659243,
-              23.0407832
-            ],
-            [
-              113.3667232,
-              23.0407823
-            ],
-            [
-              113.3667232,
-              23.0403129
-            ],
-            [
-              113.3659243,
-              23.0403138
-            ],
-            [
-              113.3659243,
-              23.0407832
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "wenxin",
-        "name": "文新楼",
-        "category": "building",
-        "height_m": 20.8,
-        "floors": 5,
-        "confidence": "VERIFIED"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              113.3670983,
-              23.0407827
-            ],
-            [
-              113.3679167,
-              23.0407818
-            ],
-            [
-              113.3679167,
-              23.0403124
-            ],
-            [
-              113.3670983,
-              23.0403133
-            ],
-            [
-              113.3670983,
-              23.0407827
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "wenjun-east",
-        "name": "文俊东楼",
-        "category": "building",
-        "height_m": 20.8,
-        "floors": 5,
-        "confidence": "VERIFIED"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              113.3682888,
-              23.0414358
-            ],
-            [
-              113.3690488,
-              23.0414349
-            ],
-            [
-              113.3690489,
-              23.0410378
-            ],
-            [
-              113.3682889,
-              23.0410386
-            ],
-            [
-              113.3682888,
-              23.0414358
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "wenyi",
-        "name": "文逸楼",
-        "category": "building",
-        "height_m": 24.5,
-        "floors": 6,
-        "confidence": "VERIFIED"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              113.36878,
-              23.0402889
-            ],
-            [
-              113.3695985,
-              23.040288
-            ],
-            [
-              113.3695985,
-              23.0398547
-            ],
-            [
-              113.36878,
-              23.0398556
-            ],
-            [
-              113.36878,
-              23.0402889
+              113.3654489,
+              23.040631
             ]
           ]
         ]
@@ -443,262 +186,39 @@
       "properties": {
         "id": "performing-arts",
         "name": "广州大学演艺中心",
-        "category": "building",
-        "height_m": 23.5,
+        "zone": "central_landmark",
         "floors": 3,
-        "confidence": "VERIFIED"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              113.3698304,
-              23.0402805
-            ],
-            [
-              113.3705904,
-              23.0402797
-            ],
-            [
-              113.3705904,
-              23.039702
-            ],
-            [
-              113.3698304,
-              23.0397028
-            ],
-            [
-              113.3698304,
-              23.0402805
-            ]
-          ]
+        "height_m": 23.5,
+        "footprint_type": "complex",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-MAP-01",
+          "SRC-GOV-BUDGET"
         ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "wenyuan",
-        "name": "文渊楼",
-        "category": "building",
-        "height_m": 29.5,
-        "floors": 7,
-        "confidence": "ESTIMATED"
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [
           [
             [
-              113.3693158,
-              23.041932
+              113.369906,
+              23.0403496
             ],
             [
-              113.3701732,
-              23.0419311
+              113.3706537,
+              23.0402228
             ],
             [
-              113.3701733,
-              23.0414617
+              113.3705421,
+              23.0396545
             ],
             [
-              113.3693158,
-              23.0414626
+              113.3697944,
+              23.0397814
             ],
             [
-              113.3693158,
-              23.041932
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "wenji",
-        "name": "文济楼",
-        "category": "building",
-        "height_m": 29.5,
-        "floors": 7,
-        "confidence": "ESTIMATED"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              113.3707628,
-              23.041703
-            ],
-            [
-              113.3715228,
-              23.0417022
-            ],
-            [
-              113.3715229,
-              23.041287
-            ],
-            [
-              113.3707628,
-              23.0412878
-            ],
-            [
-              113.3707628,
-              23.041703
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "science-south",
-        "name": "理科南楼",
-        "category": "building",
-        "height_m": 24.4,
-        "floors": 6,
-        "confidence": "CROSS_CHECKED"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              113.3624853,
-              23.0420611
-            ],
-            [
-              113.363362,
-              23.04206
-            ],
-            [
-              113.363362,
-              23.0416087
-            ],
-            [
-              113.3624853,
-              23.0416098
-            ],
-            [
-              113.3624853,
-              23.0420611
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "science-north",
-        "name": "理科北楼（含天文台）",
-        "category": "building",
-        "height_m": 25.0,
-        "floors": 6,
-        "confidence": "CROSS_CHECKED"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              113.3623147,
-              23.0430516
-            ],
-            [
-              113.3631914,
-              23.0430504
-            ],
-            [
-              113.3631915,
-              23.0426172
-            ],
-            [
-              113.3623147,
-              23.0426183
-            ],
-            [
-              113.3623147,
-              23.0430516
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "science-lab",
-        "name": "理学实验楼",
-        "category": "building",
-        "height_m": 28.6,
-        "floors": 7,
-        "confidence": "VERIFIED"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              113.361247,
-              23.0434881
-            ],
-            [
-              113.3621043,
-              23.0434869
-            ],
-            [
-              113.3621043,
-              23.0430176
-            ],
-            [
-              113.3612471,
-              23.0430187
-            ],
-            [
-              113.361247,
-              23.0434881
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "innovation-bldg",
-        "name": "创新大楼",
-        "category": "building",
-        "height_m": 34.8,
-        "floors": 8,
-        "confidence": "CROSS_CHECKED"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              113.3628747,
-              23.0450656
-            ],
-            [
-              113.3638294,
-              23.0450644
-            ],
-            [
-              113.3638294,
-              23.0445408
-            ],
-            [
-              113.3628747,
-              23.044542
-            ],
-            [
-              113.3628747,
-              23.0450656
+              113.369906,
+              23.0403496
             ]
           ]
         ]
@@ -709,34 +229,632 @@
       "properties": {
         "id": "gymnasium",
         "name": "何世杰体育馆",
-        "category": "building",
-        "height_m": 24.2,
+        "zone": "sports_venue",
         "floors": 3,
-        "confidence": "VERIFIED"
+        "height_m": 24.2,
+        "footprint_type": "complex",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-MAP-01",
+          "SRC-WIKI-HEMC"
+        ]
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [
           [
             [
-              113.3660066,
-              23.0475305
+              113.3661619,
+              23.047658
             ],
             [
-              113.3669419,
-              23.0475294
+              113.3670405,
+              23.0473599
             ],
             [
-              113.366942,
-              23.0468433
+              113.3667867,
+              23.0467157
             ],
             [
-              113.3660067,
-              23.0468444
+              113.365908,
+              23.0470139
             ],
             [
-              113.3660066,
-              23.0475305
+              113.3661619,
+              23.047658
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "wenqing",
+        "name": "文清楼",
+        "zone": "teaching_humanities",
+        "floors": 5,
+        "height_m": 20.8,
+        "footprint_type": "complex",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-MAP-01",
+          "SRC-OFF-JWC"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.365916,
+              23.040775
+            ],
+            [
+              113.366714,
+              23.0408081
+            ],
+            [
+              113.3667373,
+              23.0403391
+            ],
+            [
+              113.3659393,
+              23.0403061
+            ],
+            [
+              113.365916,
+              23.040775
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "wenxin",
+        "name": "文新楼",
+        "zone": "teaching_humanities",
+        "floors": 5,
+        "height_m": 20.8,
+        "footprint_type": "complex",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-MAP-01",
+          "SRC-OFF-JWC"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3670929,
+              23.0407741
+            ],
+            [
+              113.3679104,
+              23.040808
+            ],
+            [
+              113.3679338,
+              23.0403391
+            ],
+            [
+              113.3671162,
+              23.0403052
+            ],
+            [
+              113.3670929,
+              23.0407741
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "wenjun-west",
+        "name": "文俊西楼",
+        "zone": "teaching_humanities",
+        "floors": 5,
+        "height_m": 20.8,
+        "footprint_type": "complex",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-OFF-LAB"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3672972,
+              23.0415121
+            ],
+            [
+              113.3680369,
+              23.0415428
+            ],
+            [
+              113.3680567,
+              23.041146
+            ],
+            [
+              113.367317,
+              23.0411153
+            ],
+            [
+              113.3672972,
+              23.0415121
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "wenjun-east",
+        "name": "文俊东楼",
+        "zone": "teaching_humanities",
+        "floors": 5,
+        "height_m": 20.8,
+        "footprint_type": "complex",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-MAP-01",
+          "SRC-OFF-ECE"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3682891,
+              23.0414257
+            ],
+            [
+              113.3690483,
+              23.0414572
+            ],
+            [
+              113.3690681,
+              23.0410605
+            ],
+            [
+              113.3683089,
+              23.0410289
+            ],
+            [
+              113.3682891,
+              23.0414257
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "wenyi",
+        "name": "文逸楼",
+        "zone": "teaching_humanities",
+        "floors": 6,
+        "height_m": 24.5,
+        "footprint_type": "complex",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-AMAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3688392,
+              23.040364
+            ],
+            [
+              113.3696444,
+              23.0402274
+            ],
+            [
+              113.3695607,
+              23.0398012
+            ],
+            [
+              113.3687555,
+              23.0399378
+            ],
+            [
+              113.3688392,
+              23.040364
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "arts-music",
+        "name": "音乐舞蹈与美术艺术楼",
+        "zone": "teaching_humanities",
+        "floors": 5,
+        "height_m": 21.2,
+        "footprint_type": "complex",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3703147,
+              23.0408218
+            ],
+            [
+              113.3710184,
+              23.0406753
+            ],
+            [
+              113.3709206,
+              23.0402702
+            ],
+            [
+              113.3702169,
+              23.0404167
+            ],
+            [
+              113.3703147,
+              23.0408218
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "wenyuan",
+        "name": "文渊楼（2024新建智慧教学大楼）",
+        "zone": "teaching_humanities",
+        "floors": 7,
+        "height_m": 29.5,
+        "footprint_type": "complex",
+        "confidence": "ESTIMATED",
+        "sources": [
+          "SRC-NEWS-2024"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3694172,
+              23.0420449
+            ],
+            [
+              113.3702312,
+              23.0417942
+            ],
+            [
+              113.3700718,
+              23.0413488
+            ],
+            [
+              113.3692579,
+              23.0415996
+            ],
+            [
+              113.3694172,
+              23.0420449
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "wenji",
+        "name": "文济楼（2024新建文科创新实验大楼）",
+        "zone": "teaching_humanities",
+        "floors": 7,
+        "height_m": 29.5,
+        "footprint_type": "complex",
+        "confidence": "ESTIMATED",
+        "sources": [
+          "SRC-NEWS-2024"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3708535,
+              23.041804
+            ],
+            [
+              113.371575,
+              23.0415818
+            ],
+            [
+              113.3714341,
+              23.0411878
+            ],
+            [
+              113.3707126,
+              23.04141
+            ],
+            [
+              113.3708535,
+              23.041804
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "science-south",
+        "name": "理科南楼",
+        "zone": "teaching_science",
+        "floors": 6,
+        "height_m": 24.4,
+        "footprint_type": "complex",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-OFF-ARCH"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3624745,
+              23.0420422
+            ],
+            [
+              113.3633503,
+              23.0420785
+            ],
+            [
+              113.3633728,
+              23.0416276
+            ],
+            [
+              113.3624969,
+              23.0415914
+            ],
+            [
+              113.3624745,
+              23.0420422
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "science-north",
+        "name": "理科北楼（含屋顶天文台）",
+        "zone": "teaching_science",
+        "floors": 6,
+        "height_m": 25.0,
+        "footprint_type": "complex",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-OFF-ZSJY",
+          "SRC-WIKI-2025"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3623044,
+              23.0430327
+            ],
+            [
+              113.3631802,
+              23.0430689
+            ],
+            [
+              113.3632018,
+              23.0426361
+            ],
+            [
+              113.362326,
+              23.0425998
+            ],
+            [
+              113.3623044,
+              23.0430327
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "science-lab",
+        "name": "理学实验楼 & 建筑规划馆",
+        "zone": "teaching_science",
+        "floors": 7,
+        "height_m": 28.6,
+        "footprint_type": "complex",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3612198,
+              23.0434389
+            ],
+            [
+              113.3620709,
+              23.0435328
+            ],
+            [
+              113.3621315,
+              23.0430667
+            ],
+            [
+              113.3612805,
+              23.0429728
+            ],
+            [
+              113.3612198,
+              23.0434389
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "electronic-info",
+        "name": "电子信息楼 & 计算机楼",
+        "zone": "teaching_science",
+        "floors": 6,
+        "height_m": 24.6,
+        "footprint_type": "complex",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-OFF-LAB"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3620661,
+              23.0442052
+            ],
+            [
+              113.3629752,
+              23.0443056
+            ],
+            [
+              113.3630405,
+              23.0438037
+            ],
+            [
+              113.3621314,
+              23.0437033
+            ],
+            [
+              113.3620661,
+              23.0442052
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "innovation-bldg",
+        "name": "创新大楼（2024新建8F科研综合体）",
+        "zone": "teaching_science",
+        "floors": 8,
+        "height_m": 34.8,
+        "footprint_type": "complex",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-NEWS-2024",
+          "SRC-WIKI-2025"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3628318,
+              23.0449822
+            ],
+            [
+              113.3637711,
+              23.0451394
+            ],
+            [
+              113.3638723,
+              23.0446242
+            ],
+            [
+              113.362933,
+              23.044467
+            ],
+            [
+              113.3628318,
+              23.0449822
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "engineering-complex",
+        "name": "工程南北楼 & 工程抗震研究中心",
+        "zone": "teaching_science",
+        "floors": 6,
+        "height_m": 24.5,
+        "footprint_type": "complex",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-WIKI-2025"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3620679,
+              23.0459972
+            ],
+            [
+              113.3630946,
+              23.0462086
+            ],
+            [
+              113.3632392,
+              23.0456094
+            ],
+            [
+              113.3622125,
+              23.045398
+            ],
+            [
+              113.3620679,
+              23.0459972
             ]
           ]
         ]
@@ -746,35 +864,40 @@
       "type": "Feature",
       "properties": {
         "id": "commercial-center",
-        "name": "广大商业中心",
-        "category": "building",
-        "height_m": 16.5,
+        "name": "广大商业中心（广大商中）",
+        "zone": "commerce_service",
         "floors": 3,
-        "confidence": "VERIFIED"
+        "height_m": 16.5,
+        "footprint_type": "complex",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-MAP-01",
+          "SRC-AMAP-01"
+        ]
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [
           [
             [
-              113.366494,
-              23.0443444
+              113.3663802,
+              23.0441281
             ],
             [
-              113.3677411,
-              23.044343
+              113.3675559,
+              23.0445121
             ],
             [
-              113.3677411,
-              23.0435125
+              113.3678549,
+              23.0437288
             ],
             [
-              113.366494,
-              23.043514
+              113.3666792,
+              23.0433449
             ],
             [
-              113.366494,
-              23.0443444
+              113.3663802,
+              23.0441281
             ]
           ]
         ]
@@ -783,74 +906,40 @@
     {
       "type": "Feature",
       "properties": {
-        "id": "juyuan-dorms",
-        "name": "菊苑学生宿舍区",
-        "category": "building",
-        "height_m": 21.8,
-        "floors": 6,
-        "confidence": "VERIFIED"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              113.3668874,
-              23.046328
-            ],
-            [
-              113.3684074,
-              23.0463262
-            ],
-            [
-              113.3684074,
-              23.045207
-            ],
-            [
-              113.3668875,
-              23.0452087
-            ],
-            [
-              113.3668874,
-              23.046328
-            ]
-          ]
+        "id": "juyuan-canteen",
+        "name": "菊苑饭堂",
+        "zone": "living_canteen",
+        "floors": 3,
+        "height_m": 15.2,
+        "footprint_type": "complex",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-MAP-01"
         ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "zhuyuan-dorms",
-        "name": "竹苑学生宿舍区",
-        "category": "building",
-        "height_m": 21.8,
-        "floors": 6,
-        "confidence": "VERIFIED"
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [
           [
             [
-              113.368124,
-              23.0441521
+              113.3677315,
+              23.045227
             ],
             [
-              113.369566,
-              23.0441505
+              113.3682642,
+              23.045401
             ],
             [
-              113.3695661,
-              23.0431395
+              113.3683877,
+              23.0450775
             ],
             [
-              113.3681241,
-              23.0431411
+              113.367855,
+              23.0449035
             ],
             [
-              113.368124,
-              23.0441521
+              113.3677315,
+              23.045227
             ]
           ]
         ]
@@ -861,72 +950,38 @@
       "properties": {
         "id": "lanyuan-canteen",
         "name": "兰苑饭堂",
-        "category": "building",
-        "height_m": 16.4,
+        "zone": "living_canteen",
         "floors": 3,
-        "confidence": "VERIFIED"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              113.3701935,
-              23.0451319
-            ],
-            [
-              113.3708951,
-              23.0451312
-            ],
-            [
-              113.3708951,
-              23.0447159
-            ],
-            [
-              113.3701935,
-              23.0447167
-            ],
-            [
-              113.3701935,
-              23.0451319
-            ]
-          ]
+        "height_m": 16.4,
+        "footprint_type": "complex",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-MAP-01"
         ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "meiyuan-dorms",
-        "name": "梅苑学生宿舍区",
-        "category": "building",
-        "height_m": 28.2,
-        "floors": 8,
-        "confidence": "VERIFIED"
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [
           [
             [
-              113.3701253,
-              23.0440957
+              113.3701388,
+              23.0450117
             ],
             [
-              113.3717624,
-              23.044094
+              113.3708002,
+              23.0452278
             ],
             [
-              113.3717625,
-              23.0429747
+              113.3709497,
+              23.0448361
             ],
             [
-              113.3701254,
-              23.0429764
+              113.3702883,
+              23.0446201
             ],
             [
-              113.3701253,
-              23.0440957
+              113.3701388,
+              23.0450117
             ]
           ]
         ]
@@ -937,34 +992,39 @@
       "properties": {
         "id": "meiyuan-canteen",
         "name": "梅苑饭堂",
-        "category": "building",
-        "height_m": 15.2,
+        "zone": "living_canteen",
         "floors": 3,
-        "confidence": "VERIFIED"
+        "height_m": 15.2,
+        "footprint_type": "complex",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-MAP-01",
+          "SRC-WIKI-2025"
+        ]
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [
           [
             [
-              113.3725596,
-              23.0434785
+              113.3726484,
+              23.0435633
             ],
             [
-              113.3731248,
-              23.043478
+              113.3731733,
+              23.0433686
             ],
             [
-              113.3731248,
-              23.043135
+              113.373036,
+              23.0430502
             ],
             [
-              113.3725596,
-              23.0431355
+              113.3725111,
+              23.0432449
             ],
             [
-              113.3725596,
-              23.0434785
+              113.3726484,
+              23.0435633
             ]
           ]
         ]
@@ -975,36 +1035,1798 @@
       "properties": {
         "id": "campus-clinic",
         "name": "广州大学门诊部（校医室）",
-        "category": "building",
-        "height_m": 17.5,
+        "zone": "commerce_service",
         "floors": 4,
-        "confidence": "VERIFIED"
+        "height_m": 17.5,
+        "footprint_type": "complex",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-OFF-ARCH",
+          "SRC-STUDENT-01"
+        ]
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [
           [
             [
-              113.368806,
-              23.0447922
+              113.3688036,
+              23.0447787
             ],
             [
-              113.3692347,
-              23.0447917
+              113.369232,
+              23.0447942
             ],
             [
-              113.3692347,
-              23.044539
+              113.3692429,
+              23.0445416
             ],
             [
-              113.368806,
-              23.0445395
+              113.3688146,
+              23.0445262
             ],
             [
-              113.368806,
-              23.0447922
+              113.3688036,
+              23.0447787
             ]
           ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "parcel-stations",
+        "name": "生活区北/中快递驿站",
+        "zone": "commerce_service",
+        "floors": 1,
+        "height_m": 6.5,
+        "footprint_type": "complex",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-OFF-ECE"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3681612,
+              23.046703
+            ],
+            [
+              113.3685674,
+              23.0467479
+            ],
+            [
+              113.3685931,
+              23.0465507
+            ],
+            [
+              113.3681868,
+              23.0465058
+            ],
+            [
+              113.3681612,
+              23.046703
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "juyuan-3",
+        "name": "菊苑3栋 (B18)",
+        "cluster": "juyuan",
+        "zone": "living_dorm",
+        "floors": 6,
+        "height_m": 21.6,
+        "footprint_type": "u_courtyard",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-STUDENT-JU2",
+          "SRC-TENDER-2025",
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3667916,
+              23.0462651
+            ],
+            [
+              113.3671723,
+              23.0462929
+            ],
+            [
+              113.3672041,
+              23.0459258
+            ],
+            [
+              113.3670934,
+              23.0459177
+            ],
+            [
+              113.3670705,
+              23.0461822
+            ],
+            [
+              113.3669112,
+              23.0461706
+            ],
+            [
+              113.3669341,
+              23.045906
+            ],
+            [
+              113.3668234,
+              23.0458979
+            ],
+            [
+              113.3667916,
+              23.0462651
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "juyuan-5",
+        "name": "菊苑5栋 (B20)",
+        "cluster": "juyuan",
+        "zone": "living_dorm",
+        "floors": 6,
+        "height_m": 21.6,
+        "footprint_type": "u_courtyard",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-STUDENT-JU2",
+          "SRC-TENDER-2025",
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3672481,
+              23.0462985
+            ],
+            [
+              113.3676288,
+              23.0463263
+            ],
+            [
+              113.3676606,
+              23.0459592
+            ],
+            [
+              113.3675499,
+              23.0459511
+            ],
+            [
+              113.3675269,
+              23.0462156
+            ],
+            [
+              113.3673677,
+              23.046204
+            ],
+            [
+              113.3673906,
+              23.0459394
+            ],
+            [
+              113.3672799,
+              23.0459313
+            ],
+            [
+              113.3672481,
+              23.0462985
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "juyuan-b21",
+        "name": "菊苑B21栋 (研宿/招待所)",
+        "cluster": "juyuan",
+        "zone": "living_dorm",
+        "floors": 6,
+        "height_m": 21.6,
+        "footprint_type": "u_courtyard",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-STUDENT-JU2",
+          "SRC-TENDER-2025",
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3677045,
+              23.0463318
+            ],
+            [
+              113.3680852,
+              23.0463597
+            ],
+            [
+              113.368117,
+              23.0459925
+            ],
+            [
+              113.3680063,
+              23.0459844
+            ],
+            [
+              113.3679834,
+              23.046249
+            ],
+            [
+              113.3678241,
+              23.0462374
+            ],
+            [
+              113.367847,
+              23.0459728
+            ],
+            [
+              113.3677363,
+              23.0459647
+            ],
+            [
+              113.3677045,
+              23.0463318
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "juyuan-1",
+        "name": "菊苑1栋 (B16)",
+        "cluster": "juyuan",
+        "zone": "living_dorm",
+        "floors": 6,
+        "height_m": 21.6,
+        "footprint_type": "u_courtyard",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-STUDENT-JU2",
+          "SRC-TENDER-2025",
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3672493,
+              23.0454039
+            ],
+            [
+              113.3668686,
+              23.045376
+            ],
+            [
+              113.3668368,
+              23.0457432
+            ],
+            [
+              113.3669475,
+              23.0457513
+            ],
+            [
+              113.3669704,
+              23.0454867
+            ],
+            [
+              113.3671297,
+              23.0454983
+            ],
+            [
+              113.3671068,
+              23.0457629
+            ],
+            [
+              113.3672175,
+              23.045771
+            ],
+            [
+              113.3672493,
+              23.0454039
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "juyuan-4",
+        "name": "菊苑4栋 (B19)",
+        "cluster": "juyuan",
+        "zone": "living_dorm",
+        "floors": 6,
+        "height_m": 21.6,
+        "footprint_type": "u_courtyard",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-STUDENT-JU2",
+          "SRC-TENDER-2025",
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3677058,
+              23.0454372
+            ],
+            [
+              113.3673251,
+              23.0454094
+            ],
+            [
+              113.3672933,
+              23.0457765
+            ],
+            [
+              113.367404,
+              23.0457846
+            ],
+            [
+              113.3674269,
+              23.0455201
+            ],
+            [
+              113.3675862,
+              23.0455317
+            ],
+            [
+              113.3675633,
+              23.0457963
+            ],
+            [
+              113.367674,
+              23.0458044
+            ],
+            [
+              113.3677058,
+              23.0454372
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "juyuan-2",
+        "name": "菊苑2栋 · 菊二 (B17，近菊苑饭堂与合益围涌小溪)",
+        "cluster": "juyuan",
+        "zone": "living_dorm",
+        "floors": 6,
+        "height_m": 21.6,
+        "footprint_type": "u_courtyard",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-STUDENT-JU2",
+          "SRC-TENDER-2025",
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3681622,
+              23.0454706
+            ],
+            [
+              113.3677815,
+              23.0454428
+            ],
+            [
+              113.3677497,
+              23.0458099
+            ],
+            [
+              113.3678604,
+              23.045818
+            ],
+            [
+              113.3678834,
+              23.0455535
+            ],
+            [
+              113.3680426,
+              23.0455651
+            ],
+            [
+              113.3680197,
+              23.0458297
+            ],
+            [
+              113.3681304,
+              23.0458378
+            ],
+            [
+              113.3681622,
+              23.0454706
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "lanyuan-2",
+        "name": "兰苑2栋 (B7)",
+        "cluster": "lanyuan",
+        "zone": "living_dorm",
+        "floors": 6,
+        "height_m": 21.6,
+        "footprint_type": "u_courtyard",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-STUDENT-JU2",
+          "SRC-TENDER-2025",
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3693687,
+              23.0460221
+            ],
+            [
+              113.3697495,
+              23.0460499
+            ],
+            [
+              113.3697813,
+              23.0456828
+            ],
+            [
+              113.3696706,
+              23.0456747
+            ],
+            [
+              113.3696476,
+              23.0459393
+            ],
+            [
+              113.3694884,
+              23.0459276
+            ],
+            [
+              113.3695113,
+              23.045663
+            ],
+            [
+              113.3694005,
+              23.0456549
+            ],
+            [
+              113.3693687,
+              23.0460221
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "lanyuan-4",
+        "name": "兰苑4栋 (B9)",
+        "cluster": "lanyuan",
+        "zone": "living_dorm",
+        "floors": 6,
+        "height_m": 21.6,
+        "footprint_type": "u_courtyard",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-STUDENT-JU2",
+          "SRC-TENDER-2025",
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3698252,
+              23.0460555
+            ],
+            [
+              113.370206,
+              23.0460834
+            ],
+            [
+              113.3702378,
+              23.0457162
+            ],
+            [
+              113.3701271,
+              23.0457081
+            ],
+            [
+              113.3701041,
+              23.0459727
+            ],
+            [
+              113.3699449,
+              23.045961
+            ],
+            [
+              113.3699678,
+              23.0456965
+            ],
+            [
+              113.369857,
+              23.0456884
+            ],
+            [
+              113.3698252,
+              23.0460555
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "lanyuan-rongxuan",
+        "name": "榕轩学生公寓",
+        "cluster": "lanyuan",
+        "zone": "living_dorm",
+        "floors": 6,
+        "height_m": 21.6,
+        "footprint_type": "u_courtyard",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-STUDENT-JU2",
+          "SRC-TENDER-2025",
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3702817,
+              23.0460889
+            ],
+            [
+              113.3706625,
+              23.0461168
+            ],
+            [
+              113.3706943,
+              23.0457497
+            ],
+            [
+              113.3705836,
+              23.0457415
+            ],
+            [
+              113.3705607,
+              23.0460061
+            ],
+            [
+              113.3704014,
+              23.0459944
+            ],
+            [
+              113.3704243,
+              23.0457299
+            ],
+            [
+              113.3703135,
+              23.0457218
+            ],
+            [
+              113.3702817,
+              23.0460889
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "lanyuan-1",
+        "name": "兰苑1栋 (B6 · 首层7-11便利店，隔溪对望菊二)",
+        "cluster": "lanyuan",
+        "zone": "living_dorm",
+        "floors": 6,
+        "height_m": 21.6,
+        "footprint_type": "u_courtyard",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-STUDENT-JU2",
+          "SRC-TENDER-2025",
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3698265,
+              23.0451609
+            ],
+            [
+              113.3694457,
+              23.045133
+            ],
+            [
+              113.3694139,
+              23.0455002
+            ],
+            [
+              113.3695247,
+              23.0455083
+            ],
+            [
+              113.3695476,
+              23.0452437
+            ],
+            [
+              113.3697069,
+              23.0452554
+            ],
+            [
+              113.369684,
+              23.0455199
+            ],
+            [
+              113.3697947,
+              23.045528
+            ],
+            [
+              113.3698265,
+              23.0451609
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "lanyuan-3",
+        "name": "兰苑3栋 (B8)",
+        "cluster": "lanyuan",
+        "zone": "living_dorm",
+        "floors": 6,
+        "height_m": 21.6,
+        "footprint_type": "u_courtyard",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-STUDENT-JU2",
+          "SRC-TENDER-2025",
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.370283,
+              23.0451943
+            ],
+            [
+              113.3699022,
+              23.0451664
+            ],
+            [
+              113.3698704,
+              23.0455336
+            ],
+            [
+              113.3699812,
+              23.0455417
+            ],
+            [
+              113.3700041,
+              23.0452771
+            ],
+            [
+              113.3701634,
+              23.0452888
+            ],
+            [
+              113.3701405,
+              23.0455533
+            ],
+            [
+              113.3702512,
+              23.0455615
+            ],
+            [
+              113.370283,
+              23.0451943
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "lanyuan-5",
+        "name": "兰苑5栋 (B10)",
+        "cluster": "lanyuan",
+        "zone": "living_dorm",
+        "floors": 6,
+        "height_m": 21.6,
+        "footprint_type": "u_courtyard",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-STUDENT-JU2",
+          "SRC-TENDER-2025",
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3707395,
+              23.0452277
+            ],
+            [
+              113.3703587,
+              23.0451999
+            ],
+            [
+              113.3703269,
+              23.045567
+            ],
+            [
+              113.3704377,
+              23.0455751
+            ],
+            [
+              113.3704606,
+              23.0453105
+            ],
+            [
+              113.3706199,
+              23.0453222
+            ],
+            [
+              113.370597,
+              23.0455868
+            ],
+            [
+              113.3707077,
+              23.0455949
+            ],
+            [
+              113.3707395,
+              23.0452277
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "zhuyuan-1",
+        "name": "竹苑1栋 (B11)",
+        "cluster": "zhuyuan",
+        "zone": "living_dorm",
+        "floors": 6,
+        "height_m": 21.6,
+        "footprint_type": "u_courtyard",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-STUDENT-JU2",
+          "SRC-TENDER-2025",
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3681885,
+              23.0441406
+            ],
+            [
+              113.3685701,
+              23.0441543
+            ],
+            [
+              113.368586,
+              23.0437863
+            ],
+            [
+              113.368475,
+              23.0437823
+            ],
+            [
+              113.3684636,
+              23.0440475
+            ],
+            [
+              113.3683039,
+              23.0440418
+            ],
+            [
+              113.3683154,
+              23.0437766
+            ],
+            [
+              113.3682044,
+              23.0437726
+            ],
+            [
+              113.3681885,
+              23.0441406
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "zhuyuan-2",
+        "name": "竹苑2栋 (B12)",
+        "cluster": "zhuyuan",
+        "zone": "living_dorm",
+        "floors": 6,
+        "height_m": 21.6,
+        "footprint_type": "u_courtyard",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-STUDENT-JU2",
+          "SRC-TENDER-2025",
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3686363,
+              23.0441567
+            ],
+            [
+              113.3690179,
+              23.0441704
+            ],
+            [
+              113.3690339,
+              23.0438024
+            ],
+            [
+              113.3689229,
+              23.0437984
+            ],
+            [
+              113.3689114,
+              23.0440636
+            ],
+            [
+              113.3687517,
+              23.0440579
+            ],
+            [
+              113.3687632,
+              23.0437927
+            ],
+            [
+              113.3686522,
+              23.0437887
+            ],
+            [
+              113.3686363,
+              23.0441567
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "zhuyuan-5",
+        "name": "竹苑5栋 (B15)",
+        "cluster": "zhuyuan",
+        "zone": "living_dorm",
+        "floors": 6,
+        "height_m": 21.6,
+        "footprint_type": "u_courtyard",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-STUDENT-JU2",
+          "SRC-TENDER-2025",
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3690841,
+              23.0441728
+            ],
+            [
+              113.3694658,
+              23.0441866
+            ],
+            [
+              113.3694817,
+              23.0438185
+            ],
+            [
+              113.3693707,
+              23.0438146
+            ],
+            [
+              113.3693593,
+              23.0440797
+            ],
+            [
+              113.3691996,
+              23.044074
+            ],
+            [
+              113.3692111,
+              23.0438088
+            ],
+            [
+              113.3691001,
+              23.0438048
+            ],
+            [
+              113.3690841,
+              23.0441728
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "zhuyuan-3",
+        "name": "竹苑3栋 (B13 · 五室一站示范点)",
+        "cluster": "zhuyuan",
+        "zone": "living_dorm",
+        "floors": 6,
+        "height_m": 21.6,
+        "footprint_type": "u_courtyard",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-STUDENT-JU2",
+          "SRC-TENDER-2025",
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3688221,
+              23.0432889
+            ],
+            [
+              113.3684404,
+              23.0432752
+            ],
+            [
+              113.3684245,
+              23.0436432
+            ],
+            [
+              113.3685355,
+              23.0436472
+            ],
+            [
+              113.368547,
+              23.043382
+            ],
+            [
+              113.3687066,
+              23.0433878
+            ],
+            [
+              113.3686951,
+              23.0436529
+            ],
+            [
+              113.3688061,
+              23.0436569
+            ],
+            [
+              113.3688221,
+              23.0432889
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "zhuyuan-4",
+        "name": "竹苑4栋 (B14)",
+        "cluster": "zhuyuan",
+        "zone": "living_dorm",
+        "floors": 6,
+        "height_m": 21.6,
+        "footprint_type": "u_courtyard",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-STUDENT-JU2",
+          "SRC-TENDER-2025",
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3693089,
+              23.0433064
+            ],
+            [
+              113.3689272,
+              23.0432927
+            ],
+            [
+              113.3689113,
+              23.0436607
+            ],
+            [
+              113.3690223,
+              23.0436647
+            ],
+            [
+              113.3690337,
+              23.0433995
+            ],
+            [
+              113.3691934,
+              23.0434053
+            ],
+            [
+              113.3691819,
+              23.0436704
+            ],
+            [
+              113.3692929,
+              23.0436744
+            ],
+            [
+              113.3693089,
+              23.0433064
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "zhishan-lake",
+        "name": "至善湖（中心湖）",
+        "water_type": "lake",
+        "connected_to": "heyiwei-canal",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-OFF-SCENERY",
+          "SRC-PEOPLE-2018",
+          "SRC-WIKI-2025"
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.3641916,
+              23.0429371
+            ],
+            [
+              113.364179,
+              23.0431357
+            ],
+            [
+              113.3641556,
+              23.0433036
+            ],
+            [
+              113.3641848,
+              23.0434516
+            ],
+            [
+              113.3642306,
+              23.0436772
+            ],
+            [
+              113.364177,
+              23.0439481
+            ],
+            [
+              113.3639626,
+              23.0441198
+            ],
+            [
+              113.3638506,
+              23.0442193
+            ],
+            [
+              113.3637921,
+              23.0443999
+            ],
+            [
+              113.3636557,
+              23.0444
+            ],
+            [
+              113.363646,
+              23.0442105
+            ],
+            [
+              113.3634804,
+              23.0440753
+            ],
+            [
+              113.3634317,
+              23.0438407
+            ],
+            [
+              113.3635048,
+              23.0436059
+            ],
+            [
+              113.3636198,
+              23.0434342
+            ],
+            [
+              113.3636315,
+              23.0433214
+            ],
+            [
+              113.3635097,
+              23.0431816
+            ],
+            [
+              113.3635389,
+              23.042965
+            ],
+            [
+              113.3637289,
+              23.0428609
+            ],
+            [
+              113.3639968,
+              23.0429147
+            ],
+            [
+              113.3641283,
+              23.042883
+            ],
+            [
+              113.3641916,
+              23.0429371
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "heyiwei-canal-upstream",
+        "name": "合益围涌（生活区星光下道—菊苑菊二与兰苑间小溪—商中北—至善湖段）",
+        "water_type": "stream_canal",
+        "width_m": 10.2,
+        "total_canal_length_m": 1390,
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-CNR-2017",
+          "SRC-PEOPLE-2018",
+          "SRC-YCWB-2020",
+          "SRC-STUDENT-01"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3702772,
+            23.0469299
+          ],
+          [
+            113.3696633,
+            23.0465695
+          ],
+          [
+            113.3691761,
+            23.046209
+          ],
+          [
+            113.3688157,
+            23.0458663
+          ],
+          [
+            113.3686111,
+            23.0455777
+          ],
+          [
+            113.3685137,
+            23.0451807
+          ],
+          [
+            113.3682603,
+            23.0447838
+          ],
+          [
+            113.367744,
+            23.0445858
+          ],
+          [
+            113.3669645,
+            23.0444964
+          ],
+          [
+            113.3660779,
+            23.0444072
+          ],
+          [
+            113.3652791,
+            23.044354
+          ],
+          [
+            113.3645387,
+            23.0443549
+          ],
+          [
+            113.364071,
+            23.0443555
+          ],
+          [
+            113.3637398,
+            23.0443198
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "heyiwei-canal-downstream",
+        "name": "合益围涌（教学区西出水口—理学绿廊—外环西路水闸—珠江沥滘水道段）",
+        "water_type": "stream_canal",
+        "width_m": 8.6,
+        "total_canal_length_m": 1390,
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-CNR-2017",
+          "SRC-PEOPLE-2018",
+          "SRC-GOV-WATER"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3635256,
+            23.0432008
+          ],
+          [
+            113.3632723,
+            23.0432191
+          ],
+          [
+            113.3627462,
+            23.0433823
+          ],
+          [
+            113.3622202,
+            23.0435635
+          ],
+          [
+            113.3616357,
+            23.0437087
+          ],
+          [
+            113.3609538,
+            23.0437096
+          ],
+          [
+            113.3601746,
+            23.0437287
+          ],
+          [
+            113.3598239,
+            23.0437473
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "boya-bridge",
+        "name": "博雅桥（跨至善湖50主梁五跨微拱景观桥）",
+        "width_m": 9.0,
+        "bridge_type": "lake_landscape_bridge",
+        "crosses": "zhishan-lake",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-OFF-HQ-BOYA",
+          "SRC-OFF-ZSJY",
+          "SRC-WIKI-2025"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3641861,
+            23.0433037
+          ],
+          [
+            113.3636269,
+            23.0433225
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "zhonghuan-overpass",
+        "name": "中环西路商中过街天桥（簕杜鹃钢箱梁人行天桥）",
+        "width_m": 6.8,
+        "bridge_type": "arterial_pedestrian_overpass",
+        "crosses": "middle-ring-west",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.365737,
+            23.0432612
+          ],
+          [
+            113.3660195,
+            23.043631
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "east-zhonghuan-overpass",
+        "name": "中环西路东侧过街天桥（文俊楼—竹苑学2门弧形钢桁架天桥）",
+        "width_m": 6.0,
+        "bridge_type": "truss_pedestrian_overpass",
+        "crosses": "middle-ring-west",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-MAP-01",
+          "SRC-OFF-ECE"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.368582,
+            23.0425087
+          ],
+          [
+            113.3685333,
+            23.0429059
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "julan-footbridge",
+        "name": "菊兰步桥（菊二宿舍/菊苑饭堂—兰苑1栋跨合益围涌拱形步桥）",
+        "width_m": 5.2,
+        "bridge_type": "stream_arch_footbridge",
+        "crosses": "heyiwei-canal-upstream",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-STUDENT-01",
+          "SRC-YCWB-2020"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3684941,
+            23.0455959
+          ],
+          [
+            113.368728,
+            23.0455776
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "julan-north-bridge",
+        "name": "菊兰北路跨涌石桥",
+        "width_m": 12.0,
+        "bridge_type": "road_beam_bridge",
+        "crosses": "heyiwei-canal-upstream",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-CNR-2017"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3690787,
+            23.0462993
+          ],
+          [
+            113.3692931,
+            23.0461366
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "clinic-stream-bridge",
+        "name": "广大路门诊部西跨涌桥",
+        "width_m": 15.0,
+        "bridge_type": "road_culvert_bridge",
+        "crosses": "heyiwei-canal-upstream",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-CNR-2017",
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3681337,
+            23.0446756
+          ],
+          [
+            113.3683968,
+            23.0448558
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "hongmian-stream-bridge",
+        "name": "红棉路跨合益围涌石桥",
+        "width_m": 14.0,
+        "bridge_type": "road_beam_bridge",
+        "crosses": "heyiwei-canal-upstream",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-CNR-2017"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3662143,
+            23.0445153
+          ],
+          [
+            113.3662923,
+            23.0443167
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gewu-stream-bridge",
+        "name": "格物路跨合益围涌西桥",
+        "width_m": 13.0,
+        "bridge_type": "road_stone_bridge",
+        "crosses": "heyiwei-canal-downstream",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-PEOPLE-2018"
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3632723,
+            23.0432913
+          ],
+          [
+            113.3632723,
+            23.0431469
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dexin-pavilion",
+        "name": "德馨亭（至善湖西岸博雅桥畔重檐六角亭）",
+        "landmark_type": "pavilion",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-OFF-ZSJY",
+          "SRC-OFF-BAS",
+          "SRC-WIKI-2025"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.363584,
+          23.0434336
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "motto-tower",
+        "name": "广场校训塔（报时塔 / 钟楼）",
+        "landmark_type": "clock_tower",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-WIKI-2025",
+          "SRC-STUDENT-01"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3640127,
+          23.0425827
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "library-namestone",
+        "name": "图书馆南广场黄锈石校名巨石",
+        "landmark_type": "namestone",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-WIKI-2025"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.36487,
+          23.0426169
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "confucius-statue",
+        "name": "至善湖西南岸孔子圣像",
+        "landmark_type": "statue",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-WIKI-2025"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3636425,
+          23.0427493
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "red-ribbon-sculpture",
+        "name": "《地球上的红飘带》主题雕塑",
+        "landmark_type": "sculpture",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-OFF-BAS",
+          "SRC-WIKI-2025"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3658638,
+          23.0408871
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "red-culture-gallery",
+        "name": "广州大学党建红色文化长廊",
+        "landmark_type": "cultural_gallery",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-OFF-BAS",
+          "SRC-WIKI-2025"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3657079,
+          23.0416816
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "main-gate",
+        "name": "广州大学南礼仪正门（外环西路230号）",
+        "landmark_type": "campus_gate",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-OFF-SCENERY",
+          "SRC-WIKI-2025"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3650807,
+          23.038904
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "west-gate",
+        "name": "广州大学西门",
+        "landmark_type": "campus_gate",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-AMAP-01",
+          "SRC-WIKI-2025"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3605945,
+          23.042784
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "south1-gate",
+        "name": "广州大学南1门（环校东路门）",
+        "landmark_type": "campus_gate",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3730206,
+          23.0418407
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "xue2-gate",
+        "name": "生活区学2门（中环西路工行门）",
+        "landmark_type": "campus_gate",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-OFF-ECE"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3685528,
+          23.0429059
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "northwest2-gate",
+        "name": "生活区西北2门（红棉路菊苑门）",
+        "landmark_type": "campus_gate",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-OFF-ARCH"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3665455,
+          23.0462119
         ]
       }
     }

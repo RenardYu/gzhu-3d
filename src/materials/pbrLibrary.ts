@@ -13,10 +13,13 @@ export interface PbrMaterialLibrary {
   asphaltArterial: THREE.MeshStandardMaterial;
   asphaltCampus: THREE.MeshStandardMaterial;
   asphaltPlain: THREE.MeshStandardMaterial;
+  concreteRoad: THREE.MeshStandardMaterial;
   parkingLotAsphalt: THREE.MeshStandardMaterial;
   crosswalkMarking: THREE.MeshStandardMaterial;
+  fireLaneMarking: THREE.MeshStandardMaterial;
   pearlRiverWater: THREE.MeshPhysicalMaterial;
   lakeWater: THREE.MeshPhysicalMaterial;
+  streamWater: THREE.MeshPhysicalMaterial;
   lakeShallowBed: THREE.MeshStandardMaterial;
 
   graniteLight: THREE.MeshStandardMaterial;
@@ -24,6 +27,7 @@ export interface PbrMaterialLibrary {
   terracottaCladding: THREE.MeshStandardMaterial;
   crimsonCorridor: THREE.MeshStandardMaterial;
   rawConcrete: THREE.MeshStandardMaterial;
+  roofWaterproofConcrete: THREE.MeshStandardMaterial;
   titaniumSilverRoof: THREE.MeshStandardMaterial;
   structuralSteelDark: THREE.MeshStandardMaterial;
   roofGardenLawn: THREE.MeshStandardMaterial;
@@ -59,9 +63,6 @@ const signCache = new Map<string, THREE.MeshStandardMaterial>();
 const roadSignCache = new Map<string, THREE.MeshStandardMaterial>();
 const shopSignCache = new Map<string, THREE.MeshStandardMaterial>();
 
-/**
- * 程序化生成带 BaseColor + NormalMap + RoughnessMap + AO 砖缝老化痕迹的高分辨率石材/劈开砖纹理组
- */
 function createStonePbrMaps(
   baseHex: string,
   groutHex: string,
@@ -89,10 +90,8 @@ function createStonePbrMaps(
 
   ctx.fillStyle = baseHex;
   ctx.fillRect(0, 0, size, size);
-
   nCtx.fillStyle = 'rgb(128,128,255)';
   nCtx.fillRect(0, 0, size, size);
-
   rCtx.fillStyle = '#c4c4c4';
   rCtx.fillRect(0, 0, size, size);
 
@@ -174,9 +173,6 @@ function createStonePbrMaps(
   };
 }
 
-/**
- * 礼仪广场双色芝麻白/芝麻灰花岗岩几何分格拼花铺装（用于图书馆南礼仪广场、中心广场、行政中轴广场）
- */
 function createCeremonialPlazaInlayMaps(): {
   map: THREE.CanvasTexture;
   normalMap: THREE.CanvasTexture;
@@ -253,9 +249,6 @@ function createCeremonialPlazaInlayMaps(): {
   };
 }
 
-/**
- * 暖米黄砂岩与赤陶角花商业/滨水广场地砖（用于图书馆西岸书香广场、博雅桥桥头、德馨亭平台、广大商业中心步行街区）
- */
 function createWarmSandstonePlazaMaps(): {
   map: THREE.CanvasTexture;
   normalMap: THREE.CanvasTexture;
@@ -278,7 +271,6 @@ function createWarmSandstonePlazaMaps(): {
   rCtx.fillStyle = '#c8c8c8';
   rCtx.fillRect(0, 0, size, size);
 
-  // 暖黄锈石外框格带 + 陶土红四角镶嵌方砖
   ctx.fillStyle = '#b49f83';
   ctx.fillRect(0, 0, size, 26);
   ctx.fillRect(0, size - 26, size, 26);
@@ -340,9 +332,6 @@ function createWarmSandstonePlazaMaps(): {
   };
 }
 
-/**
- * 教学区与宿舍苑区组团院落双色透水砖硬质铺地（浅米灰透水砖心 + 砖红分格导流带，彻底取代组团内虚假满铺草地）
- */
 function createCourtyardPaverMaps(): {
   map: THREE.CanvasTexture;
   normalMap: THREE.CanvasTexture;
@@ -365,7 +354,6 @@ function createCourtyardPaverMaps(): {
   rCtx.fillStyle = '#d0d0d0';
   rCtx.fillRect(0, 0, size, size);
 
-  // 校园常见砖红色透水砖十字分格腰带
   ctx.fillStyle = '#9a5847';
   ctx.fillRect(0, 0, size, 24);
   ctx.fillRect(0, size - 24, size, 24);
@@ -397,7 +385,7 @@ function createCourtyardPaverMaps(): {
     nCtx.lineWidth = 1.4;
     nCtx.beginPath();
     nCtx.moveTo(0, py);
-    ctx.lineTo(size, py);
+    nCtx.lineTo(size, py);
     nCtx.stroke();
   }
 
@@ -422,9 +410,6 @@ function createCourtyardPaverMaps(): {
   };
 }
 
-/**
- * 中国高校人行道标准浅米灰透水步砖 + 中央淡黄盲道条砖引导带 PBR 贴图
- */
 function createCampusSidewalkMaps(): {
   map: THREE.CanvasTexture;
   normalMap: THREE.CanvasTexture;
@@ -447,7 +432,6 @@ function createCampusSidewalkMaps(): {
   rCtx.fillStyle = '#cccccc';
   rCtx.fillRect(0, 0, size, size);
 
-  // 两侧深暖灰收边砖带 + 中央中国校园标志性淡黄石材盲道条砖带
   ctx.fillStyle = '#a39c92';
   ctx.fillRect(0, 0, 44, size);
   ctx.fillRect(size - 44, 0, 44, size);
@@ -507,9 +491,6 @@ function createCampusSidewalkMaps(): {
   };
 }
 
-/**
- * 岭南高校苑区与湖岸慢行校道透水红灰拼花步砖 PBR 贴图
- */
 function createCampusBrickWalkwayMaps(): {
   map: THREE.CanvasTexture;
   normalMap: THREE.CanvasTexture;
@@ -590,8 +571,133 @@ function createCampusBrickWalkwayMaps(): {
 }
 
 /**
- * 多尺度亚热带自然草坪与土壤落叶层次贴图（仅保留在绿化区、生态草坡与花坛绿岛内）
+ * 浅灰拉毛水泥混凝土路面 PBR 贴图（用于宿舍楼间车行道、食堂后勤与实验室场地道路，与深灰黑沥青干道形成鲜明材质对比！）
  */
+function createCementConcreteRoadMaps(): {
+  map: THREE.CanvasTexture;
+  normalMap: THREE.CanvasTexture;
+  roughnessMap: THREE.CanvasTexture;
+} {
+  const size = 512;
+  const c = document.createElement('canvas');
+  const n = document.createElement('canvas');
+  const r = document.createElement('canvas');
+  c.width = n.width = r.width = size;
+  c.height = n.height = r.height = size;
+  const ctx = c.getContext('2d')!;
+  const nCtx = n.getContext('2d')!;
+  const rCtx = r.getContext('2d')!;
+
+  ctx.fillStyle = '#a6acb2';
+  ctx.fillRect(0, 0, size, size);
+  nCtx.fillStyle = 'rgb(128,128,255)';
+  nCtx.fillRect(0, 0, size, size);
+  rCtx.fillStyle = '#d4d4d4';
+  rCtx.fillRect(0, 0, size, size);
+
+  // 水泥板块间的微色差与横向防滑刻槽拉毛纹理
+  for (let slabY = 0; slabY < 4; slabY++) {
+    for (let slabX = 0; slabX < 2; slabX++) {
+      const sh = ((slabX * 19 + slabY * 31) % 9) - 4;
+      ctx.fillStyle = sh >= 0 ? `rgba(255,255,255,${sh * 0.01})` : `rgba(22,26,32,${-sh * 0.012})`;
+      ctx.fillRect(slabX * 256, slabY * 128, 256, 128);
+    }
+  }
+  ctx.strokeStyle = 'rgba(70,76,84,0.11)';
+  ctx.lineWidth = 1;
+  for (let y = 0; y < size; y += 4) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(size, y);
+    ctx.stroke();
+  }
+
+  // 两侧雨水明沟篦子收边与车轮轻度压痕
+  ctx.fillStyle = 'rgba(42,48,56,0.14)';
+  ctx.fillRect(size * 0.27 - 16, 0, 32, size);
+  ctx.fillRect(size * 0.73 - 16, 0, 32, size);
+  ctx.fillStyle = '#8b9198';
+  ctx.fillRect(0, 0, 22, size);
+  ctx.fillRect(size - 22, 0, 22, size);
+
+  // 水泥混凝土标志性黑色沥青灌缝伸缩缝（横向每 128px 一道 + 中央纵向切缝）
+  ctx.strokeStyle = 'rgba(38, 42, 48, 0.62)';
+  ctx.lineWidth = 2.6;
+  nCtx.strokeStyle = 'rgb(92, 92, 236)';
+  nCtx.lineWidth = 3.0;
+  for (const t of [ctx, nCtx]) {
+    t.beginPath();
+    t.moveTo(size * 0.5, 0);
+    t.lineTo(size * 0.5, size);
+    for (let sy = 0; sy <= size; sy += 128) {
+      t.moveTo(0, sy);
+      t.lineTo(size, sy);
+    }
+    t.stroke();
+  }
+
+  for (let i = 0; i < 8500; i++) {
+    const a = Math.random() * 0.06;
+    ctx.fillStyle = Math.random() > 0.5 ? `rgba(255,255,255,${a})` : `rgba(30,34,40,${a})`;
+    ctx.fillRect(Math.random() * size, Math.random() * size, 2, 2);
+  }
+
+  const wrap = (cv: HTMLCanvasElement, srgb: boolean) => {
+    const t = new THREE.CanvasTexture(cv);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = 8;
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  return {
+    map: wrap(c, true),
+    normalMap: wrap(n, false),
+    roughnessMap: wrap(r, false)
+  };
+}
+
+/**
+ * 校园消防通道黄黑网格禁停标线贴图
+ */
+function createFireLaneMarkingMap(): THREE.CanvasTexture {
+  const w = 512;
+  const h = 256;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d')!;
+
+  ctx.fillStyle = '#323842';
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = '#eab308';
+  ctx.lineWidth = 7;
+  ctx.strokeRect(12, 12, w - 24, h - 24);
+
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  for (let x = -h; x < w + h; x += 56) {
+    ctx.moveTo(x, 14);
+    ctx.lineTo(x + h - 28, h - 14);
+    ctx.moveTo(x + h - 28, 14);
+    ctx.lineTo(x, h - 14);
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = 'rgba(50, 56, 66, 0.86)';
+  ctx.fillRect(w * 0.5 - 135, h * 0.5 - 28, 270, 56);
+  ctx.fillStyle = '#facc15';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 32px "PingFang SC", sans-serif';
+  ctx.fillText('消防通道  禁止占用', w * 0.5, h * 0.5);
+
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = 8;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 function createSubtropicalGrassMaps(): {
   map: THREE.CanvasTexture;
   normalMap: THREE.CanvasTexture;
@@ -607,21 +713,21 @@ function createSubtropicalGrassMaps(): {
   const nCtx = n.getContext('2d')!;
   const rCtx = r.getContext('2d')!;
 
-  ctx.fillStyle = '#425d36';
+  ctx.fillStyle = '#3b5630';
   ctx.fillRect(0, 0, size, size);
   nCtx.fillStyle = 'rgb(128,128,255)';
   nCtx.fillRect(0, 0, size, size);
   rCtx.fillStyle = '#dedede';
   rCtx.fillRect(0, 0, size, size);
 
-  const macroPatches = ['#364e2c', '#4a673c', '#547042', '#3b5330', '#5d7344', '#485d38'];
+  const macroPatches = ['#314827', '#436036', '#4d693d', '#354d2b', '#546b3e', '#405632'];
   for (let i = 0; i < 420; i++) {
     const px = Math.random() * size;
     const py = Math.random() * size;
     const rad = 28 + Math.random() * 88;
     const grad = ctx.createRadialGradient(px, py, rad * 0.1, px, py, rad);
     grad.addColorStop(0, macroPatches[i % macroPatches.length]);
-    grad.addColorStop(1, 'rgba(65,91,53,0)');
+    grad.addColorStop(1, 'rgba(59,86,48,0)');
     ctx.globalAlpha = 0.28;
     ctx.fillStyle = grad;
     ctx.beginPath();
@@ -629,7 +735,7 @@ function createSubtropicalGrassMaps(): {
     ctx.fill();
   }
 
-  const microTones = ['#2f4626', '#4d6a3e', '#5d7747', '#5a5339', '#39522e', '#657a4b'];
+  const microTones = ['#2a4022', '#466238', '#556f41', '#524c34', '#334b29', '#5c7244'];
   for (let i = 0; i < 18000; i++) {
     ctx.fillStyle = microTones[i % microTones.length];
     ctx.globalAlpha = 0.22;
@@ -655,7 +761,7 @@ function createSubtropicalGrassMaps(): {
   const wrap = (cv: HTMLCanvasElement, srgb: boolean) => {
     const t = new THREE.CanvasTexture(cv);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(26, 26);
+    t.repeat.set(28, 28);
     t.anisotropy = 8;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     return t;
@@ -667,9 +773,6 @@ function createSubtropicalGrassMaps(): {
   };
 }
 
-/**
- * 写实岭南高校建筑外立面多通道 PBR 贴图
- */
 function createArchitecturalFacadePbr(opts: {
   wallHex: string;
   spandrelHex: string;
@@ -872,9 +975,6 @@ function createArchitecturalFacadePbr(opts: {
   };
 }
 
-/**
- * 真实深灰黑级配沥青机动车道 PBR 贴图（明确区分市政主路、校内车行主路、交叉口转角与绿道）
- */
 function createAsphaltRoadMaps(mode: 'arterial' | 'campus' | 'plain' | 'greenway' | 'parking'): {
   map: THREE.CanvasTexture;
   normalMap: THREE.CanvasTexture;
@@ -895,8 +995,8 @@ function createAsphaltRoadMaps(mode: 'arterial' | 'campus' | 'plain' | 'greenway
     mode === 'greenway'
       ? '#883c32'
       : mode === 'campus' || mode === 'parking'
-        ? '#2c3139'
-        : '#23272e';
+        ? '#292e36'
+        : '#1f232a';
   ctx.fillStyle = baseColor;
   ctx.fillRect(0, 0, w, h);
 
@@ -913,7 +1013,7 @@ function createAsphaltRoadMaps(mode: 'arterial' | 'campus' | 'plain' | 'greenway
       const delta = Math.floor(Math.random() * 24) - 12;
       ctx.fillStyle = `rgb(${136 + delta},${60 + Math.floor(delta * 0.5)},${50 + Math.floor(delta * 0.5)})`;
     } else {
-      const v = (mode === 'campus' || mode === 'parking' ? 35 : 27) + Math.floor(Math.random() * 24);
+      const v = (mode === 'campus' || mode === 'parking' ? 33 : 24) + Math.floor(Math.random() * 22);
       ctx.fillStyle = `rgb(${v},${v + 2},${v + 5})`;
     }
     ctx.fillRect(gx, gy, 2, 2);
@@ -949,37 +1049,37 @@ function createAsphaltRoadMaps(mode: 'arterial' | 'campus' | 'plain' | 'greenway
     ctx.lineTo(w, h - 18);
     ctx.stroke();
   } else if (mode !== 'plain') {
-    ctx.fillStyle = 'rgba(12, 15, 19, 0.18)';
+    ctx.fillStyle = 'rgba(10, 13, 17, 0.22)';
     rCtx.fillStyle = '#7e7e7e';
     for (const ux of [0.24, 0.34, 0.66, 0.76]) {
       ctx.fillRect(w * ux - 14, 0, 28, h);
       rCtx.fillRect(w * ux - 14, 0, 28, h);
     }
     const leftGutter = ctx.createLinearGradient(0, 0, 30, 0);
-    leftGutter.addColorStop(0, 'rgba(10,13,16,0.38)');
+    leftGutter.addColorStop(0, 'rgba(10,13,16,0.42)');
     leftGutter.addColorStop(1, 'rgba(10,13,16,0)');
     ctx.fillStyle = leftGutter;
     ctx.fillRect(0, 0, 30, h);
 
     const rightGutter = ctx.createLinearGradient(w - 30, 0, w, 0);
     rightGutter.addColorStop(0, 'rgba(10,13,16,0)');
-    rightGutter.addColorStop(1, 'rgba(10,13,16,0.38)');
+    rightGutter.addColorStop(1, 'rgba(10,13,16,0.42)');
     ctx.fillStyle = rightGutter;
     ctx.fillRect(w - 30, 0, 30, h);
   }
 
   if (mode === 'arterial') {
-    ctx.fillStyle = 'rgba(242, 246, 250, 0.90)';
-    ctx.fillRect(18, 0, 5.5, h);
-    ctx.fillRect(w - 23.5, 0, 5.5, h);
+    ctx.fillStyle = 'rgba(244, 248, 252, 0.94)';
+    ctx.fillRect(18, 0, 6.5, h);
+    ctx.fillRect(w - 24.5, 0, 6.5, h);
 
-    ctx.fillStyle = 'rgba(232, 178, 54, 0.94)';
-    ctx.fillRect(w * 0.5 - 7.5, 0, 5, h);
-    ctx.fillRect(w * 0.5 + 2.5, 0, 5, h);
+    ctx.fillStyle = 'rgba(238, 182, 48, 0.96)';
+    ctx.fillRect(w * 0.5 - 8.5, 0, 5.5, h);
+    ctx.fillRect(w * 0.5 + 3.0, 0, 5.5, h);
 
-    ctx.strokeStyle = 'rgba(242, 246, 250, 0.80)';
-    ctx.lineWidth = 4.2;
-    ctx.setLineDash([42, 34]);
+    ctx.strokeStyle = 'rgba(244, 248, 252, 0.85)';
+    ctx.lineWidth = 4.6;
+    ctx.setLineDash([42, 32]);
     for (const lx of [w * 0.19, w * 0.34, w * 0.66, w * 0.81]) {
       ctx.beginPath();
       ctx.moveTo(lx, 0);
@@ -987,28 +1087,27 @@ function createAsphaltRoadMaps(mode: 'arterial' | 'campus' | 'plain' | 'greenway
       ctx.stroke();
     }
   } else if (mode === 'campus') {
-    // 校内主干机动车道：清晰白色路侧实线 + 红砖雨水篦收边带 + 中央黄色虚线
-    ctx.fillStyle = 'rgba(242, 246, 250, 0.88)';
-    ctx.fillRect(26, 0, 5, h);
-    ctx.fillRect(w - 31, 0, 5, h);
+    ctx.fillStyle = 'rgba(244, 248, 252, 0.92)';
+    ctx.fillRect(24, 0, 6.0, h);
+    ctx.fillRect(w - 30, 0, 6.0, h);
 
-    ctx.fillStyle = 'rgba(154, 78, 64, 0.32)';
-    ctx.fillRect(4, 0, 21, h);
-    ctx.fillRect(w - 25, 0, 21, h);
+    ctx.fillStyle = 'rgba(154, 78, 64, 0.36)';
+    ctx.fillRect(3, 0, 20, h);
+    ctx.fillRect(w - 23, 0, 20, h);
 
-    ctx.strokeStyle = 'rgba(232, 180, 58, 0.90)';
-    ctx.lineWidth = 4.8;
-    ctx.setLineDash([36, 30]);
+    ctx.strokeStyle = 'rgba(238, 184, 52, 0.94)';
+    ctx.lineWidth = 5.4;
+    ctx.setLineDash([36, 28]);
     ctx.beginPath();
     ctx.moveTo(w * 0.5, 0);
     ctx.lineTo(w * 0.5, h);
     ctx.stroke();
   } else if (mode === 'greenway') {
-    ctx.fillStyle = 'rgba(244, 246, 248, 0.86)';
-    ctx.fillRect(14, 0, 5, h);
-    ctx.fillRect(w - 19, 0, 5, h);
+    ctx.fillStyle = 'rgba(244, 246, 248, 0.88)';
+    ctx.fillRect(14, 0, 5.5, h);
+    ctx.fillRect(w - 19.5, 0, 5.5, h);
 
-    ctx.strokeStyle = 'rgba(244, 246, 248, 0.82)';
+    ctx.strokeStyle = 'rgba(244, 246, 248, 0.86)';
     ctx.lineWidth = 5;
     ctx.setLineDash([32, 28]);
     ctx.beginPath();
@@ -1040,16 +1139,16 @@ function createCrosswalkMap(): THREE.CanvasTexture {
   c.height = h;
   const ctx = c.getContext('2d')!;
 
-  ctx.fillStyle = '#292e36';
+  ctx.fillStyle = '#252a32';
   ctx.fillRect(0, 0, w, h);
 
   for (let i = 0; i < 4000; i++) {
-    const v = 32 + Math.floor(Math.random() * 20);
+    const v = 30 + Math.floor(Math.random() * 20);
     ctx.fillStyle = `rgb(${v},${v + 2},${v + 4})`;
     ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
   }
 
-  ctx.fillStyle = 'rgba(244, 248, 252, 0.92)';
+  ctx.fillStyle = 'rgba(246, 249, 252, 0.94)';
   ctx.fillRect(16, 10, w - 32, 10);
   ctx.fillRect(16, h - 20, w - 32, 10);
 
@@ -1058,7 +1157,7 @@ function createCrosswalkMap(): THREE.CanvasTexture {
   const span = w - margin * 2;
   const unit = span / (stripes * 2 - 1);
   for (let i = 0; i < stripes; i++) {
-    ctx.fillStyle = 'rgba(246, 249, 252, 0.94)';
+    ctx.fillStyle = 'rgba(248, 250, 252, 0.96)';
     ctx.fillRect(margin + i * 2 * unit, 34, unit * 1.14, h - 68);
   }
 
@@ -1069,84 +1168,54 @@ function createCrosswalkMap(): THREE.CanvasTexture {
 }
 
 /**
- * 广州大学至善湖（中心湖）写实偏蓝天空反射景观水体贴图（1024px 高清深浅层次）
- * 呼应实景照片与学生描述“碧水蓝天映照着古典的亭台楼，水波荡漾”：
- * - 湖心深水区：深邃自然宝蓝/钴蓝 (#134978 -> #1c6196)
- * - 中景开阔水面：天空反射蔚蓝 (#2574aa -> #3084b8)
- * - 近岸浅水过渡：自然清透蓝青 (#3b8eb5 -> #499ab8)，绝不发白、绝不死绿、绝非塑料纯蓝
+ * 水面清透微光波纹调制贴图（与几何体基于岸线距离的深蓝—蔚蓝—蓝青顶点颜色相乘，
+ * 无论远景鸟瞰还是近岸平视均呈现自然真实水色，绝不发白或死灰！）
  */
-function createLakeWaterDiffuseMap(): THREE.CanvasTexture {
-  const size = 1024;
+function createWaterWaveModulationMap(): THREE.CanvasTexture {
+  const size = 512;
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const ctx = c.getContext('2d')!;
 
-  const grad = ctx.createRadialGradient(
-    size * 0.48,
-    size * 0.5,
-    36,
-    size * 0.5,
-    size * 0.5,
-    size * 0.58
-  );
-  grad.addColorStop(0.0, '#134978');
-  grad.addColorStop(0.32, '#1b5f94');
-  grad.addColorStop(0.62, '#2574aa');
-  grad.addColorStop(0.86, '#3387b6');
-  grad.addColorStop(1.0, '#4497b8');
-  ctx.fillStyle = grad;
+  ctx.fillStyle = '#d4ecfc';
   ctx.fillRect(0, 0, size, size);
 
-  // 自然晴空柔和天光云影散射带与水深冷暖微变化（消除单调色块感）
-  for (let i = 0; i < 650; i++) {
+  for (let i = 0; i < 520; i++) {
     const x = Math.random() * size;
     const y = Math.random() * size;
-    const rx = 18 + Math.random() * 68;
-    const ry = 8 + Math.random() * 26;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate((Math.random() - 0.5) * 0.5);
+    const rx = 14 + Math.random() * 48;
+    const ry = 5 + Math.random() * 14;
     ctx.fillStyle =
-      i % 3 === 0
-        ? 'rgba(130, 198, 238, 0.065)'
-        : i % 3 === 1
-          ? 'rgba(14, 56, 94, 0.075)'
-          : 'rgba(54, 148, 196, 0.06)';
+      i % 2 === 0 ? 'rgba(180, 224, 250, 0.16)' : 'rgba(110, 172, 214, 0.16)';
     ctx.beginPath();
-    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y, rx, ry, 0.18, 0, Math.PI * 2);
     ctx.fill();
-    ctx.restore();
   }
 
-  // 微风细碎波光粼粼亮斑
-  for (let i = 0; i < 2400; i++) {
-    ctx.fillStyle = 'rgba(205, 236, 255, 0.09)';
-    ctx.fillRect(Math.random() * size, Math.random() * size, 3 + Math.random() * 7, 1.4);
+  for (let i = 0; i < 1600; i++) {
+    ctx.fillStyle = 'rgba(232, 247, 255, 0.16)';
+    ctx.fillRect(Math.random() * size, Math.random() * size, 4 + Math.random() * 9, 1.5);
   }
 
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(0.0095, 0.0068);
-  tex.offset.set(0.5, 0.5);
+  tex.repeat.set(1, 1);
   tex.anisotropy = 8;
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
-/**
- * 湖岸近岸浅水区水下青石与鹅卵石透底滩面贴图（增强湖边由浅入深的真实水深层次）
- */
 function createShallowLakeBedMap(): THREE.CanvasTexture {
   const size = 256;
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = '#3f86a6';
+  ctx.fillStyle = '#2d7694';
   ctx.fillRect(0, 0, size, size);
-  const tones = ['#4c92ae', '#357492', '#5b95a4', '#2e6785', '#689aa3'];
+  const tones = ['#3c86a2', '#266582', '#498b9c', '#205975', '#578e99'];
   for (let i = 0; i < 1600; i++) {
     ctx.fillStyle = tones[i % tones.length];
-    ctx.globalAlpha = 0.35;
+    ctx.globalAlpha = 0.36;
     ctx.beginPath();
     ctx.arc(Math.random() * size, Math.random() * size, 1.5 + Math.random() * 4.2, 0, Math.PI * 2);
     ctx.fill();
@@ -1154,12 +1223,12 @@ function createShallowLakeBedMap(): THREE.CanvasTexture {
   ctx.globalAlpha = 1;
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(0.18, 0.18);
+  t.repeat.set(1, 1);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 
-function createWaterNormalMap(): THREE.CanvasTexture {
+function createWaterNormalMap(repeatCount = 1): THREE.CanvasTexture {
   const size = 256;
   const c = document.createElement('canvas');
   c.width = c.height = size;
@@ -1170,11 +1239,11 @@ function createWaterNormalMap(): THREE.CanvasTexture {
     for (let x = 0; x < size; x++) {
       const u = (x / size) * Math.PI * 2;
       const v = (y / size) * Math.PI * 2;
-      const nx = Math.sin(u * 6 + Math.cos(v * 4)) * 0.5 + Math.sin(u * 15 - v * 11) * 0.28;
-      const ny = Math.cos(v * 7 + Math.sin(u * 5)) * 0.5 + Math.cos(v * 14 + u * 6) * 0.25;
+      const nx = Math.sin(u * 5 + Math.cos(v * 4)) * 0.5 + Math.sin(u * 13 - v * 9) * 0.26;
+      const ny = Math.cos(v * 6 + Math.sin(u * 5)) * 0.5 + Math.cos(v * 12 + u * 6) * 0.24;
       const i = (y * size + x) * 4;
-      img.data[i] = Math.floor((nx * 0.24 + 0.5) * 255);
-      img.data[i + 1] = Math.floor((ny * 0.24 + 0.5) * 255);
+      img.data[i] = Math.floor((nx * 0.22 + 0.5) * 255);
+      img.data[i + 1] = Math.floor((ny * 0.22 + 0.5) * 255);
       img.data[i + 2] = 255;
       img.data[i + 3] = 255;
     }
@@ -1182,7 +1251,7 @@ function createWaterNormalMap(): THREE.CanvasTexture {
   ctx.putImageData(img, 0, 0);
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(18, 18);
+  tex.repeat.set(repeatCount, repeatCount);
   return tex;
 }
 
@@ -1261,7 +1330,7 @@ function createFootballTurfMap(): THREE.CanvasTexture {
     ctx.fillStyle = i % 2 === 0 ? '#356236' : '#3f6d40';
     ctx.fillRect(0, (i * 1024) / 16, 512, 1024 / 16 + 1);
   }
-  ctx.strokeStyle = 'rgba(244,247,244,0.88)';
+  ctx.strokeStyle = 'rgba(244,247,244,0.92)';
   ctx.lineWidth = 4;
   ctx.strokeRect(24, 24, 464, 976);
   ctx.beginPath();
@@ -1273,6 +1342,8 @@ function createFootballTurfMap(): THREE.CanvasTexture {
   ctx.stroke();
   ctx.strokeRect(126, 24, 260, 118);
   ctx.strokeRect(126, 882, 260, 118);
+  ctx.strokeRect(184, 24, 144, 44);
+  ctx.strokeRect(184, 956, 144, 44);
 
   const t = new THREE.CanvasTexture(c);
   t.anisotropy = 8;
@@ -1288,7 +1359,7 @@ function createCourtMap(): THREE.CanvasTexture {
   ctx.fillRect(0, 0, 256, 256);
   ctx.fillStyle = '#366351';
   ctx.fillRect(18, 18, 220, 220);
-  ctx.strokeStyle = 'rgba(245,248,250,0.88)';
+  ctx.strokeStyle = 'rgba(245,248,250,0.90)';
   ctx.lineWidth = 3;
   ctx.strokeRect(22, 22, 212, 212);
   ctx.beginPath();
@@ -1298,6 +1369,8 @@ function createCourtMap(): THREE.CanvasTexture {
   ctx.beginPath();
   ctx.arc(128, 128, 26, 0, Math.PI * 2);
   ctx.stroke();
+  ctx.strokeRect(92, 22, 72, 48);
+  ctx.strokeRect(92, 186, 72, 48);
   const t = new THREE.CanvasTexture(c);
   t.anisotropy = 4;
   t.colorSpace = THREE.SRGBColorSpace;
@@ -1409,7 +1482,6 @@ export function getCampusRoadSignMaterial(
   ctx.fillRect(0, 0, 512, 158);
   ctx.fillStyle = '#f2efe9';
   ctx.fillRect(0, 158, 512, 98);
-
   ctx.fillStyle = '#8b2635';
   ctx.fillRect(0, 152, 512, 8);
 
@@ -1452,12 +1524,14 @@ export function createPbrMaterialLibrary(): PbrMaterialLibrary {
   const sidewalk = createCampusSidewalkMaps();
   const curb = createStonePbrMaps('#cbc4b9', 'rgba(54,52,48,0.48)', 2, 8, 1);
   const brickWalk = createCampusBrickWalkwayMaps();
+  const cementConcreteRoad = createCementConcreteRoadMaps();
 
   const graniteLightMaps = createStonePbrMaps('#cfc9be', 'rgba(78,74,68,0.28)', 6, 8, 5, '#c5bfb3');
   const graniteWarmMaps = createStonePbrMaps('#bdb4a5', 'rgba(68,62,54,0.32)', 6, 8, 4, '#b2a898');
   const terracottaMaps = createStonePbrMaps('#964b3b', 'rgba(52,24,18,0.38)', 8, 16, 4, '#884132', 4, true);
   const crimsonMaps = createStonePbrMaps('#82282a', 'rgba(44,14,16,0.36)', 6, 12, 3, '#752124', 3, true);
   const concreteMaps = createStonePbrMaps('#a7a59e', 'rgba(58,58,54,0.34)', 4, 6, 4, '#9d9b94');
+  const roofWaterproofMaps = createStonePbrMaps('#93979c', 'rgba(52,56,62,0.42)', 8, 8, 6, '#898e94');
   const metalRoofMaps = createStonePbrMaps('#c6cdd5', 'rgba(72,80,90,0.32)', 16, 4, 6, '#bcc4cd');
 
   const arterialRoad = createAsphaltRoadMaps('arterial');
@@ -1466,11 +1540,12 @@ export function createPbrMaterialLibrary(): PbrMaterialLibrary {
   const greenwayRoad = createAsphaltRoadMaps('greenway');
   const parkingRoad = createAsphaltRoadMaps('parking');
   const crosswalkTex = createCrosswalkMap();
-  const waterNorm = createWaterNormalMap();
-  const lakeNorm = waterNorm.clone();
-  lakeNorm.needsUpdate = true;
-  lakeNorm.repeat.set(12, 12);
-  const lakeDiffuse = createLakeWaterDiffuseMap();
+  const fireLaneTex = createFireLaneMarkingMap();
+
+  const riverWaterNorm = createWaterNormalMap(22);
+  const lakeWaterNorm = createWaterNormalMap(1); // 由水面几何体按 16m 世界尺度精确控制 UV
+  const streamWaterNorm = createWaterNormalMap(1);
+  const waterWaveModTex = createWaterWaveModulationMap();
   const shallowBedTex = createShallowLakeBedMap();
 
   const humPbr = createArchitecturalFacadePbr({
@@ -1488,10 +1563,10 @@ export function createPbrMaterialLibrary(): PbrMaterialLibrary {
   humPbr.emissiveMap.repeat.set(3, 1);
 
   const sciPbr = createArchitecturalFacadePbr({
-    wallHex: '#bcc5cf',
-    spandrelHex: '#94a1af',
-    pilasterHex: '#c8d0d8',
-    trimHex: '#d7dfe6',
+    wallHex: '#b8c3ce',
+    spandrelHex: '#8d9cab',
+    pilasterHex: '#c6cfd8',
+    trimHex: '#d5dde5',
     cols: 8,
     rows: 6,
     hasAcLouvers: true
@@ -1558,10 +1633,10 @@ export function createPbrMaterialLibrary(): PbrMaterialLibrary {
   dormPlumPbr.emissiveMap.repeat.set(2, 1);
 
   const adminPbr = createArchitecturalFacadePbr({
-    wallHex: '#c4c2bc',
-    spandrelHex: '#969ca4',
-    pilasterHex: '#cfcdc6',
-    trimHex: '#dcdad3',
+    wallHex: '#c2c5ca',
+    spandrelHex: '#8e96a0',
+    pilasterHex: '#ced1d6',
+    trimHex: '#dcdfe3',
     cols: 8,
     rows: 6
   });
@@ -1678,6 +1753,17 @@ export function createPbrMaterialLibrary(): PbrMaterialLibrary {
       normalScale: new THREE.Vector2(0.28, 0.28),
       roughnessMap: plainRoad.roughnessMap,
       roughness: 0.86,
+      metalness: 0.03,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1
+    }),
+    concreteRoad: new THREE.MeshStandardMaterial({
+      map: cementConcreteRoad.map,
+      normalMap: cementConcreteRoad.normalMap,
+      normalScale: new THREE.Vector2(0.34, 0.34),
+      roughnessMap: cementConcreteRoad.roughnessMap,
+      roughness: 0.84,
       metalness: 0.03
     }),
     parkingLotAsphalt: new THREE.MeshStandardMaterial({
@@ -1691,37 +1777,60 @@ export function createPbrMaterialLibrary(): PbrMaterialLibrary {
     crosswalkMarking: new THREE.MeshStandardMaterial({
       map: crosswalkTex,
       roughness: 0.82,
-      metalness: 0.03
+      metalness: 0.03,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2
+    }),
+    fireLaneMarking: new THREE.MeshStandardMaterial({
+      map: fireLaneTex,
+      roughness: 0.82,
+      metalness: 0.03,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2
     }),
     pearlRiverWater: new THREE.MeshPhysicalMaterial({
-      color: 0x1a536e,
-      normalMap: waterNorm,
-      normalScale: new THREE.Vector2(0.34, 0.34),
+      color: 0x165274,
+      normalMap: riverWaterNorm,
+      normalScale: new THREE.Vector2(0.32, 0.32),
       roughness: 0.18,
-      metalness: 0.08,
-      reflectivity: 0.68,
-      clearcoat: 0.36,
-      clearcoatRoughness: 0.2,
+      metalness: 0.06,
+      reflectivity: 0.65,
+      clearcoat: 0.28,
+      clearcoatRoughness: 0.22,
       envMapIntensity: 0.45
     }),
     lakeWater: new THREE.MeshPhysicalMaterial({
-      map: lakeDiffuse,
-      color: 0xe6f4ff,
-      normalMap: lakeNorm,
-      normalScale: new THREE.Vector2(0.28, 0.28),
-      roughness: 0.14,
-      metalness: 0.06,
-      reflectivity: 0.74,
-      clearcoat: 0.44,
-      clearcoatRoughness: 0.15,
-      envMapIntensity: 0.48
+      map: waterWaveModTex,
+      vertexColors: true,
+      color: 0xffffff,
+      normalMap: lakeWaterNorm,
+      normalScale: new THREE.Vector2(0.24, 0.24),
+      roughness: 0.17,
+      metalness: 0.05,
+      reflectivity: 0.66,
+      clearcoat: 0.28,
+      clearcoatRoughness: 0.2,
+      envMapIntensity: 0.52
+    }),
+    streamWater: new THREE.MeshPhysicalMaterial({
+      map: waterWaveModTex,
+      vertexColors: true,
+      color: 0xffffff,
+      normalMap: streamWaterNorm,
+      normalScale: new THREE.Vector2(0.26, 0.26),
+      roughness: 0.19,
+      metalness: 0.04,
+      reflectivity: 0.64,
+      clearcoat: 0.26,
+      clearcoatRoughness: 0.2,
+      envMapIntensity: 0.5
     }),
     lakeShallowBed: new THREE.MeshStandardMaterial({
       map: shallowBedTex,
-      roughness: 0.65,
-      metalness: 0.04,
-      transparent: true,
-      opacity: 0.82
+      roughness: 0.72,
+      metalness: 0.03
     }),
 
     graniteLight: new THREE.MeshStandardMaterial({
@@ -1764,6 +1873,14 @@ export function createPbrMaterialLibrary(): PbrMaterialLibrary {
       roughness: 0.86,
       metalness: 0.04
     }),
+    roofWaterproofConcrete: new THREE.MeshStandardMaterial({
+      map: roofWaterproofMaps.map,
+      normalMap: roofWaterproofMaps.normalMap,
+      normalScale: new THREE.Vector2(0.32, 0.32),
+      roughnessMap: roofWaterproofMaps.roughnessMap,
+      roughness: 0.86,
+      metalness: 0.04
+    }),
     titaniumSilverRoof: new THREE.MeshStandardMaterial({
       map: metalRoofMaps.map,
       normalMap: metalRoofMaps.normalMap,
@@ -1782,10 +1899,10 @@ export function createPbrMaterialLibrary(): PbrMaterialLibrary {
       map: grass.map,
       roughness: 0.92,
       metalness: 0.0,
-      color: 0xdce8d5
+      color: 0xd0e2c8
     }),
     hedgeFoliage: new THREE.MeshStandardMaterial({
-      color: 0x2e5028,
+      color: 0x2b4d25,
       normalMap: grass.normalMap,
       normalScale: new THREE.Vector2(0.45, 0.45),
       roughness: 0.9,
@@ -1814,22 +1931,22 @@ export function createPbrMaterialLibrary(): PbrMaterialLibrary {
     curtainGlassCoated: new THREE.MeshPhysicalMaterial({
       map: createCurtainWallMap(),
       color: 0x8da8ba,
-      roughness: 0.12,
-      metalness: 0.22,
-      reflectivity: 0.88,
-      clearcoat: 0.85,
-      clearcoatRoughness: 0.1,
-      envMapIntensity: 0.72,
+      roughness: 0.14,
+      metalness: 0.2,
+      reflectivity: 0.84,
+      clearcoat: 0.75,
+      clearcoatRoughness: 0.12,
+      envMapIntensity: 0.68,
       emissive: new THREE.Color(0x1b3244),
       emissiveIntensity: 0.05
     }),
     balconyGlass: new THREE.MeshPhysicalMaterial({
       color: 0x8fa8b8,
-      roughness: 0.16,
-      metalness: 0.18,
+      roughness: 0.18,
+      metalness: 0.16,
       transparent: true,
       opacity: 0.68,
-      envMapIntensity: 0.55
+      envMapIntensity: 0.52
     }),
     lobbyWarmGlass: new THREE.MeshStandardMaterial({
       color: 0xd4c5ae,
@@ -1846,15 +1963,15 @@ export function createPbrMaterialLibrary(): PbrMaterialLibrary {
       metalness: 0.18
     }),
 
-    trackSyntheticRed: new THREE.MeshStandardMaterial({ color: 0x944034, roughness: 0.84, metalness: 0.02 }),
+    trackSyntheticRed: new THREE.MeshStandardMaterial({ color: 0x964034, roughness: 0.84, metalness: 0.02 }),
     footballTurf: new THREE.MeshStandardMaterial({ map: createFootballTurfMap(), roughness: 0.9, metalness: 0.0 }),
     basketballCourt: new THREE.MeshStandardMaterial({ map: createCourtMap(), roughness: 0.84, metalness: 0.02 }),
     swimmingPoolWater: new THREE.MeshPhysicalMaterial({
-      color: 0x217a96,
-      normalMap: lakeNorm,
-      roughness: 0.12,
+      color: 0x1e7898,
+      normalMap: riverWaterNorm,
+      roughness: 0.14,
       metalness: 0.05,
-      clearcoat: 0.65,
+      clearcoat: 0.45,
       envMapIntensity: 0.48
     }),
     teakTimber: new THREE.MeshStandardMaterial({ color: 0x725136, roughness: 0.82, metalness: 0.02 }),
@@ -1869,9 +1986,11 @@ export function createPbrMaterialLibrary(): PbrMaterialLibrary {
       lib.asphaltArterial.roughness = THREE.MathUtils.lerp(0.85, 0.22, w);
       lib.asphaltCampus.roughness = THREE.MathUtils.lerp(0.87, 0.24, w);
       lib.asphaltPlain.roughness = THREE.MathUtils.lerp(0.86, 0.23, w);
+      lib.concreteRoad.roughness = THREE.MathUtils.lerp(0.84, 0.26, w);
       lib.parkingLotAsphalt.roughness = THREE.MathUtils.lerp(0.86, 0.23, w);
       lib.greenwayRedAsphalt.roughness = THREE.MathUtils.lerp(0.84, 0.24, w);
       lib.crosswalkMarking.roughness = THREE.MathUtils.lerp(0.82, 0.25, w);
+      lib.fireLaneMarking.roughness = THREE.MathUtils.lerp(0.82, 0.25, w);
       lib.granitePlaza.roughness = THREE.MathUtils.lerp(0.78, 0.2, w);
       lib.plazaInlayGranite.roughness = THREE.MathUtils.lerp(0.75, 0.2, w);
       lib.warmSandstonePlaza.roughness = THREE.MathUtils.lerp(0.77, 0.22, w);
@@ -1884,6 +2003,7 @@ export function createPbrMaterialLibrary(): PbrMaterialLibrary {
       lib.asphaltArterial.color.setScalar(darken);
       lib.asphaltCampus.color.setScalar(darken);
       lib.asphaltPlain.color.setScalar(darken);
+      lib.concreteRoad.color.setScalar(THREE.MathUtils.lerp(1.0, 0.8, w));
       lib.parkingLotAsphalt.color.setScalar(darken);
       lib.greenwayRedAsphalt.color.setScalar(THREE.MathUtils.lerp(1.0, 0.8, w));
       lib.brickWalkway.color.setScalar(THREE.MathUtils.lerp(1.0, 0.82, w));

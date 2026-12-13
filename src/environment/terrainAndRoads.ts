@@ -3,6 +3,7 @@ import { BUILDING_MAP, BUILDING_REGISTRY, TEACHING_AXIS_ANGLE } from '../data/bu
 import {
   CAMPUS_BUS_STOPS,
   CAMPUS_CROSSWALKS,
+  CAMPUS_FIRE_LANES,
   CAMPUS_ROAD_SIGNS,
   CAMPUS_ROADS,
   CAMPUS_SPEED_BUMPS,
@@ -35,11 +36,46 @@ export interface MovingTraffic {
   laneOffset: number;
 }
 
-interface SampledCarriageway {
+export interface SampledCarriageway {
   id: string;
   halfWidth: number;
   samples: Array<[number, number]>;
 }
+
+/**
+ * 合益围涌 1390m 真实水系主干坐标（与 public/geo/waterways.geojson 严格同源，供植被避让与小地图共用）
+ */
+export const HEYIWEI_UPSTREAM_PTS: Array<[number, number]> = [
+  [555, -422],
+  [492, -382],
+  [442, -342],
+  [405, -304],
+  [384, -272], // 菊二宿舍与菊苑饭堂正后方，东岸正对兰苑1栋/2栋！
+  [374, -228],
+  [348, -184],
+  [295, -162],
+  [215, -152],
+  [124, -142],
+  [38, -136]
+];
+
+export const HEYIWEI_TEACHING_INLET_PTS: Array<[number, number]> = [
+  [-32, -136],
+  [-78, -136],
+  [-112, -134],
+  [-117.6, -120.5]
+];
+
+export const HEYIWEI_WEST_OUTFALL_PTS: Array<[number, number]> = [
+  [-138, -8],
+  [-164, -10],
+  [-218, -28],
+  [-272, -48],
+  [-332, -64],
+  [-402, -64],
+  [-482, -66],
+  [-518, -68]
+];
 
 function distToPolylineSamples(px: number, pz: number, samples: Array<[number, number]>): number {
   let bestSq = Infinity;
@@ -62,6 +98,188 @@ function distToPolylineSamples(px: number, pz: number, samples: Array<[number, n
   return Math.sqrt(bestSq);
 }
 
+/**
+ * 对任意非凸多边形（如 21 湾至善湖）进行自适应三角形长边细分，并按顶点到真实岸线的欧氏距离写入
+ * “近岸浅水蓝青 (#348ba6) -> 中水天空蔚蓝 (#1d689c) -> 湖心深邃宝蓝 (#0e4372)” 顶点颜色与 16m 世界尺度水波 UV！
+ */
+function createShoreGradatedLakeWaterGeometry(
+  innerPts2D: Array<THREE.Vector2>,
+  shorePtsXZ: Array<[number, number]>,
+  worldOriginX: number,
+  worldOriginZ: number,
+  maxEdgeMeters = 5.6
+): THREE.BufferGeometry {
+  const shape = new THREE.Shape(innerPts2D);
+  shape.closePath();
+  const baseGeo = new THREE.ShapeGeometry(shape, 48);
+  baseGeo.rotateX(-Math.PI / 2);
+
+  const nonIdx = baseGeo.index ? baseGeo.toNonIndexed() : baseGeo;
+  const srcPos = nonIdx.attributes.position;
+  let tris: Array<[number, number, number, number, number, number]> = [];
+  for (let i = 0; i < srcPos.count; i += 3) {
+    tris.push([
+      srcPos.getX(i), srcPos.getZ(i),
+      srcPos.getX(i + 1), srcPos.getZ(i + 1),
+      srcPos.getX(i + 2), srcPos.getZ(i + 2)
+    ]);
+  }
+  baseGeo.dispose();
+  if (nonIdx !== baseGeo) nonIdx.dispose();
+
+  // 5 轮最长边二分细分，为湖心与各水湾生成均匀内部顶点，使岸线水深渐变完全贴合非规则湖岸！
+  const maxSq = maxEdgeMeters * maxEdgeMeters;
+  for (let pass = 0; pass < 5; pass++) {
+    const nextTris: Array<[number, number, number, number, number, number]> = [];
+    let splitAny = false;
+    for (const tri of tris) {
+      const [ax, az, bx, bz, cx, cz] = tri;
+      const dab = (ax - bx) * (ax - bx) + (az - bz) * (az - bz);
+      const dbc = (bx - cx) * (bx - cx) + (bz - cz) * (bz - cz);
+      const dca = (cx - ax) * (cx - ax) + (cz - az) * (cz - az);
+      if (dab >= dbc && dab >= dca && dab > maxSq) {
+        const mx = (ax + bx) * 0.5;
+        const mz = (az + bz) * 0.5;
+        nextTris.push([ax, az, mx, mz, cx, cz], [mx, mz, bx, bz, cx, cz]);
+        splitAny = true;
+      } else if (dbc >= dab && dbc >= dca && dbc > maxSq) {
+        const mx = (bx + cx) * 0.5;
+        const mz = (bz + cz) * 0.5;
+        nextTris.push([bx, bz, mx, mz, ax, az], [mx, mz, cx, cz, ax, az]);
+        splitAny = true;
+      } else if (dca > maxSq) {
+        const mx = (cx + ax) * 0.5;
+        const mz = (cz + az) * 0.5;
+        nextTris.push([cx, cz, mx, mz, bx, bz], [mx, mz, ax, az, bx, bz]);
+        splitAny = true;
+      } else {
+        nextTris.push(tri);
+      }
+    }
+    tris = nextTris;
+    if (!splitAny) break;
+  }
+
+  const vCount = tris.length * 3;
+  const positions = new Float32Array(vCount * 3);
+  const normals = new Float32Array(vCount * 3);
+  const uvs = new Float32Array(vCount * 2);
+  const colors = new Float32Array(vCount * 3);
+
+  const cShallow = new THREE.Color(0x338ca8); // 近岸清透浅水蓝绿
+  const cMidShallow = new THREE.Color(0x2174a8); // 晴空反射蔚蓝
+  const cMidDeep = new THREE.Color(0x165a90); // 湖中深蔚蓝
+  const cDeep = new THREE.Color(0x0d4270); // 湖心深邃宝蓝
+  const tmp = new THREE.Color();
+
+  let ptr = 0;
+  for (const [ax, az, bx, bz, cx, cz] of tris) {
+    for (const [vx, vz] of [
+      [ax, az],
+      [bx, bz],
+      [cx, cz]
+    ]) {
+      const d = distToPolylineSamples(vx, vz, shorePtsXZ);
+      if (d < 3.2) {
+        tmp.lerpColors(cShallow, cMidShallow, d / 3.2);
+      } else if (d < 9.5) {
+        tmp.lerpColors(cMidShallow, cMidDeep, (d - 3.2) / 6.3);
+      } else {
+        tmp.lerpColors(cMidDeep, cDeep, Math.min(1, (d - 9.5) / 10.0));
+      }
+
+      positions[ptr * 3] = vx;
+      positions[ptr * 3 + 1] = 0;
+      positions[ptr * 3 + 2] = vz;
+
+      normals[ptr * 3] = 0;
+      normals[ptr * 3 + 1] = 1;
+      normals[ptr * 3 + 2] = 0;
+
+      uvs[ptr * 2] = (worldOriginX + vx) / 16.0;
+      uvs[ptr * 2 + 1] = (worldOriginZ + vz) / 16.0;
+
+      colors[ptr * 3] = tmp.r;
+      colors[ptr * 3 + 1] = tmp.g;
+      colors[ptr * 3 + 2] = tmp.b;
+      ptr++;
+    }
+  }
+
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  out.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  out.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  return out;
+}
+
+/**
+ * 构建横向 5 节点岸浅中深的连续弯曲河涌水体网格（用于合益围涌全线，两岸浅蓝青平滑过渡到河心蔚蓝深水！）
+ */
+function createStreamWaterRibbonGeometry(
+  pts2d: Array<[number, number]>,
+  waterWidth: number,
+  yWater: number
+): { geo: THREE.BufferGeometry; curve: THREE.CatmullRomCurve3 } {
+  const curve = new THREE.CatmullRomCurve3(
+    pts2d.map(([x, z]) => new THREE.Vector3(x, 0, z)),
+    false,
+    'catmullrom',
+    0.26
+  );
+  const totalLen = curve.getLength();
+  const divs = Math.max(24, Math.ceil(totalLen / 3.5));
+
+  const offsets = [-0.5, -0.28, 0.0, 0.28, 0.5];
+  const colBank = new THREE.Color(0x368da6);
+  const colMid = new THREE.Color(0x2173a4);
+  const colCenter = new THREE.Color(0x135386);
+  const stripColors = [colBank, colMid, colCenter, colMid, colBank];
+
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const colors: number[] = [];
+  const indices: number[] = [];
+
+  for (let i = 0; i <= divs; i++) {
+    const u = i / divs;
+    const pt = curve.getPoint(u);
+    const tan = curve.getTangent(u).setY(0).normalize();
+    const nx = -tan.z;
+    const nz = tan.x;
+
+    for (let j = 0; j < 5; j++) {
+      const off = offsets[j] * waterWidth;
+      const vx = pt.x + nx * off;
+      const vz = pt.z + nz * off;
+      positions.push(vx, yWater, vz);
+      normals.push(0, 1, 0);
+      uvs.push(vx / 12.0, vz / 12.0);
+      const c = stripColors[j];
+      colors.push(c.r, c.g, c.b);
+    }
+
+    if (i < divs) {
+      const rowA = i * 5;
+      const rowB = (i + 1) * 5;
+      for (let j = 0; j < 4; j++) {
+        indices.push(rowA + j, rowA + j + 1, rowB + j);
+        indices.push(rowA + j + 1, rowB + j + 1, rowB + j);
+      }
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geo.setIndex(indices);
+  return { geo, curve };
+}
+
 function createExtrudedRibbonGeometry(opts: {
   pts2d: Array<[number, number]>;
   width: number;
@@ -77,7 +295,7 @@ function createExtrudedRibbonGeometry(opts: {
     pts2d,
     width,
     yTop,
-    yBottom = 0.0,
+    yBottom = -0.02,
     lateralOffset = 0,
     isSmooth = true,
     uvTileLength,
@@ -93,7 +311,7 @@ function createExtrudedRibbonGeometry(opts: {
     isSmooth ? 0.28 : 0.02
   );
   const totalLen = curve.getLength();
-  const divisions = Math.max(16, Math.ceil(totalLen / 4.2));
+  const divisions = Math.max(16, Math.ceil(totalLen / 4.0));
 
   const positions: number[] = [];
   const normals: number[] = [];
@@ -135,7 +353,7 @@ function createExtrudedRibbonGeometry(opts: {
         if (other.id === selfRoadId) continue;
         const dMid = distToPolylineSamples(cx, cz, other.samples);
         if (dMid < other.halfWidth + width * 0.55 + 0.5) {
-          localY = 0.065;
+          localY = 0.08;
           break;
         }
       }
@@ -195,9 +413,6 @@ function createExtrudedRibbonGeometry(opts: {
   return { geo, curve, samples };
 }
 
-/**
- * 构建带路缘石包边的硬质铺地广场板块（自动平铺 UV，确保不同大小广场砖格比例真实一致）
- */
 function addTiledPavingZone(
   parent: THREE.Object3D,
   x: number,
@@ -211,11 +426,12 @@ function addTiledPavingZone(
   tileMeters = 11
 ): THREE.Mesh {
   if (curbMat) {
+    const curbH = yTop + 0.02;
     const curb = new THREE.Mesh(
-      new THREE.BoxGeometry(w + 0.75, Math.max(0.05, yTop * 0.92), d + 0.75),
+      new THREE.BoxGeometry(w + 0.75, Math.max(0.05, curbH * 0.94), d + 0.75),
       curbMat
     );
-    curb.position.set(x, yTop * 0.46, z);
+    curb.position.set(x, yTop - curbH * 0.5, z);
     curb.rotation.y = rotY;
     curb.receiveShadow = true;
     parent.add(curb);
@@ -254,9 +470,6 @@ function addTiledPavingZone(
   return mesh;
 }
 
-/**
- * 构建带花岗岩坐凳沿口的修剪草坪/绿篱花坛岛（让草地精准出现在围合绿化池内，与硬质铺地形成清晰层次）
- */
 function addCurbedGreenBed(
   parent: THREE.Object3D,
   x: number,
@@ -271,21 +484,21 @@ function addCurbedGreenBed(
   g.position.set(x, 0, z);
   g.rotation.y = rotY;
 
-  const rim = new THREE.Mesh(new THREE.BoxGeometry(w, 0.28, d), pbr.graniteWarm);
-  rim.position.y = 0.14;
+  const rim = new THREE.Mesh(new THREE.BoxGeometry(w, 0.3, d), pbr.graniteWarm);
+  rim.position.y = 0.15;
   rim.castShadow = true;
   rim.receiveShadow = true;
   g.add(rim);
 
-  const turf = new THREE.Mesh(new THREE.BoxGeometry(w - 0.85, 0.33, d - 0.85), pbr.roofGardenLawn);
-  turf.position.y = 0.17;
+  const turf = new THREE.Mesh(new THREE.BoxGeometry(w - 0.85, 0.34, d - 0.85), pbr.roofGardenLawn);
+  turf.position.y = 0.18;
   turf.receiveShadow = true;
   g.add(turf);
 
   if (withPerimeterHedge && w >= 5 && d >= 5) {
     for (const sz of [-(d * 0.5 - 0.85), d * 0.5 - 0.85]) {
       const h = new THREE.Mesh(new THREE.BoxGeometry(w - 1.5, 0.52, 0.85), pbr.hedgeFoliage);
-      h.position.set(0, 0.44, sz);
+      h.position.set(0, 0.45, sz);
       h.castShadow = true;
       g.add(h);
     }
@@ -430,8 +643,8 @@ function buildHemcBusStopShelter(
   pbr: PbrMaterialLibrary
 ): THREE.Group {
   const g = new THREE.Group();
-  const platform = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.18, 2.8), pbr.sidewalkTile);
-  platform.position.y = 0.09;
+  const platform = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.2, 2.8), pbr.sidewalkTile);
+  platform.position.y = 0.1;
   platform.receiveShadow = true;
   g.add(platform);
 
@@ -491,8 +704,8 @@ function buildSurfaceParkingLot(
   g.position.set(x, 0, z);
   g.rotation.y = rotY;
 
-  const curb = new THREE.Mesh(new THREE.BoxGeometry(lotW + 1.2, 0.14, lotD + 1.2), pbr.curbGranite);
-  curb.position.y = 0.07;
+  const curb = new THREE.Mesh(new THREE.BoxGeometry(lotW + 1.2, 0.16, lotD + 1.2), pbr.curbGranite);
+  curb.position.y = 0.08;
   curb.receiveShadow = true;
   g.add(curb);
 
@@ -502,7 +715,7 @@ function buildSurfaceParkingLot(
   padMat.map.repeat.set(Math.max(1, Math.round(lotW / 16)), 1);
   const pad = new THREE.Mesh(new THREE.PlaneGeometry(lotW, lotD), padMat);
   pad.rotation.x = -Math.PI / 2;
-  pad.position.y = 0.148;
+  pad.position.y = 0.168;
   pad.receiveShadow = true;
   g.add(pad);
 
@@ -529,12 +742,12 @@ function buildSurfaceParkingLot(
     const hash = (i * 7 + carPattern[i % carPattern.length]) % 5;
     if (hash < 3) {
       const car1 = createLowSatVehicle(carColors[(i + hash) % carColors.length], 'car', pbr);
-      car1.position.set(-lotW * 0.5 + 1.8 + i * 3.1, 0.15, -lotD * 0.28);
+      car1.position.set(-lotW * 0.5 + 1.8 + i * 3.1, 0.17, -lotD * 0.28);
       g.add(car1);
     }
     if ((hash + i) % 3 !== 0) {
       const car2 = createLowSatVehicle(carColors[(i * 2 + 1) % carColors.length], 'car', pbr);
-      car2.position.set(-lotW * 0.5 + 1.8 + i * 3.1, 0.15, lotD * 0.28);
+      car2.position.set(-lotW * 0.5 + 1.8 + i * 3.1, 0.17, lotD * 0.28);
       car2.rotation.y = Math.PI;
       g.add(car2);
     }
@@ -543,9 +756,6 @@ function buildSurfaceParkingLot(
   return g;
 }
 
-/**
- * 构建广州大学党建红色文化长廊（Wikimedia Commons 20251018 实景核验，连接《地球上的红飘带》雕塑与图书馆南广场）
- */
 function buildRedCultureGallery(pbr: PbrMaterialLibrary): THREE.Group {
   const g = new THREE.Group();
   const galleryPts: Array<[number, number, number]> = [
@@ -557,7 +767,7 @@ function buildRedCultureGallery(pbr: PbrMaterialLibrary): THREE.Group {
   ];
   for (const [gx, gz, rot] of galleryPts) {
     const bay = new THREE.Group();
-    bay.position.set(gx, 0.1, gz);
+    bay.position.set(gx, 0.12, gz);
     bay.rotation.y = rot;
 
     const plinth = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.18, 16.5), pbr.graniteWarm);
@@ -595,11 +805,7 @@ function buildRedCultureGallery(pbr: PbrMaterialLibrary): THREE.Group {
 }
 
 /**
- * 构建跨至善湖核心人文景观桥 —— 【博雅桥】
- * 严格依据官方资料还原：
- * 1. 从图书馆西岸书香广场 (-70.5, -19.5) 跨向西岸德馨亭与理科楼区 (-127.5, -21.5)，全长 57m；
- * 2. 五跨微拱曲线桥面 + 4组双柱花岗岩分水桥墩 + 50条横向密排主梁肋（对应广大后勤处“博雅桥50条主梁更换和桥梁加固”官方记录）；
- * 3. 桥心两侧对称外挑凭栏观景平台 + 石材镶边防滑柚木桥面 + 花岗岩望柱寻杖护栏 + 6盏暖光古典庭院桥灯 + 东西桥头“博雅桥”题刻石碑。
+ * 构建跨至善湖核心人文景观桥 —— 【博雅桥】（五跨微拱 + 50条横向主梁肋 + 桥心双侧观景台 + 东西花岗岩桥头广场衔接）
  */
 function buildBoyaLakeBridge(pbr: PbrMaterialLibrary): THREE.Group {
   const bridge = new THREE.Group();
@@ -612,18 +818,16 @@ function buildBoyaLakeBridge(pbr: PbrMaterialLibrary): THREE.Group {
   const midZ = (eastZ + westZ) * 0.5;
   const dx = eastX - westX;
   const dz = eastZ - westZ;
-  const totalSpan = Math.hypot(dx, dz); // ~57.4m
+  const totalSpan = Math.hypot(dx, dz);
   const angleY = Math.atan2(dz, dx);
 
   bridge.position.set(midX, 0, midZ);
   bridge.rotation.y = -angleY;
 
   const archElevation = (uNorm: number): number => {
-    // uNorm in [0, 1], 微拱优雅弧线：两端 0.68m 平滑拱起至桥心 1.92m
     return 0.68 + 1.24 * Math.sin(Math.PI * uNorm);
   };
 
-  // 1. 四组水中双柱花岗岩分水尖桥墩与承台盖梁（五跨结构）
   for (const uPier of [0.19, 0.39, 0.61, 0.81]) {
     const px = (uPier - 0.5) * totalSpan;
     const py = archElevation(uPier);
@@ -644,7 +848,6 @@ function buildBoyaLakeBridge(pbr: PbrMaterialLibrary): THREE.Group {
     bridge.add(capBeam);
   }
 
-  // 2. 50 条横向密排主梁肋架（精准呼应后勤处“博雅桥50条主梁”真实构造！）
   for (let bIdx = 0; bIdx < 50; bIdx++) {
     const u = (bIdx + 0.5) / 50;
     const bx = (u - 0.5) * (totalSpan - 2.0);
@@ -660,7 +863,6 @@ function buildBoyaLakeBridge(pbr: PbrMaterialLibrary): THREE.Group {
     bridge.add(crossBeam);
   }
 
-  // 3. 16 段平滑微拱桥面（中央防滑柚木栈板 + 两侧浅灰花岗岩压边石带 + 纵向钢拱边梁）
   const chordCount = 16;
   for (let i = 0; i < chordCount; i++) {
     const u0 = i / chordCount;
@@ -693,7 +895,6 @@ function buildBoyaLakeBridge(pbr: PbrMaterialLibrary): THREE.Group {
       archGirder.castShadow = true;
       segG.add(archGirder);
 
-      // 两侧雕花石质/柚木复合安全护栏（跳过桥心外挑观景台开口段）
       const isViewingBay = Math.abs(um - 0.5) < 0.068;
       if (!isViewingBay) {
         const topRail = new THREE.Mesh(new THREE.BoxGeometry(chordLen, 0.11, 0.18), pbr.graniteLight);
@@ -714,7 +915,6 @@ function buildBoyaLakeBridge(pbr: PbrMaterialLibrary): THREE.Group {
     bridge.add(segG);
   }
 
-  // 4. 桥心南北双侧外挑观景凭栏平台（学子驻足赏天鹅、拍“一塔湖图”的核心打卡位！）
   const crownY = archElevation(0.5);
   for (const side of [-1, 1]) {
     const bayZ = side * 3.68;
@@ -724,7 +924,6 @@ function buildBoyaLakeBridge(pbr: PbrMaterialLibrary): THREE.Group {
     bayDeck.receiveShadow = true;
     bridge.add(bayDeck);
 
-    // 观景平台外围三面石栏杆与观景长凳
     const outerRail = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.96, 0.18), pbr.graniteLight);
     outerRail.position.set(0, crownY + 0.52, side * 4.44);
     bridge.add(outerRail);
@@ -741,7 +940,6 @@ function buildBoyaLakeBridge(pbr: PbrMaterialLibrary): THREE.Group {
     bridge.add(viewBench);
   }
 
-  // 5. 6 盏桥栏古典暖光景观灯柱
   for (const uLamp of [0.22, 0.5, 0.78]) {
     const lx = (uLamp - 0.5) * totalSpan;
     const ly = archElevation(uLamp);
@@ -760,7 +958,6 @@ function buildBoyaLakeBridge(pbr: PbrMaterialLibrary): THREE.Group {
     }
   }
 
-  // 6. 东西两岸花岗岩叠级引桥踏步 + 桥头题名石碑（镌刻“博雅桥”）
   for (const endSign of [-1, 1]) {
     const abutmentX = endSign * (totalSpan * 0.5 + 1.2);
     const abutment = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.72, 7.2), pbr.graniteWarm);
@@ -773,12 +970,11 @@ function buildBoyaLakeBridge(pbr: PbrMaterialLibrary): THREE.Group {
         new THREE.BoxGeometry(0.95, 0.18 * (3 - st), 6.4),
         pbr.graniteLight
       );
-      step.position.set(abutmentX + endSign * (1.5 + st * 0.85), 0.1 + 0.09 * (3 - st), 0);
+      step.position.set(abutmentX + endSign * (1.5 + st * 0.85), 0.12 + 0.09 * (3 - st), 0);
       step.receiveShadow = true;
       bridge.add(step);
     }
 
-    // 桥头花岗岩题名景石碑
     const stele = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.15, 0.95), pbr.graniteWarm);
     stele.position.set(abutmentX + endSign * 0.6, 1.25, 3.65);
     stele.castShadow = true;
@@ -796,23 +992,26 @@ function buildBoyaLakeBridge(pbr: PbrMaterialLibrary): THREE.Group {
 }
 
 /**
- * 构建至善湖西岸博雅桥畔独立高精景观节点 —— 【德馨亭】
- * 还原“博雅桥边、德馨亭上”：三级六角须弥座台基、六根朱红古典柱、青灰琉璃重檐六角攒尖飞檐翘角屋顶、
- * 鎏金宝顶、美人靠坐凳、亭内花岗岩石桌石凳、“德馨亭”金字牌匾，以及周边临水观景休憩平台。
+ * 构建至善湖西岸博雅桥畔独立高精景观节点 —— 【德馨亭】（含连接博雅桥西桥头的临湖石砌连廊平台）
  */
 function buildDexinPavilionNode(pbr: PbrMaterialLibrary): THREE.Group {
   const node = new THREE.Group();
   const rec = BUILDING_MAP.get('dexin-pavilion')!;
   node.position.set(rec.meterPos.x, 0, rec.meterPos.z);
 
-  // 1. 临水突出石砌观景岬角大平台（与博雅桥西桥头无缝衔接，构成桥亭一体景观院落）
+  // 1. 临水突出石砌观景岬角大平台 + 向北直连博雅桥西桥头的桥亭连台（确保桥与亭无缝衔接！）
   const terrace = new THREE.Mesh(new THREE.CylinderGeometry(10.8, 11.4, 0.56, 12), pbr.warmSandstonePlaza);
   terrace.position.y = 0.28;
   terrace.receiveShadow = true;
   node.add(terrace);
 
-  // 平台临水东侧与南侧雕花石质望柱栏杆
-  for (let i = -3; i <= 4; i++) {
+  const linkWalk = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.48, 13.5), pbr.warmSandstonePlaza);
+  linkWalk.position.set(1.8, 0.24, 9.8);
+  linkWalk.rotation.y = -0.18;
+  linkWalk.receiveShadow = true;
+  node.add(linkWalk);
+
+  for (let i = -2; i <= 4; i++) {
     const a0 = (i / 12) * Math.PI * 2;
     const a1 = ((i + 1) / 12) * Math.PI * 2;
     const x0 = Math.cos(a0) * 10.3;
@@ -831,7 +1030,6 @@ function buildDexinPavilionNode(pbr: PbrMaterialLibrary): THREE.Group {
     }
   }
 
-  // 2. 三级六角花岗岩须弥座台基 + 双向迎宾石阶
   const p1 = new THREE.Mesh(new THREE.CylinderGeometry(6.4, 6.8, 0.28, 6), pbr.graniteWarm);
   p1.position.y = 0.68;
   p1.receiveShadow = true;
@@ -841,7 +1039,6 @@ function buildDexinPavilionNode(pbr: PbrMaterialLibrary): THREE.Group {
   p2.receiveShadow = true;
   node.add(p2);
 
-  // 3. 六根朱红古典圆柱 + 汉白玉鼓形柱础 + 美人靠（鹅颈靠背木坐凳）+ 雀替挂落梁枋
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
     const cx = Math.cos(a) * 4.65;
@@ -856,8 +1053,7 @@ function buildDexinPavilionNode(pbr: PbrMaterialLibrary): THREE.Group {
     col.castShadow = true;
     node.add(col);
 
-    // 留出东侧（通向博雅桥）和北侧出入口，其余四面设古典美人靠坐凳
-    if (i !== 0 && i !== 4) {
+    if (i !== 0 && i !== 1 && i !== 4) {
       const ma = a + Math.PI / 6;
       const seat = new THREE.Mesh(new THREE.BoxGeometry(3.85, 0.14, 0.48), pbr.teakTimber);
       seat.position.set(Math.cos(ma) * 4.02, 1.54, Math.sin(ma) * 4.02);
@@ -871,7 +1067,6 @@ function buildDexinPavilionNode(pbr: PbrMaterialLibrary): THREE.Group {
       node.add(backrest);
     }
 
-    // 檐下额枋连梁
     const ma = a + Math.PI / 6;
     const lintel = new THREE.Mesh(new THREE.BoxGeometry(4.65, 0.34, 0.24), pbr.crimsonCorridor);
     lintel.position.set(Math.cos(ma) * 4.02, 4.78, Math.sin(ma) * 4.02);
@@ -879,7 +1074,6 @@ function buildDexinPavilionNode(pbr: PbrMaterialLibrary): THREE.Group {
     node.add(lintel);
   }
 
-  // 亭心圆形花岗岩石桌与 4 只石鼓凳（学子晨读畅谈细节）
   const tablePed = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 0.72, 10), pbr.graniteWarm);
   tablePed.position.y = 1.42;
   node.add(tablePed);
@@ -894,7 +1088,6 @@ function buildDexinPavilionNode(pbr: PbrMaterialLibrary): THREE.Group {
     node.add(stool);
   }
 
-  // 4. 古典青灰筒瓦重檐六角攒尖飞檐屋顶 + 六道飞檐翘角脊 + 鎏金宝顶
   const tileRoofMat = new THREE.MeshStandardMaterial({
     color: 0x333c46,
     roughness: 0.58,
@@ -911,7 +1104,6 @@ function buildDexinPavilionNode(pbr: PbrMaterialLibrary): THREE.Group {
   lowerEave.castShadow = true;
   node.add(lowerEave);
 
-  // 六角飞檐翘角戗脊
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
     const hip = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.18, 0.2), pbr.graniteWarm);
@@ -927,7 +1119,6 @@ function buildDexinPavilionNode(pbr: PbrMaterialLibrary): THREE.Group {
     node.add(upturnTip);
   }
 
-  // 上层重檐镂空矮柱脖子 + 上檐六角攒尖顶 + 鎏金葫芦宝顶
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(3.35, 3.35, 0.78, 6), pbr.crimsonCorridor);
   neck.position.y = 6.45;
   node.add(neck);
@@ -944,7 +1135,6 @@ function buildDexinPavilionNode(pbr: PbrMaterialLibrary): THREE.Group {
   finialSpire.position.y = 9.02;
   node.add(finialSpire);
 
-  // 朝向博雅桥与图书馆方向的“德馨亭”金字牌匾
   const pavPlaque = new THREE.Mesh(
     new THREE.PlaneGeometry(2.45, 0.78),
     getArchitecturalPlaqueMaterial('德 馨 亭', '惟 吾 德 馨', '#6e191c', '#f8d88c')
@@ -953,7 +1143,6 @@ function buildDexinPavilionNode(pbr: PbrMaterialLibrary): THREE.Group {
   pavPlaque.rotation.y = 1.32;
   node.add(pavPlaque);
 
-  // 5. 亭畔户外湖景石桌石凳与太湖黄蜡景石点缀
   const outTable = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.65, 12), pbr.graniteLight);
   outTable.position.set(-6.8, 0.82, 4.6);
   node.add(outTable);
@@ -971,6 +1160,343 @@ function buildDexinPavilionNode(pbr: PbrMaterialLibrary): THREE.Group {
   return node;
 }
 
+/**
+ * 构建横跨菊二宿舍/菊苑饭堂与兰苑之间合益围涌的校园拱形景观人行桥 —— 【菊兰步桥】
+ * （专门为宿舍生活区溪流设计的岭南单孔青石拱券 + 防滑木栈面 + 石望柱栏杆 + 两岸桥头平台，显著区别于博雅桥与跨街钢天桥）
+ */
+function buildJulanCreekFootbridge(pbr: PbrMaterialLibrary): THREE.Group {
+  const g = new THREE.Group();
+  g.position.set(384.0, 0, -273.5);
+  g.rotation.y = -0.05;
+
+  const span = 21.6;
+  const deckW = 4.6;
+
+  // 两岸花岗岩桥台与扇形亲水桥头小广场
+  for (const s of [-1, 1]) {
+    const plaza = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 6.0, 0.24, 16), pbr.warmSandstonePlaza);
+    plaza.position.set(s * (span * 0.5 + 1.8), 0.12, 0);
+    plaza.receiveShadow = true;
+    g.add(plaza);
+
+    const abut = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.76, deckW + 1.2), pbr.graniteWarm);
+    abut.position.set(s * (span * 0.5 - 0.5), 0.38, 0);
+    abut.castShadow = true;
+    g.add(abut);
+  }
+
+  // 单孔微拱青石拱圈 + 10 段木石结合桥面与雕花石栏杆
+  const segs = 10;
+  for (let i = 0; i < segs; i++) {
+    const u0 = i / segs;
+    const u1 = (i + 1) / segs;
+    const x0 = (u0 - 0.5) * span;
+    const x1 = (u1 - 0.5) * span;
+    const y0 = 0.58 + 0.86 * Math.sin(Math.PI * u0);
+    const y1 = 0.58 + 0.86 * Math.sin(Math.PI * u1);
+    const clen = Math.hypot(x1 - x0, y1 - y0) + 0.06;
+    const pitch = Math.atan2(y1 - y0, x1 - x0);
+
+    const seg = new THREE.Group();
+    seg.position.set((x0 + x1) * 0.5, (y0 + y1) * 0.5, 0);
+    seg.rotation.z = pitch;
+
+    const stoneArch = new THREE.Mesh(new THREE.BoxGeometry(clen, 0.32, deckW + 0.7), pbr.graniteWarm);
+    stoneArch.position.y = -0.18;
+    stoneArch.castShadow = true;
+    seg.add(stoneArch);
+
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(clen, 0.14, deckW), pbr.teakTimber);
+    deck.receiveShadow = true;
+    seg.add(deck);
+
+    for (const side of [-1, 1]) {
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(clen, 0.18, 0.38), pbr.graniteLight);
+      curb.position.set(0, 0.02, side * (deckW * 0.5 + 0.15));
+      seg.add(curb);
+
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(clen, 0.1, 0.16), pbr.graniteLight);
+      rail.position.set(0, 0.92, side * (deckW * 0.5 + 0.22));
+      seg.add(rail);
+
+      const baluster = new THREE.Mesh(new THREE.BoxGeometry(clen * 0.82, 0.48, 0.08), pbr.graniteWarm);
+      baluster.position.set(0, 0.48, side * (deckW * 0.5 + 0.22));
+      seg.add(baluster);
+
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.04, 0.22), pbr.graniteLight);
+      post.position.set(-clen * 0.48, 0.52, side * (deckW * 0.5 + 0.22));
+      seg.add(post);
+    }
+    g.add(seg);
+  }
+
+  // 四角暖光庭院灯与“菊兰桥”石刻铭牌
+  for (const sx of [-span * 0.44, span * 0.44]) {
+    for (const sz of [-(deckW * 0.5 + 0.22), deckW * 0.5 + 0.22]) {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.65, 8), pbr.structuralSteelDark);
+      pole.position.set(sx, 1.45, sz);
+      g.add(pole);
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), pbr.streetLampEmissive);
+      lamp.position.set(sx, 2.32, sz);
+      g.add(lamp);
+    }
+  }
+  const stele = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.55, 0.72), pbr.graniteWarm);
+  stele.position.set(-span * 0.5 - 0.4, 0.88, deckW * 0.5 + 0.8);
+  g.add(stele);
+  const plaque = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.58, 1.15),
+    getArchitecturalPlaqueMaterial('菊兰步桥', 'HEYIWEI CREEK', '#274c5e', '#f8fafc')
+  );
+  plaque.position.set(-span * 0.5 - 0.62, 0.95, deckW * 0.5 + 0.8);
+  plaque.rotation.y = -Math.PI * 0.5;
+  g.add(plaque);
+
+  return g;
+}
+
+/**
+ * 构建校道跨越合益围涌的实体车行石梁桥（带两侧平滑沥青引坡、混凝土梁体、人行道与石护栏，让道路真实跨过河涌而非没入水中！）
+ */
+function buildRoadOverStreamBridge(
+  x: number,
+  z: number,
+  rotY: number,
+  bridgeSpan: number,
+  roadW: number,
+  pbr: PbrMaterialLibrary
+): THREE.Group {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  g.rotation.y = rotY;
+
+  const deckY = 0.72;
+  const totalW = roadW + 4.4;
+
+  // 主桥板、深灰沥青车行面、两侧人行步砖与花岗岩栏杆
+  const girder = new THREE.Mesh(new THREE.BoxGeometry(totalW, 0.34, bridgeSpan), pbr.rawConcrete);
+  girder.position.y = deckY - 0.18;
+  girder.castShadow = true;
+  g.add(girder);
+
+  const asphaltTop = new THREE.Mesh(new THREE.BoxGeometry(roadW, 0.08, bridgeSpan + 0.4), pbr.asphaltCampus);
+  asphaltTop.position.y = deckY + 0.02;
+  asphaltTop.receiveShadow = true;
+  g.add(asphaltTop);
+
+  for (const side of [-1, 1]) {
+    const sw = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.14, bridgeSpan + 0.4), pbr.sidewalkTile);
+    sw.position.set(side * (roadW * 0.5 + 1.05), deckY + 0.06, 0);
+    sw.receiveShadow = true;
+    g.add(sw);
+
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.92, bridgeSpan + 0.6), pbr.graniteLight);
+    rail.position.set(side * (totalW * 0.5 - 0.14), deckY + 0.56, 0);
+    rail.castShadow = true;
+    g.add(rail);
+  }
+
+  // 南北（前后）各 8.5m 平滑斜坡引道，与地面 0.14m 沥青道路无缝顺接
+  const rampLen = 8.5;
+  const pitch = Math.atan2(deckY - 0.14, rampLen);
+  const hyp = Math.hypot(rampLen, deckY - 0.14);
+  for (const endZ of [-1, 1]) {
+    const ramp = new THREE.Mesh(new THREE.BoxGeometry(roadW, 0.12, hyp), pbr.asphaltCampus);
+    ramp.position.set(0, (deckY + 0.14) * 0.5, endZ * (bridgeSpan * 0.5 + rampLen * 0.48));
+    ramp.rotation.x = endZ * pitch;
+    ramp.receiveShadow = true;
+    g.add(ramp);
+
+    for (const side of [-1, 1]) {
+      const swRamp = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.16, hyp), pbr.sidewalkTile);
+      swRamp.position.set(
+        side * (roadW * 0.5 + 1.05),
+        (deckY + 0.18) * 0.5,
+        endZ * (bridgeSpan * 0.5 + rampLen * 0.48)
+      );
+      swRamp.rotation.x = endZ * pitch;
+      g.add(swRamp);
+    }
+  }
+
+  return g;
+}
+
+/**
+ * 构建 1390 米【合益围涌】全流域连续生态水系（生活区星光下道—菊苑菊二与兰苑间小溪—菊苑饭堂/商中北—中环箱涵—至善湖—西出水口—珠江）
+ */
+function buildHeyiweiCompleteWaterwaySystem(
+  root: THREE.Group,
+  pbr: PbrMaterialLibrary,
+  pickables: THREE.Object3D[],
+  collisions?: CollisionWorld
+) {
+  const streamRoot = new THREE.Group();
+
+  const buildChannelSegment = (
+    pts: Array<[number, number]>,
+    waterW: number,
+    withRailingOnSides: boolean
+  ) => {
+    // 1. 两侧阶梯生态石砌护岸与压顶石 (yTop = 0.44m)
+    for (const side of [-1, 1]) {
+      const { geo: bankGeo, curve } = createExtrudedRibbonGeometry({
+        pts2d: pts,
+        width: 1.35,
+        yTop: 0.44,
+        yBottom: -0.02,
+        lateralOffset: side * (waterW * 0.5 + 0.62),
+        isSmooth: true,
+        uvTileLength: 5
+      });
+      const bankMesh = new THREE.Mesh(bankGeo, pbr.graniteWarm);
+      bankMesh.castShadow = true;
+      bankMesh.receiveShadow = true;
+      streamRoot.add(bankMesh);
+
+      // 沿宿舍与食堂段增设滨水安全石望柱栏杆（自动避开桥梁交叉口）
+      if (withRailingOnSides) {
+        const totalL = curve.getLength();
+        const steps = Math.floor(totalL / 6.5);
+        for (let i = 1; i < steps; i++) {
+          const u = i / steps;
+          const pt = curve.getPoint(u);
+          const tan = curve.getTangent(u).setY(0).normalize();
+          const nx = -tan.z;
+          const nz = tan.x;
+          const rx = pt.x + nx * side * (waterW * 0.5 + 0.95);
+          const rz = pt.z + nz * side * (waterW * 0.5 + 0.95);
+
+          // 跳过菊兰步桥、菊兰北桥、门诊部桥、红棉路桥与格物路桥桥头开口
+          const nearBridge =
+            Math.hypot(rx - 384, rz + 273.5) < 8.5 ||
+            Math.hypot(rx - 444, rz + 344) < 11.5 ||
+            Math.hypot(rx - 348, rz + 182) < 13.0 ||
+            Math.hypot(rx - 142, rz + 142) < 12.0 ||
+            Math.hypot(rx + 164, rz + 10) < 11.0 ||
+            Math.hypot(rx + 402, rz + 64) < 11.0 ||
+            Math.hypot(rx + 482, rz + 66) < 14.0;
+          if (nearBridge) continue;
+
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.78, 0.2), pbr.graniteLight);
+          post.position.set(rx, 0.82, rz);
+          streamRoot.add(post);
+
+          const railBar = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 6.2), pbr.graniteWarm);
+          railBar.position.set(rx + tan.x * 3.0, 1.08, rz + tan.z * 3.0);
+          railBar.rotation.y = Math.atan2(tan.x, tan.z);
+          streamRoot.add(railBar);
+        }
+      }
+    }
+
+    // 2. 水下青石鹅卵石河床底衬 (y = 0.27m)
+    const { geo: bedGeo } = createExtrudedRibbonGeometry({
+      pts2d: pts,
+      width: waterW + 0.4,
+      yTop: 0.27,
+      yBottom: -0.02,
+      isSmooth: true,
+      uvTileLength: 8
+    });
+    const bedMesh = new THREE.Mesh(bedGeo, pbr.lakeShallowBed);
+    streamRoot.add(bedMesh);
+
+    // 3. 横向 5 节点岸浅中深蔚蓝/蓝青流动溪水网格 (y = 0.335m)
+    const { geo: streamGeo, curve: waterCurve } = createStreamWaterRibbonGeometry(pts, waterW, 0.335);
+    const streamMesh = new THREE.Mesh(streamGeo, pbr.streamWater);
+    streamRoot.add(streamMesh);
+
+    // 4. 溪岸水生菖蒲簇与景石点缀
+    const reedMat = new THREE.MeshStandardMaterial({ color: 0x3d6830, roughness: 0.88 });
+    const cLen = waterCurve.getLength();
+    const plantSteps = Math.floor(cLen / 24);
+    for (let k = 1; k < plantSteps; k++) {
+      const pt = waterCurve.getPoint(k / plantSteps);
+      const tan = waterCurve.getTangent(k / plantSteps).setY(0).normalize();
+      const side = k % 2 === 0 ? 1 : -1;
+      const px = pt.x - tan.z * side * (waterW * 0.41);
+      const pz = pt.z + tan.x * side * (waterW * 0.41);
+      const reed = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.25, 6), reedMat);
+      reed.position.set(px, 0.68, pz);
+      streamRoot.add(reed);
+
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55, 0), pbr.graniteWarm);
+      rock.scale.set(1.3, 0.65, 1.0);
+      rock.position.set(px - tan.z * side * 0.35, 0.42, pz + tan.x * side * 0.35);
+      streamRoot.add(rock);
+    }
+  };
+
+  // A. 上游生活区段（星光下道 -> 菊二/菊苑饭堂与兰苑之间 -> 商中北 -> 中环东箱涵口）
+  buildChannelSegment(HEYIWEI_UPSTREAM_PTS, 10.2, true);
+  // B. 中环西涵口 -> 至善湖北进水口连接段
+  buildChannelSegment(HEYIWEI_TEACHING_INLET_PTS, 10.6, false);
+  // C. 至善湖西出水口 -> 格物路桥 -> 理学北绿廊 -> 外环西路水闸 -> 珠江段
+  buildChannelSegment(HEYIWEI_WEST_OUTFALL_PTS, 8.6, true);
+
+  // D. 中环西路东西两侧箱涵洞门（青石八字挡墙 + 拦污铁栅）与外环西路入珠江防潮水闸架
+  for (const [hx, hz, ry] of [
+    [38, -136, -Math.PI * 0.5],
+    [-32, -136, Math.PI * 0.5],
+    [554, -421, 0.65]
+  ] as Array<[number, number, number]>) {
+    const portal = new THREE.Group();
+    portal.position.set(hx, 0, hz);
+    portal.rotation.y = ry;
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(13.6, 1.35, 1.6), pbr.graniteWarm);
+    wall.position.y = 0.65;
+    portal.add(wall);
+    const archVoid = new THREE.Mesh(
+      new THREE.BoxGeometry(8.6, 0.75, 1.75),
+      new THREE.MeshStandardMaterial({ color: 0x0d1f2d, roughness: 0.9 })
+    );
+    archVoid.position.y = 0.42;
+    portal.add(archVoid);
+    streamRoot.add(portal);
+  }
+
+  // 外环西路珠江口防潮水闸龙门架
+  const sluice = new THREE.Group();
+  sluice.position.set(-496, 0, -67);
+  for (const sz of [-4.6, 4.6]) {
+    const pier = new THREE.Mesh(new THREE.BoxGeometry(1.4, 4.2, 1.2), pbr.graniteWarm);
+    pier.position.set(0, 2.1, sz);
+    pier.castShadow = true;
+    sluice.add(pier);
+  }
+  const sluiceBeam = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.85, 11.2), pbr.titaniumSilverRoof);
+  sluiceBeam.position.y = 4.45;
+  sluice.add(sluiceBeam);
+  streamRoot.add(sluice);
+
+  tagBuildingPickable(streamRoot, 'heyiwei-stream', pickables);
+  root.add(streamRoot);
+
+  // E. 挂载独立可点击的【菊兰步桥】（菊二/菊苑饭堂 ↔ 兰苑1栋 7-11）
+  const julanFootbridge = buildJulanCreekFootbridge(pbr);
+  tagBuildingPickable(julanFootbridge, 'julan-bridge', pickables);
+  root.add(julanFootbridge);
+  if (collisions) {
+    collisions.addBoxCollider(384.0, -273.5, 25.0, 5.6, -0.05, 1.48, true, 0);
+  }
+
+  // F. 挂载 5 座跨合益围涌车行石梁桥（带第一人称可通行桥面碰撞体）
+  const roadBridges: Array<[number, number, number, number, number]> = [
+    [444, -344, 0.92, 16, 10.8], // 菊兰北路石桥
+    [348, -182, 0.98, 17, 14.0], // 广大路门诊部西跨涌桥
+    [142, -142, 0.15, 16, 13.0], // 红棉路跨涌石桥
+    [-164, -10, 0.04, 15, 11.5], // 格物路跨涌石桥
+    [-402, -64, 0.05, 15, 12.5]  // 环校西路跨涌桥
+  ];
+  for (const [bx, bz, bry, bspan, brw] of roadBridges) {
+    root.add(buildRoadOverStreamBridge(bx, bz, bry, bspan, brw, pbr));
+    if (collisions) {
+      collisions.addBoxCollider(bx, bz, brw + 4.4, bspan + 15.0, bry, 0.76, true, 0);
+    }
+  }
+}
+
 export function buildTerrainWaterAndRoads(
   root: THREE.Group,
   pbr: PbrMaterialLibrary,
@@ -986,7 +1512,9 @@ export function buildTerrainWaterAndRoads(
   riverPlane.position.set(150, -1.35, 120);
   root.add(riverPlane);
 
-  // 2. 小谷围岛西南扇区非矩形楔形生态绿地基底
+  // 2. 小谷围岛西南扇区非矩形生态绿地基底
+  // 【关键底层修复】：精确计算 ExtrudeGeometry(含 bevelThickness=0.25) 旋转后的最高顶点 topY，
+  // 将陆地草坪顶面严格对齐到 y = -0.02m（低于全部广场 y=0.04~0.09m 与道路 y=0.11~0.16m），彻底消除草地吞没马路问题！
   const islandPts: Array<[number, number]> = [
     [-465, -650],
     [1180, -650],
@@ -1018,7 +1546,9 @@ export function buildTerrainWaterAndRoads(
     bevelSegments: 2
   });
   landGeo.rotateX(-Math.PI / 2);
-  landGeo.translate(0, -1.45, 0);
+  landGeo.computeBoundingBox();
+  const landMaxY = landGeo.boundingBox ? landGeo.boundingBox.max.y : 1.7;
+  landGeo.translate(0, -landMaxY - 0.02, 0);
 
   const posAttr = landGeo.attributes.position;
   const uvArr = new Float32Array(posAttr.count * 2);
@@ -1048,8 +1578,8 @@ export function buildTerrainWaterAndRoads(
   const { geo: boardwalkGeo } = createExtrudedRibbonGeometry({
     pts2d: seawallPts,
     width: 3.6,
-    yTop: 0.2,
-    yBottom: 0.0,
+    yTop: 0.22,
+    yBottom: -0.04,
     uvTileLength: 8
   });
   const boardwalk = new THREE.Mesh(boardwalkGeo, pbr.curbGranite);
@@ -1057,79 +1587,80 @@ export function buildTerrainWaterAndRoads(
   root.add(boardwalk);
 
   // =========================================================================
-  // 3. 全校分区差异化硬质铺地与院落广场系统（终结“满地统一绿色草地”！）
-  //    层级标高：组团院落铺地 y=0.055 ~ 0.072 < 主广场铺地 y=0.082 ~ 0.092 < 步道 y=0.105 < 沥青机动车道 y=0.115~0.125
+  // 3. 全校分区差异化硬质铺地与院落广场系统
+  //    严格单调高程层级：绿地草坪 y=-0.02m < 组团透水砖院落 y=0.045~0.062m < 主石材广场 y=0.078~0.095m
+  //                      < 浅灰水泥车行道 y=0.118m < 透水步道 y=0.122m < 深灰沥青机动车道 y=0.136~0.152m
   // =========================================================================
 
-  // 3.1 【重点一：图书馆前、后、左、右四向差异化地面空间】
-  // (A) 图书馆南前礼仪大广场（双色几何拼花花岗岩 + 8座对称花岗岩树阵树池）
-  addTiledPavingZone(root, 2, 52, 142, 68, TEACHING_AXIS_ANGLE, 0.086, pbr.plazaInlayGranite, pbr.curbGranite, 12);
+  // 3.1 图书馆前、后、左、右四向差异化硬质空间
+  addTiledPavingZone(root, 2, 52, 142, 68, TEACHING_AXIS_ANGLE, 0.088, pbr.plazaInlayGranite, pbr.curbGranite, 12);
   for (const sx of [-48, -32, 32, 48]) {
     for (const sz of [36, 62]) {
       addCurbedGreenBed(root, sx, sz, 4.2, 4.2, TEACHING_AXIS_ANGLE, pbr, false);
     }
   }
-  // (B) 图书馆西侧（面向至善湖与博雅桥）：书香滨水广场 + 博雅桥东桥头集散广场（暖砂岩地砖 + 叠级亲水台阶）
-  addTiledPavingZone(root, -61, -6, 24, 98, TEACHING_AXIS_ANGLE, 0.084, pbr.warmSandstonePlaza, pbr.curbGranite, 10);
-  const eastBridgeheadDisc = new THREE.Mesh(new THREE.CylinderGeometry(13.5, 14.2, 0.18, 28), pbr.warmSandstonePlaza);
-  eastBridgeheadDisc.position.set(-67.5, 0.09, -19.5);
+  addTiledPavingZone(root, -61, -6, 24, 98, TEACHING_AXIS_ANGLE, 0.086, pbr.warmSandstonePlaza, pbr.curbGranite, 10);
+  const eastBridgeheadDisc = new THREE.Mesh(new THREE.CylinderGeometry(13.5, 14.2, 0.2, 28), pbr.warmSandstonePlaza);
+  eastBridgeheadDisc.position.set(-67.5, 0.1, -19.5);
   eastBridgeheadDisc.receiveShadow = true;
   root.add(eastBridgeheadDisc);
-  // (C) 图书馆东侧与图书馆副楼（校史馆/报告厅）学术内院广场（双色透水院落砖 + 2座修剪花坛绿岛）
+
+  // 博雅桥西桥头集散石盘（无缝连接博雅桥西端、德馨亭北栈台与格物路斑马线！）
+  const westBridgeheadDisc = new THREE.Mesh(new THREE.CylinderGeometry(9.5, 10.2, 0.2, 24), pbr.warmSandstonePlaza);
+  westBridgeheadDisc.position.set(-129.8, 0.1, -21.5);
+  westBridgeheadDisc.receiveShadow = true;
+  root.add(westBridgeheadDisc);
+
   addTiledPavingZone(root, 68, 22, 46, 86, TEACHING_AXIS_ANGLE, 0.076, pbr.courtyardPaver, pbr.curbGranite, 10);
   addCurbedGreenBed(root, 63, 4, 10, 18, TEACHING_AXIS_ANGLE, pbr, true);
   addCurbedGreenBed(root, 76, -10, 9, 14, TEACHING_AXIS_ANGLE, pbr, true);
-  // (D) 图书馆北侧疏散漫步广场 + 东北商中过街天桥南桥头集散广场（浅灰花岗岩铺装）
   addTiledPavingZone(root, 6, -50, 118, 26, TEACHING_AXIS_ANGLE, 0.078, pbr.granitePlaza, pbr.curbGranite, 11);
-  addTiledPavingZone(root, 84, -14, 34, 28, -0.45, 0.084, pbr.warmSandstonePlaza, pbr.curbGranite, 9);
+  addTiledPavingZone(root, 84, -14, 34, 28, -0.45, 0.086, pbr.warmSandstonePlaza, pbr.curbGranite, 9);
 
-  // 3.2 【重点二：校训塔（钟楼）周边复合景观广场（告别孤立圆底座！）】
-  // 西接格物路、西南联孔子圣像、东接图书馆广场、北出至善湖映塔观景平台
-  addTiledPavingZone(root, -72, 62, 74, 44, TEACHING_AXIS_ANGLE, 0.075, pbr.warmSandstonePlaza, pbr.curbGranite, 10);
+  // 3.2 校训塔（钟楼）复合景观广场 + 临湖观景大平台 + 孔子圣像院落
+  addTiledPavingZone(root, -72, 62, 74, 44, TEACHING_AXIS_ANGLE, 0.076, pbr.warmSandstonePlaza, pbr.curbGranite, 10);
   addCurbedGreenBed(root, -52, 46, 14, 6.5, TEACHING_AXIS_ANGLE, pbr, true);
   addCurbedGreenBed(root, -52, 76, 14, 6.5, TEACHING_AXIS_ANGLE, pbr, true);
 
-  const towerPlazaDisc = new THREE.Mesh(new THREE.CylinderGeometry(28.5, 29.2, 0.17, 48), pbr.plazaInlayGranite);
-  towerPlazaDisc.position.set(-88, 0.085, 60.4);
+  const towerPlazaDisc = new THREE.Mesh(new THREE.CylinderGeometry(28.5, 29.2, 0.19, 48), pbr.plazaInlayGranite);
+  towerPlazaDisc.position.set(-88, 0.095, 60.4);
   towerPlazaDisc.receiveShadow = true;
   root.add(towerPlazaDisc);
   const towerOuterRing = new THREE.Mesh(new THREE.RingGeometry(24.5, 27.8, 48), pbr.terracottaCladding);
   towerOuterRing.rotation.x = -Math.PI / 2;
-  towerOuterRing.position.set(-88, 0.174, 60.4);
+  towerOuterRing.position.set(-88, 0.194, 60.4);
   root.add(towerOuterRing);
   const towerInnerRing = new THREE.Mesh(new THREE.RingGeometry(15.2, 17.0, 44), pbr.terracottaCladding);
   towerInnerRing.rotation.x = -Math.PI / 2;
-  towerInnerRing.position.set(-88, 0.176, 60.4);
+  towerInnerRing.position.set(-88, 0.196, 60.4);
   root.add(towerInnerRing);
 
-  // 校训塔北侧探入至善湖南湾的【一塔湖图临水石栏观景大平台】
-  addTiledPavingZone(root, -88, 33.5, 28, 15, TEACHING_AXIS_ANGLE, 0.095, pbr.plazaInlayGranite, pbr.curbGranite, 8);
-  // 校训塔西南【孔子圣像人文院落广场】
-  addTiledPavingZone(root, -126, 46, 36, 28, TEACHING_AXIS_ANGLE, 0.074, pbr.courtyardPaver, pbr.curbGranite, 9);
+  addTiledPavingZone(root, -88, 33.5, 28, 15, TEACHING_AXIS_ANGLE, 0.098, pbr.plazaInlayGranite, pbr.curbGranite, 8);
+  addTiledPavingZone(root, -126, 46, 36, 28, TEACHING_AXIS_ANGLE, 0.075, pbr.courtyardPaver, pbr.curbGranite, 9);
   addCurbedGreenBed(root, -138, 56, 8, 12, TEACHING_AXIS_ANGLE, pbr, true);
 
   const confuciusGroup = new THREE.Group();
   confuciusGroup.position.set(-126, 0, 42);
-  const confPad = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 7.4, 0.24, 8), pbr.plazaInlayGranite);
-  confPad.position.y = 0.12;
+  const confPad = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 7.4, 0.26, 8), pbr.plazaInlayGranite);
+  confPad.position.y = 0.13;
   confPad.receiveShadow = true;
   confuciusGroup.add(confPad);
   const confPedestal = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.2, 2.4), pbr.graniteWarm);
-  confPedestal.position.y = 1.22;
+  confPedestal.position.y = 1.24;
   confPedestal.castShadow = true;
   confuciusGroup.add(confPedestal);
   const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x3b352c, roughness: 0.42, metalness: 0.65 });
   const confBody = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 2.65, 14), bronzeMat);
-  confBody.position.y = 3.62;
+  confBody.position.y = 3.64;
   confBody.castShadow = true;
   confuciusGroup.add(confBody);
   const confHead = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 10), bronzeMat);
-  confHead.position.y = 5.18;
+  confHead.position.y = 5.2;
   confHead.castShadow = true;
   confuciusGroup.add(confHead);
   root.add(confuciusGroup);
 
-  // 3.3 中轴礼仪广场群（图书馆中心广场 + 党建红色文化长廊 + 行政东西楼广场 + 升旗迎宾广场 + 正门广场）
+  // 3.3 中轴礼仪广场群 + 党建红色文化长廊 + 正门升旗广场
   const centralSquareGroup = new THREE.Group();
   centralSquareGroup.position.set(6.2, 0, 154);
   centralSquareGroup.rotation.y = TEACHING_AXIS_ANGLE;
@@ -1141,18 +1672,17 @@ export function buildTerrainWaterAndRoads(
   }
   root.add(centralSquareGroup);
 
-  // 党建红色文化长廊景观节点（红飘带雕塑北 → 图书馆南广场东）
   root.add(buildRedCultureGallery(pbr));
 
   addTiledPavingZone(root, 11, 276, 248, 92, TEACHING_AXIS_ANGLE, 0.078, pbr.plazaInlayGranite, pbr.curbGranite, 14);
   addCurbedGreenBed(root, -42, 314, 24, 12, TEACHING_AXIS_ANGLE, pbr, true);
   addCurbedGreenBed(root, 64, 314, 24, 12, TEACHING_AXIS_ANGLE, pbr, true);
-  addTiledPavingZone(root, 22, 456, 86, 40, TEACHING_AXIS_ANGLE, 0.085, pbr.plazaInlayGranite, pbr.curbGranite, 11);
+  addTiledPavingZone(root, 22, 456, 86, 40, TEACHING_AXIS_ANGLE, 0.086, pbr.plazaInlayGranite, pbr.curbGranite, 11);
 
   const southWelcomeGroup = new THREE.Group();
   southWelcomeGroup.position.set(16.5, 0, 368);
   southWelcomeGroup.rotation.y = TEACHING_AXIS_ANGLE;
-  addTiledPavingZone(southWelcomeGroup, 0, 0, 56, 52, 0, 0.076, pbr.granitePlaza, pbr.curbGranite, 10);
+  addTiledPavingZone(southWelcomeGroup, 0, 0, 56, 52, 0, 0.078, pbr.granitePlaza, pbr.curbGranite, 10);
   const welcomeRing = new THREE.Mesh(new THREE.CylinderGeometry(16, 17, 0.36, 36), pbr.graniteWarm);
   welcomeRing.position.y = 0.18;
   welcomeRing.receiveShadow = true;
@@ -1180,7 +1710,7 @@ export function buildTerrainWaterAndRoads(
 
   const ribbonSculpt = new THREE.Group();
   ribbonSculpt.position.set(102, 0, 248);
-  addTiledPavingZone(ribbonSculpt, 0, 0, 22, 22, 0, 0.08, pbr.warmSandstonePlaza, pbr.curbGranite, 7);
+  addTiledPavingZone(ribbonSculpt, 0, 0, 22, 22, 0, 0.084, pbr.warmSandstonePlaza, pbr.curbGranite, 7);
   const sculptPlinth = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.8, 0.65, 24), pbr.graniteWarm);
   sculptPlinth.position.y = 0.32;
   ribbonSculpt.add(sculptPlinth);
@@ -1198,51 +1728,50 @@ export function buildTerrainWaterAndRoads(
   ribbonSculpt.add(redRibbon1);
   root.add(ribbonSculpt);
 
-  // 3.4 【重点三：广大商业中心（广大商中）与跨街天桥桥头全硬质商业步行街区】
-  // 天桥北落地扇形桥头广场 + 广大商业中心整街区暖砂岩铺地 + 菊苑饭堂前生活广场
-  addTiledPavingZone(root, 122, -56, 38, 34, 0.34, 0.084, pbr.warmSandstonePlaza, pbr.curbGranite, 9);
-  addTiledPavingZone(root, 232, -88, 156, 114, 0.34, 0.072, pbr.warmSandstonePlaza, pbr.curbGranite, 11);
+  // 3.4 广大商业中心（广大商中）与东西两座跨街天桥桥头全硬质广场（北缘退让合益围涌南岸生态绿带）
+  addTiledPavingZone(root, 122, -56, 38, 34, 0.34, 0.088, pbr.warmSandstonePlaza, pbr.curbGranite, 9);
+  addTiledPavingZone(root, 232, -82, 148, 96, 0.34, 0.072, pbr.warmSandstonePlaza, pbr.curbGranite, 11);
   addCurbedGreenBed(root, 178, -42, 16, 5.5, 0.34, pbr, true);
   addCurbedGreenBed(root, 274, -36, 18, 5.5, 0.34, pbr, true);
-  addTiledPavingZone(root, 328, -222, 78, 56, 0.34, 0.07, pbr.courtyardPaver, pbr.curbGranite, 10);
+  addTiledPavingZone(root, 327, -225, 72, 52, 0.34, 0.07, pbr.courtyardPaver, pbr.curbGranite, 10);
+  // 学2门（东天桥）南北桥头广场
+  addTiledPavingZone(root, 378, 22, 32, 24, -0.14, 0.084, pbr.warmSandstonePlaza, pbr.curbGranite, 9);
+  addTiledPavingZone(root, 381, 72, 32, 24, -0.14, 0.084, pbr.warmSandstonePlaza, pbr.curbGranite, 9);
 
-  // 3.5 【重点四：文科组团、理科组团、演艺体育区及梅兰竹菊四大U型宿舍组团院落硬质铺地 + 围合花坛岛】
-  // 文科教学组团（文清—文新—文俊西—文俊东—文逸—演艺中心—文渊—文济）
-  addTiledPavingZone(root, 272, 245, 295, 175, TEACHING_AXIS_ANGLE, 0.058, pbr.courtyardPaver, pbr.curbGranite, 13);
+  // 3.5 文科组团、理科组团、体育区及校准后的梅兰竹菊四大U型宿舍组团硬质院落（留出合益围涌生态溪岸绿廊！）
+  addTiledPavingZone(root, 272, 245, 295, 175, TEACHING_AXIS_ANGLE, 0.052, pbr.courtyardPaver, pbr.curbGranite, 13);
   addCurbedGreenBed(root, 210, 292, 22, 16, TEACHING_AXIS_ANGLE, pbr, true);
   addCurbedGreenBed(root, 336, 292, 22, 16, TEACHING_AXIS_ANGLE, pbr, true);
   addCurbedGreenBed(root, 268, 192, 28, 14, TEACHING_AXIS_ANGLE, pbr, true);
-  addTiledPavingZone(root, 558, 355, 145, 96, -0.18, 0.068, pbr.warmSandstonePlaza, pbr.curbGranite, 12);
-  addTiledPavingZone(root, 572, 170, 210, 96, -0.32, 0.062, pbr.courtyardPaver, pbr.curbGranite, 12);
+  addTiledPavingZone(root, 558, 355, 145, 96, -0.18, 0.064, pbr.warmSandstonePlaza, pbr.curbGranite, 12);
+  addTiledPavingZone(root, 572, 170, 210, 96, -0.32, 0.058, pbr.courtyardPaver, pbr.curbGranite, 12);
   addCurbedGreenBed(root, 572, 168, 26, 14, -0.32, pbr, true);
 
-  // 理工科研组团（理南—理北合院、理学实验—电信双子楼、2024创新大楼广场、工程抗震实验坪）
-  addTiledPavingZone(root, -208, 88, 122, 168, TEACHING_AXIS_ANGLE, 0.06, pbr.courtyardPaver, pbr.curbGranite, 12);
+  addTiledPavingZone(root, -208, 88, 122, 152, TEACHING_AXIS_ANGLE, 0.054, pbr.courtyardPaver, pbr.curbGranite, 12);
   addCurbedGreenBed(root, -208, 88, 38, 12, TEACHING_AXIS_ANGLE, pbr, true);
-  addTiledPavingZone(root, -284, -56, 165, 136, 0.12, 0.058, pbr.courtyardPaver, pbr.curbGranite, 12);
-  addTiledPavingZone(root, -148, -184, 126, 86, 0.18, 0.066, pbr.granitePlaza, pbr.curbGranite, 11);
-  addTiledPavingZone(root, -238, -296, 138, 94, 0.22, 0.062, pbr.granitePlaza, pbr.curbGranite, 12);
+  addTiledPavingZone(root, -328, -13.5, 108, 66, 0.12, 0.054, pbr.courtyardPaver, pbr.curbGranite, 11);
+  addTiledPavingZone(root, -238, -104, 114, 72, 0.12, 0.054, pbr.courtyardPaver, pbr.curbGranite, 11);
+  addTiledPavingZone(root, -148, -184, 126, 86, 0.18, 0.064, pbr.granitePlaza, pbr.curbGranite, 11);
+  addTiledPavingZone(root, -238, -296, 138, 94, 0.22, 0.06, pbr.granitePlaza, pbr.curbGranite, 12);
 
-  // 北区体育场馆集散硬质广场（何世杰体育馆迎宾广场 + 田径场东入口广场）
-  addTiledPavingZone(root, 165, -438, 126, 102, -0.35, 0.066, pbr.granitePlaza, pbr.curbGranite, 12);
-  addTiledPavingZone(root, -16, -422, 196, 142, -0.22, 0.056, pbr.courtyardPaver, pbr.curbGranite, 14);
+  addTiledPavingZone(root, 165, -438, 126, 102, -0.35, 0.064, pbr.granitePlaza, pbr.curbGranite, 12);
+  addTiledPavingZone(root, -16, -422, 196, 142, -0.22, 0.052, pbr.courtyardPaver, pbr.curbGranite, 14);
 
-  // 生活区四大 U 型宿舍苑区（菊苑、竹苑、兰苑、梅苑）+ 校医室 + 兰苑/梅苑饭堂硬质院落与修剪绿岛
-  addTiledPavingZone(root, 285, -293, 176, 142, 0.05, 0.058, pbr.courtyardPaver, pbr.curbGranite, 12);
-  addCurbedGreenBed(root, 285, -293, 28, 14, 0.05, pbr, true);
-  addTiledPavingZone(root, 408, -58, 166, 128, 0.04, 0.058, pbr.courtyardPaver, pbr.curbGranite, 12);
-  addCurbedGreenBed(root, 408, -58, 24, 14, 0.04, pbr, true);
-  addTiledPavingZone(root, 518, -262, 182, 144, 0.05, 0.058, pbr.courtyardPaver, pbr.curbGranite, 12);
-  addCurbedGreenBed(root, 515, -262, 28, 14, 0.05, pbr, true);
-  addTiledPavingZone(root, 624, -46, 186, 142, 0.04, 0.058, pbr.courtyardPaver, pbr.curbGranite, 12);
-  addCurbedGreenBed(root, 620, -46, 26, 14, 0.04, pbr, true);
+  // 菊苑（溪西 x=267.6, z=-304.0，东缘止于 x≈354，给菊二后方合益围涌小溪留出完整生态滨水带！）
+  addTiledPavingZone(root, 267.6, -304.0, 172, 134, 0.08, 0.048, pbr.courtyardPaver, pbr.curbGranite, 12);
+  // 兰苑（溪东 x=532.1, z=-277.4，西缘起于 x≈446，隔合益围涌正对菊苑！）
+  addTiledPavingZone(root, 532.1, -277.4, 174, 134, 0.08, 0.048, pbr.courtyardPaver, pbr.curbGranite, 12);
+  // 竹苑与梅苑院落铺装
+  addTiledPavingZone(root, 408.1, -67.0, 170, 126, 0.04, 0.048, pbr.courtyardPaver, pbr.curbGranite, 12);
+  addTiledPavingZone(root, 623.4, -55.9, 184, 140, 0.04, 0.048, pbr.courtyardPaver, pbr.curbGranite, 12);
 
-  addTiledPavingZone(root, 426, -171, 62, 44, 0.04, 0.072, pbr.granitePlaza, pbr.curbGranite, 9);
-  addTiledPavingZone(root, 582, -198, 94, 68, 0.34, 0.072, pbr.warmSandstonePlaza, pbr.curbGranite, 10);
-  addTiledPavingZone(root, 814, -21, 78, 56, -0.38, 0.072, pbr.warmSandstonePlaza, pbr.curbGranite, 10);
+  addTiledPavingZone(root, 426.3, -170.4, 60, 44, 0.04, 0.072, pbr.granitePlaza, pbr.curbGranite, 9);
+  addTiledPavingZone(root, 582.4, -199.8, 92, 66, 0.34, 0.072, pbr.warmSandstonePlaza, pbr.curbGranite, 10);
+  addTiledPavingZone(root, 818.2, -20.9, 78, 56, -0.38, 0.072, pbr.warmSandstonePlaza, pbr.curbGranite, 10);
+  addTiledPavingZone(root, 360.0, -388.2, 54, 34, 0.12, 0.068, pbr.granitePlaza, pbr.curbGranite, 9);
 
   // =========================================================================
-  // 4. 广州大学 1:1 四级立体校道系统（深灰黑沥青机动车道 + 路缘石 + 盲道人行步道 + 慢行砖道）
+  // 4. 广州大学 1:1 五级立体校道系统（深灰沥青干道 + 浅灰拉毛水泥混凝土道 + 盲道步道 + 透水红砖碧道）
   // =========================================================================
   const trafficCurves = new Map<string, THREE.CatmullRomCurve3>();
   const carriagewaySamples: SampledCarriageway[] = [];
@@ -1257,41 +1786,47 @@ export function buildTerrainWaterAndRoads(
           ? pbr.warmSandstonePlaza
           : road.type === 'campus_walkway'
             ? pbr.brickWalkway
-            : road.type === 'greenway'
-              ? pbr.greenwayRedAsphalt
-              : road.type === 'municipal_arterial' || road.type === 'municipal_ring'
-                ? pbr.asphaltArterial
-                : pbr.asphaltCampus;
+            : road.type === 'concrete_lane'
+              ? pbr.concreteRoad
+              : road.type === 'greenway'
+                ? pbr.greenwayRedAsphalt
+                : road.type === 'municipal_arterial' || road.type === 'municipal_ring'
+                  ? pbr.asphaltArterial
+                  : pbr.asphaltCampus;
 
     const yRoad =
       road.type === 'municipal_arterial'
-        ? 0.128
+        ? 0.148
         : road.type === 'municipal_ring'
-          ? 0.122
+          ? 0.142
           : road.type === 'campus_main'
-            ? 0.118
+            ? 0.136
             : road.type === 'campus_loop'
-              ? 0.114
+              ? 0.132
               : road.type === 'greenway'
-                ? 0.132
+                ? 0.152
                 : road.type === 'warm_plaza_walk'
-                  ? 0.108
+                  ? 0.124
                   : road.type === 'campus_walkway'
-                    ? 0.105
-                    : 0.098;
+                    ? 0.12
+                    : road.type === 'concrete_lane'
+                      ? 0.116
+                      : 0.112;
 
     const { geo, curve, samples } = createExtrudedRibbonGeometry({
       pts2d: road.points,
       width: road.width,
       yTop: yRoad,
-      yBottom: 0.0,
+      yBottom: -0.02,
       isSmooth,
       uvTileLength:
         road.type === 'campus_walkway' || road.type === 'warm_plaza_walk'
           ? 8
-          : road.type === 'greenway'
-            ? 10
-            : Math.max(16, road.width * 1.4)
+          : road.type === 'concrete_lane'
+            ? 11
+            : road.type === 'greenway'
+              ? 10
+              : Math.max(16, road.width * 1.4)
     });
 
     const roadMesh = new THREE.Mesh(geo, mat);
@@ -1347,7 +1882,7 @@ export function buildTerrainWaterAndRoads(
           pts2d: road.points,
           width: curbW,
           yTop: curbY,
-          yBottom: 0.0,
+          yBottom: -0.02,
           lateralOffset: side * (road.width * 0.5 + curbW * 0.5),
           isSmooth,
           uvTileLength: 4,
@@ -1369,7 +1904,7 @@ export function buildTerrainWaterAndRoads(
           pts2d: road.points,
           width: sw,
           yTop: swY,
-          yBottom: 0.0,
+          yBottom: -0.02,
           lateralOffset: side * (road.width * 0.5 + curbOffset + sw * 0.5),
           isSmooth,
           uvTileLength: 5,
@@ -1383,7 +1918,7 @@ export function buildTerrainWaterAndRoads(
     }
   }
 
-  // 道路交叉口转弯导流圆角加宽盘（消除交叉口生硬直角拼接）
+  // 道路交叉口转弯导流圆角盘（顶面精确对齐 y=0.133m，配 polygonOffset 防闪烁）
   const endpointBuckets = new Map<string, { x: number; z: number; maxW: number; count: number }>();
   for (const road of CAMPUS_ROADS) {
     const isAsphalt =
@@ -1405,20 +1940,23 @@ export function buildTerrainWaterAndRoads(
   }
   for (const junc of endpointBuckets.values()) {
     const r = junc.count >= 2 ? junc.maxW * 0.78 : junc.maxW * 0.54;
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.119, 28), pbr.asphaltPlain);
-    disc.position.set(junc.x, 0.0595, junc.z);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.133, 28), pbr.asphaltPlain);
+    disc.position.set(junc.x, 0.0665, junc.z);
     disc.receiveShadow = true;
     root.add(disc);
   }
 
   // =========================================================================
-  // 5. 全校建筑门前台阶前入户铺装 + 底部接触阴影 (Contact AO)
+  // 5. 全校建筑门前硬质入户铺装 + 底部接触阴影 (Contact AO)
   // =========================================================================
   const skipApronIds = new Set([
     'zhishan-lake',
+    'heyiwei-stream',
     'dexin-pavilion',
     'boya-bridge',
+    'julan-bridge',
     'zhonghuan-overpass',
+    'east-zhonghuan-overpass',
     'motto-tower',
     'main-gate',
     'west-gate',
@@ -1434,23 +1972,26 @@ export function buildTerrainWaterAndRoads(
     );
     aoDisc.rotation.x = -Math.PI / 2;
     aoDisc.rotation.z = -b.rotationY;
-    aoDisc.position.set(b.meterPos.x, 0.028, b.meterPos.z);
+    aoDisc.position.set(b.meterPos.x, 0.032, b.meterPos.z);
     root.add(aoDisc);
 
-    const padW = Math.min(b.dimensions.length * 0.96, b.dimensions.length + 10);
-    const padD = Math.min(b.dimensions.width * 0.96, b.dimensions.width + 10);
-    addTiledPavingZone(
-      root,
-      b.meterPos.x,
-      b.meterPos.z,
-      padW,
-      padD,
-      b.rotationY,
-      0.082,
-      b.zone === 'commerce_service' ? pbr.warmSandstonePlaza : pbr.granitePlaza,
-      pbr.curbGranite,
-      9
-    );
+    // 宿舍苑区已由上方大尺度院落与内部水泥内街精细覆盖，避免重复整块盖住组团水泥内街！
+    if (b.zone !== 'living_dorm') {
+      const padW = Math.min(b.dimensions.length * 0.96, b.dimensions.length + 10);
+      const padD = Math.min(b.dimensions.width * 0.96, b.dimensions.width + 10);
+      addTiledPavingZone(
+        root,
+        b.meterPos.x,
+        b.meterPos.z,
+        padW,
+        padD,
+        b.rotationY,
+        0.082,
+        b.zone === 'commerce_service' ? pbr.warmSandstonePlaza : pbr.granitePlaza,
+        pbr.curbGranite,
+        9
+      );
+    }
 
     const entry = getBuildingEntryPoint(b.id);
     if (!entry) continue;
@@ -1473,8 +2014,8 @@ export function buildTerrainWaterAndRoads(
       }
     }
 
-    if (bestDist > 3.0 && bestDist < 78) {
-      const connW = b.priority === 1 ? 10.5 : 7.6;
+    if (bestDist > 3.0 && bestDist < 72 && b.zone !== 'living_dorm') {
+      const connW = b.priority === 1 ? 10.2 : 7.4;
       const { geo: connGeo } = createExtrudedRibbonGeometry({
         pts2d: [
           [b.meterPos.x * 0.25 + entry.x * 0.75, b.meterPos.z * 0.25 + entry.z * 0.75],
@@ -1482,14 +2023,14 @@ export function buildTerrainWaterAndRoads(
           [nearestX, nearestZ]
         ],
         width: connW,
-        yTop: 0.095,
-        yBottom: 0.0,
+        yTop: 0.114,
+        yBottom: -0.02,
         isSmooth: false,
         uvTileLength: 7
       });
       const connMesh = new THREE.Mesh(
         connGeo,
-        b.zone === 'living_dorm' || b.zone === 'living_canteen' ? pbr.brickWalkway : pbr.warmSandstonePlaza
+        b.zone === 'living_canteen' ? pbr.concreteRoad : pbr.warmSandstonePlaza
       );
       connMesh.receiveShadow = true;
       root.add(connMesh);
@@ -1497,22 +2038,31 @@ export function buildTerrainWaterAndRoads(
   }
 
   // =========================================================================
-  // 6. 校道交通工程细节（斑马线、减速带、指路牌、公交亭、4处生态划线停车场）
+  // 6. 校道交通工程细节（26处斑马线、6处消防通道禁停黄格、减速带、路名指路牌、公交站亭、4座划线停车场）
   // =========================================================================
   for (const cw of CAMPUS_CROSSWALKS) {
     const cwMesh = new THREE.Mesh(new THREE.PlaneGeometry(cw.width, cw.length), pbr.crosswalkMarking);
     cwMesh.rotation.x = -Math.PI / 2;
     cwMesh.rotation.z = cw.rotY;
-    cwMesh.position.set(cw.x, 0.135, cw.z);
+    cwMesh.position.set(cw.x, 0.156, cw.z);
     cwMesh.receiveShadow = true;
     root.add(cwMesh);
+  }
+
+  for (const fl of CAMPUS_FIRE_LANES) {
+    const flMesh = new THREE.Mesh(new THREE.PlaneGeometry(fl.width, fl.length), pbr.fireLaneMarking);
+    flMesh.rotation.x = -Math.PI / 2;
+    flMesh.rotation.z = fl.rotY;
+    flMesh.position.set(fl.x, 0.146, fl.z);
+    flMesh.receiveShadow = true;
+    root.add(flMesh);
   }
 
   const bumpBlackMat = new THREE.MeshStandardMaterial({ color: 0x1c2026, roughness: 0.78 });
   const bumpYellowMat = new THREE.MeshStandardMaterial({ color: 0xdca028, roughness: 0.65 });
   for (const sb of CAMPUS_SPEED_BUMPS) {
     const bg = new THREE.Group();
-    bg.position.set(sb.x, 0.122, sb.z);
+    bg.position.set(sb.x, 0.138, sb.z);
     bg.rotation.y = sb.rotY;
     const segCount = Math.max(6, Math.floor(sb.width / 0.85));
     const segW = sb.width / segCount;
@@ -1530,55 +2080,52 @@ export function buildTerrainWaterAndRoads(
 
   for (const rs of CAMPUS_ROAD_SIGNS) {
     const post = buildCampusRoadSignPost(rs.roadName, rs.enName, rs.dirHint, pbr);
-    post.position.set(rs.x, 0.08, rs.z);
+    post.position.set(rs.x, 0.12, rs.z);
     post.rotation.y = rs.rotY;
     root.add(post);
   }
 
   for (const bs of CAMPUS_BUS_STOPS) {
     const shelter = buildHemcBusStopShelter(bs.stationName, bs.routesLabel, pbr);
-    shelter.position.set(bs.x, 0.08, bs.z);
+    shelter.position.set(bs.x, 0.12, bs.z);
     shelter.rotation.y = bs.rotY;
     root.add(shelter);
   }
 
   root.add(buildSurfaceParkingLot(-136, 260, 0.046, 28, 15, [1, 3, 2, 4], pbr));
-  root.add(buildSurfaceParkingLot(-205, -138, 0.14, 31, 15, [2, 1, 4, 0], pbr));
+  root.add(buildSurfaceParkingLot(-205, -158, 0.14, 31, 15, [2, 1, 4, 0], pbr));
   root.add(buildSurfaceParkingLot(234, -424, -0.35, 34, 15, [0, 2, 3, 1], pbr));
-  root.add(buildSurfaceParkingLot(642, -168, 0.05, 28, 15, [3, 0, 2, 1], pbr));
+  root.add(buildSurfaceParkingLot(658, -196, 0.05, 28, 15, [3, 0, 2, 1], pbr));
 
   // =========================================================================
-  // 7. 【重点五：至善湖（中心湖）非规则真实水系边界 + 蔚蓝天空反射湖水 + 博雅桥 + 德馨亭】
+  // 7. 【至善湖（中心湖）非规则 21 湾岸线 + 岸线距离深浅蓝色水体 + 博雅桥 + 德馨亭】
   // =========================================================================
   const lakeRec = BUILDING_MAP.get('zhishan-lake')!;
   const lakeGroup = new THREE.Group();
   lakeGroup.position.set(lakeRec.meterPos.x, 0, lakeRec.meterPos.z);
 
-  // 非规则多湾有机真实岸线控制点（局部米坐标 [lx, lz]，相对至善湖中心 (-109.13, -36.88)）：
-  // 精准呈现：1.东岸图书馆书香折岸 -> 2.中腰博雅桥收窄段 -> 3.东北荷花扩口大湾 -> 4.北端合益围涌连通河道
-  //          -> 5.西北桃李园生态曲岸 -> 6.西岸德馨亭突出半岛岬角 -> 7.西南孔子圣像湾 -> 8.南岸钟楼观景台内凹映影湾
   const lakeShoreLocalXZ: Array<[number, number]> = [
-    [39.5, 58.0],   // 东南角（图书馆西南广场转角）
-    [38.2, 36.0],   // 东岸南段（图书馆西岸亲水读书台）
-    [35.8, 17.4],   // 东岸中腰内收（博雅桥东桥头 [-73.3, -19.5]）
-    [38.8, 1.0],    // 东岸中北段外扩
-    [43.5, -24.0],  // 东北荷花大湾外扩（靠近图书馆西北林带）
-    [38.0, -54.0],  // 东北湾北岸收口
-    [16.0, -73.0],  // 北岸东肩
-    [4.5, -84.0],   // 合益围涌连湖水道东岸入口
-    [-1.5, -104.0], // 合益围涌北延生态水道东缘 (world z ≈ -141)
-    [-15.5, -104.0],// 合益围涌北延生态水道西缘
-    [-16.5, -83.0], // 合益围涌连湖水道西岸入口
-    [-33.5, -68.0], // 西北桃李园阔水湾北侧
-    [-38.5, -42.0], // 西北桃李园自然景石曲岸 (world x ≈ -147.6)
-    [-31.0, -16.0], // 德馨亭北侧内湾
-    [-19.2, 3.0],   // 【德馨亭临水突出半岛岬角】(world x ≈ -128.3, z ≈ -33.9)
-    [-18.0, 15.5],  // 【博雅桥西桥头收窄腰】(world x ≈ -127.1, z ≈ -21.4，跨湖净距约 54m！)
-    [-30.5, 31.0],  // 西南垂榕生态水湾外扩
-    [-27.5, 55.0],  // 西南孔子圣像岸湾
-    [-8.0, 66.5],   // 南岸西湾（映照报时塔倒影）
-    [19.5, 60.5],   // 南岸校训塔临水观景平台内凹湾 (world x ≈ -89.6, z ≈ +23.6)
-    [33.0, 64.0]    // 东南岸回接角
+    [39.5, 58.0],
+    [38.2, 36.0],
+    [35.8, 17.4],   // 博雅桥东桥头
+    [38.8, 1.0],
+    [43.5, -24.0],  // 东北荷花大湾
+    [38.0, -54.0],
+    [16.0, -73.0],
+    [4.5, -84.0],   // 合益围涌北进水口东岸
+    [-1.5, -104.0],
+    [-15.5, -104.0],
+    [-16.5, -83.0], // 合益围涌北进水口西岸
+    [-33.5, -68.0],
+    [-38.5, -42.0],
+    [-31.0, -16.0],
+    [-19.2, 3.0],   // 德馨亭突出岬角
+    [-18.0, 15.5],  // 博雅桥西桥头收窄腰
+    [-30.5, 31.0],  // 西出水口与垂榕生态水湾
+    [-27.5, 55.0],
+    [-8.0, 66.5],
+    [19.5, 60.5],
+    [33.0, 64.0]
   ];
 
   const lakeSpline2D = new THREE.SplineCurve(
@@ -1588,9 +2135,9 @@ export function buildTerrainWaterAndRoads(
   const lakeShape = new THREE.Shape(smoothShorePts);
   lakeShape.closePath();
 
-  // 7.1 双层花岗岩压顶与潮湿青石水位线立体驳岸
+  // 7.1 花岗岩压顶与青石水位线双层驳岸
   const rimGeo = new THREE.ExtrudeGeometry(lakeShape, {
-    depth: 0.42,
+    depth: 0.46,
     bevelEnabled: true,
     bevelThickness: 0.1,
     bevelSize: 1.85,
@@ -1598,54 +2145,66 @@ export function buildTerrainWaterAndRoads(
   });
   rimGeo.rotateX(-Math.PI / 2);
   const rimMesh = new THREE.Mesh(rimGeo, pbr.graniteWarm);
-  rimMesh.position.y = 0.05;
+  rimMesh.position.y = 0.02;
   rimMesh.receiveShadow = true;
   lakeGroup.add(rimMesh);
 
-  // 7.2 近岸水下浅水青石/鹅卵石滩过渡层（营造湖岸由浅入深的真实清澈水体感）
+  // 7.2 近岸水下青石鹅卵石浅水滩衬底 (y = 0.425m)
   const shallowGeo = new THREE.ShapeGeometry(lakeShape, 64);
   shallowGeo.rotateX(-Math.PI / 2);
+  const sPos = shallowGeo.attributes.position;
+  const sUv = new Float32Array(sPos.count * 2);
+  for (let i = 0; i < sPos.count; i++) {
+    sUv[i * 2] = sPos.getX(i) / 8.0;
+    sUv[i * 2 + 1] = sPos.getZ(i) / 8.0;
+  }
+  shallowGeo.setAttribute('uv', new THREE.BufferAttribute(sUv, 2));
   const shallowMesh = new THREE.Mesh(shallowGeo, pbr.lakeShallowBed);
-  shallowMesh.position.y = 0.415;
+  shallowMesh.position.y = 0.425;
   lakeGroup.add(shallowMesh);
 
-  // 7.3 主湖面：偏自然天空反射蔚蓝/蓝绿深浅渐变水体（带实时双频微风波纹）
-  const innerWaterPts = smoothShorePts.map((pt) => new THREE.Vector2(pt.x * 0.945, pt.y * 0.965));
-  const innerWaterShape = new THREE.Shape(innerWaterPts);
-  innerWaterShape.closePath();
-  const waterGeo = new THREE.ShapeGeometry(innerWaterShape, 64);
-  waterGeo.rotateX(-Math.PI / 2);
+  // 7.3 主湖面：基于岸线距离自动细分的浅蓝青 -> 晴空蔚蓝 -> 深邃宝蓝真实水体网格 (y = 0.475m)
+  const innerWaterPts = smoothShorePts.map((pt) => new THREE.Vector2(pt.x * 0.962, pt.y * 0.974));
+  const shoreSamplesXZ: Array<[number, number]> = smoothShorePts.map((pt) => [pt.x * 0.962, -pt.y * 0.974]);
+  shoreSamplesXZ.push(shoreSamplesXZ[0]);
+  const waterGeo = createShoreGradatedLakeWaterGeometry(
+    innerWaterPts,
+    shoreSamplesXZ,
+    lakeRec.meterPos.x,
+    lakeRec.meterPos.z,
+    5.6
+  );
   const waterMesh = new THREE.Mesh(waterGeo, pbr.lakeWater);
-  waterMesh.position.y = 0.455;
+  waterMesh.position.y = 0.475;
   lakeGroup.add(waterMesh);
 
-  // 7.4 北端合益围涌连湖水口青石单孔拱涵小桥（承载北岸环湖步道跨越河涌口）
+  // 7.4 北端合益围涌连湖水口单孔青石拱涵桥
   const northCulvert = new THREE.Group();
   northCulvert.position.set(-8.5, 0, -86.5);
   const culvertDeck = new THREE.Mesh(new THREE.BoxGeometry(19.5, 0.36, 6.8), pbr.graniteLight);
-  culvertDeck.position.y = 0.86;
+  culvertDeck.position.y = 0.88;
   culvertDeck.castShadow = true;
   culvertDeck.receiveShadow = true;
   northCulvert.add(culvertDeck);
   for (const sideZ of [-3.15, 3.15]) {
     const rail = new THREE.Mesh(new THREE.BoxGeometry(19.5, 0.78, 0.24), pbr.graniteWarm);
-    rail.position.set(0, 1.32, sideZ);
+    rail.position.set(0, 1.34, sideZ);
     northCulvert.add(rail);
   }
   lakeGroup.add(northCulvert);
 
-  // 7.5 图书馆西岸下沉亲水柚木观景台 & 南岸一塔湖图亲水石阶挑台
+  // 7.5 图书馆西岸亲水柚木观景台 & 北湾挑台
   const eastTimberDeck = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.26, 32), pbr.teakTimber);
-  eastTimberDeck.position.set(37.6, 0.58, 34);
+  eastTimberDeck.position.set(37.6, 0.6, 34);
   eastTimberDeck.receiveShadow = true;
   lakeGroup.add(eastTimberDeck);
 
   const northViewDeck = new THREE.Mesh(new THREE.BoxGeometry(18, 0.26, 6.4), pbr.teakTimber);
-  northViewDeck.position.set(22, 0.58, -68);
+  northViewDeck.position.set(22, 0.6, -68);
   northViewDeck.receiveShadow = true;
   lakeGroup.add(northViewDeck);
 
-  // 7.6 沿东岸（图书馆侧）、南岸（校训塔观景台侧）连续雕花花岗岩望柱护栏；西北生态岸点缀自然黄蜡景石
+  // 7.6 东/南岸雕花石质望柱护栏 & 西北岸自然黄蜡景石
   const perimeterSampleCount = 84;
   for (let i = 0; i < perimeterSampleCount; i++) {
     const p0 = smoothShorePts[Math.floor((i / perimeterSampleCount) * smoothShorePts.length)];
@@ -1658,11 +2217,11 @@ export function buildTerrainWaterAndRoads(
     const lx1 = p1.x * 1.035;
     const lz1 = -p1.y * 1.025;
 
-    // 跳过博雅桥东西桥头开口与北端河涌水口
-    const atEastBridgeOpening = Math.abs(lz0 - 17.4) < 5.2 && lx0 > 20;
-    const atWestBridgeOpening = Math.abs(lz0 - 15.5) < 5.2 && lx0 < -5;
+    const atEastBridgeOpening = Math.abs(lz0 - 17.4) < 5.5 && lx0 > 20;
+    const atWestBridgeOpening = Math.abs(lz0 - 15.5) < 6.5 && lx0 < -5;
     const atNorthCanal = lz0 < -80;
-    if (atEastBridgeOpening || atWestBridgeOpening || atNorthCanal) continue;
+    const atWestOutfall = Math.abs(lz0 - 29) < 5.5 && lx0 < -20;
+    if (atEastBridgeOpening || atWestBridgeOpening || atNorthCanal || atWestOutfall) continue;
 
     if (lx0 > 14 || lz0 > 52) {
       const post = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.96, 0.26), pbr.graniteLight);
@@ -1694,18 +2253,18 @@ export function buildTerrainWaterAndRoads(
     }
   }
 
-  // 7.7 湖湾浅水区生态睡莲荷叶丛与水生芦苇/美人蕉簇
+  // 7.7 湖湾浅水睡莲荷叶与菖蒲群落
   const lilyMat = new THREE.MeshStandardMaterial({ color: 0x2f6338, roughness: 0.72 });
   const flowerDotMat = new THREE.MeshStandardMaterial({ color: 0xe68ab8, roughness: 0.6 });
   const reedMat = new THREE.MeshStandardMaterial({ color: 0x466d35, roughness: 0.88 });
   const lotusClusters: Array<[number, number]> = [
-    [35, -24],   // 东北荷花大湾
+    [35, -24],
     [31, -44],
-    [-29, -46],  // 西北桃李园生态湾
-    [-24, -22],  // 德馨亭北湾
-    [-24, 36],   // 西南水湾
-    [-8, 58],    // 南岸映塔湾西侧
-    [29, 52]     // 东南湾
+    [-29, -46],
+    [-24, -22],
+    [-24, 38],
+    [-8, 58],
+    [29, 52]
   ];
   for (const [lx, lz] of lotusClusters) {
     for (let k = 0; k < 8; k++) {
@@ -1713,11 +2272,11 @@ export function buildTerrainWaterAndRoads(
       pad.rotation.x = -Math.PI / 2;
       const px = lx + Math.cos(k * 1.1) * (1.2 + k * 0.36);
       const pz = lz + Math.sin(k * 1.3) * (1.2 + k * 0.36);
-      pad.position.set(px, 0.472, pz);
+      pad.position.set(px, 0.49, pz);
       lakeGroup.add(pad);
       if (k % 3 === 0) {
         const lotus = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), flowerDotMat);
-        lotus.position.set(px, 0.54, pz);
+        lotus.position.set(px, 0.55, pz);
         lakeGroup.add(lotus);
       }
     }
@@ -1729,7 +2288,7 @@ export function buildTerrainWaterAndRoads(
   tagBuildingPickable(lakeGroup, 'zhishan-lake', pickables);
   root.add(lakeGroup);
 
-  // 7.8 独立加载跨至善湖【博雅桥】与西岸桥畔【德馨亭】景观节点（均可独立点击查看详情、第一人称可登桥漫步！）
+  // 7.8 加载跨湖【博雅桥】与西岸【德馨亭】
   const boyaLakeBridge = buildBoyaLakeBridge(pbr);
   tagBuildingPickable(boyaLakeBridge, 'boya-bridge', pickables);
   root.add(boyaLakeBridge);
@@ -1741,7 +2300,10 @@ export function buildTerrainWaterAndRoads(
   tagBuildingPickable(dexinPavilion, 'dexin-pavilion', pickables);
   root.add(dexinPavilion);
 
-  // 7.9 至善湖蔚蓝水面游弋的黑天鹅群（广大师生实景高频记忆）
+  // 7.9 构建 1390m【合益围涌】全流域生态溪流（菊二/菊苑饭堂与兰苑之间溪流 + 菊兰步桥 + 5座跨涌车行桥）
+  buildHeyiweiCompleteWaterwaySystem(root, pbr, pickables, collisions);
+
+  // 7.10 至善湖黑天鹅群
   const swanConfigs: Array<[number, number, number, number, number, number]> = [
     [-6, -34, 11, 14, 0.17, 0],
     [-1, -28, 10, 12, 0.17, 0.48],
@@ -1750,7 +2312,7 @@ export function buildTerrainWaterAndRoads(
   ];
   for (const [cx, cz, rx, rz, spd, ph] of swanConfigs) {
     const sMesh = createBlackSwanMesh();
-    sMesh.position.set(lakeRec.meterPos.x + cx, 0.455, lakeRec.meterPos.z + cz);
+    sMesh.position.set(lakeRec.meterPos.x + cx, 0.475, lakeRec.meterPos.z + cz);
     root.add(sMesh);
     swans.push({
       group: sMesh,
@@ -1763,7 +2325,7 @@ export function buildTerrainWaterAndRoads(
     });
   }
 
-  // 8. 市政环路大学城公交车 + 校内林荫道校园电瓶通勤车
+  // 8. 市政环路公交车 + 校内通勤电瓶车
   const midCurve = trafficCurves.get('middle-ring-west');
   const outCurve = trafficCurves.get('outer-ring-west');
   const guangdaCurve = trafficCurves.get('guangda-road');

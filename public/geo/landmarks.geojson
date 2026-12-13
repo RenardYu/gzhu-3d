@@ -1,0 +1,228 @@
+{
+  "type": "FeatureCollection",
+  "name": "GZHU_HEMC_Landmarks",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dexin-pavilion",
+        "name": "德馨亭（至善湖西岸博雅桥畔重檐六角亭）",
+        "landmark_type": "pavilion",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-OFF-ZSJY",
+          "SRC-OFF-BAS",
+          "SRC-WIKI-2025"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.363584,
+          23.0434336
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "motto-tower",
+        "name": "广场校训塔（报时塔 / 钟楼）",
+        "landmark_type": "clock_tower",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-WIKI-2025",
+          "SRC-STUDENT-01"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3640127,
+          23.0425827
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "library-namestone",
+        "name": "图书馆南广场黄锈石校名巨石",
+        "landmark_type": "namestone",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-WIKI-2025"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.36487,
+          23.0426169
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "confucius-statue",
+        "name": "至善湖西南岸孔子圣像",
+        "landmark_type": "statue",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-WIKI-2025"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3636425,
+          23.0427493
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "red-ribbon-sculpture",
+        "name": "《地球上的红飘带》主题雕塑",
+        "landmark_type": "sculpture",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-OFF-BAS",
+          "SRC-WIKI-2025"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3658638,
+          23.0408871
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "red-culture-gallery",
+        "name": "广州大学党建红色文化长廊",
+        "landmark_type": "cultural_gallery",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-OFF-BAS",
+          "SRC-WIKI-2025"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3657079,
+          23.0416816
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "main-gate",
+        "name": "广州大学南礼仪正门（外环西路230号）",
+        "landmark_type": "campus_gate",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-OFF-SCENERY",
+          "SRC-WIKI-2025"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3650807,
+          23.038904
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "west-gate",
+        "name": "广州大学西门",
+        "landmark_type": "campus_gate",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-AMAP-01",
+          "SRC-WIKI-2025"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3605945,
+          23.042784
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "south1-gate",
+        "name": "广州大学南1门（环校东路门）",
+        "landmark_type": "campus_gate",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-MAP-01"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3730206,
+          23.0418407
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "xue2-gate",
+        "name": "生活区学2门（中环西路工行门）",
+        "landmark_type": "campus_gate",
+        "confidence": "VERIFIED",
+        "sources": [
+          "SRC-OFF-ECE"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3685528,
+          23.0429059
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "northwest2-gate",
+        "name": "生活区西北2门（红棉路菊苑门）",
+        "landmark_type": "campus_gate",
+        "confidence": "CROSS_CHECKED",
+        "sources": [
+          "SRC-OFF-ARCH"
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3665455,
+          23.0462119
+        ]
+      }
+    }
+  ]
+}

@@ -32,7 +32,7 @@ for (const [a, b] of NAV_EDGES) {
 }
 
 /**
- * 基于真实校园道路节点的 A* 最短步行路线规划（自动识别是否跨越博雅桥或东侧天桥并抬升天桥桥面高程）
+ * 基于真实校园道路节点的 A* 最短步行路线规划（自动识别是否跨越博雅桥、菊兰步桥或跨中环天桥并贴合桥面高程）
  */
 export function computeCampusRoute(fromBuildingId: string, toBuildingId: string): RouteSolution | null {
   const startEntry = getBuildingEntryPoint(fromBuildingId);
@@ -97,6 +97,9 @@ export function computeCampusRoute(fromBuildingId: string, toBuildingId: string)
     const isLakeBoya =
       (prevId === 'n_lake_east' && nid === 'n_boya_lake_west') ||
       (prevId === 'n_boya_lake_west' && nid === 'n_lake_east');
+    const isJulanFootbridge =
+      (prevId === 'n_juyuan2_creek_w' && nid === 'n_julan_bridge_e') ||
+      (prevId === 'n_julan_bridge_e' && nid === 'n_juyuan2_creek_w');
     const isOverpass =
       (prevId === 'n_boya_sw' && nid === 'n_boya_ne') ||
       (prevId === 'n_boya_ne' && nid === 'n_boya_sw');
@@ -108,6 +111,9 @@ export function computeCampusRoute(fromBuildingId: string, toBuildingId: string)
       passesBoya = true;
       const prevN = NODE_MAP.get(prevId)!;
       pts.push(new THREE.Vector3((prevN.x + n.x) * 0.5, 2.05, (prevN.z + n.z) * 0.5));
+    } else if (isJulanFootbridge) {
+      const prevN = NODE_MAP.get(prevId)!;
+      pts.push(new THREE.Vector3((prevN.x + n.x) * 0.5, 1.68, (prevN.z + n.z) * 0.5));
     } else if (isOverpass || isEastBridge) {
       if (isOverpass) passesBoya = true;
       const prevN = NODE_MAP.get(prevId)!;
