@@ -33,6 +33,8 @@ npm run dev -- --port 5173 --strictPort
 
 ## 维护与复测
 
+每轮先读[项目协作规范](AGENTS.md)，在[校园区域质量台账](docs/REGION_QUALITY.md)查目标区域和相邻通路，主动检查遗漏设施及遗留问题。修改后按区记录证据、同机位复拍、第一人称体验与回归结果。台账由人工维护，`npm run geo` 只重建地理数据和模型台账。运行 `node tools/check_region_quality.mjs` 可核对区域字段、导览点归属和本地引用。
+
 | 修改内容 | 入口与操作 |
 | --- | --- |
 | 位置、朝向、四苑单栋、落脚点、岸线、明暗水道 | [campusSurvey.ts](src/data/campusSurvey.ts) 使用东、南向局部米制。地名与体量在 [buildingRegistry.ts](src/data/buildingRegistry.ts)，道路在 [roadNetwork.ts](src/data/roadNetwork.ts)。改完执行 `npm run geo` 重建 public/geo 和模型台账。 |
@@ -48,4 +50,4 @@ npm run inspect -- .run/review
 npm run verify -- .run/check
 ```
 
-[审计与进度](docs/PROGRESS.md) · [实景参考库](docs/RESEARCH_SOURCES.md) · [精度和复核方法](docs/MODELING_PRECISION.md) · [逐项台账](docs/ASSETS.md) · [截图及遗留差异](docs/VISUAL_COMPARISON.md) · [性能报告](docs/PERFORMANCE.md) · [实拍署名和许可](docs/comparison/photos/CREDITS.md)
+[审计与进度](docs/PROGRESS.md) · [实景参考库](docs/RESEARCH_SOURCES.md) · [精度和复核方法](docs/MODELING_PRECISION.md) · [模型参数台账](docs/ASSETS.md) · [截图及遗留差异](docs/VISUAL_COMPARISON.md) · [性能报告](docs/PERFORMANCE.md) · [实拍署名和许可](docs/comparison/photos/CREDITS.md)
