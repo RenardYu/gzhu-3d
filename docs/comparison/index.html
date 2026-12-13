@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e443b'/%3E%3Cpath d='M5 24Q15 19 27 24M7 27Q15 23 25 27' fill='none' stroke='%239fd7ce' stroke-width='1.5'/%3E%3Cpath d='M12 20V7h8v13h-2V9h-4v11zm2-14V4h4v2' fill='%23fff'/%3E%3C/svg%3E">
+    <title>广州大学 · 同机位复拍</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f3ec;color:#193832;margin:0;font-family:system-ui,'PingFang SC',sans-serif}
+main{width:min(1140px,94vw);margin:clamp(16px,4vh,56px) auto}header,nav,.notes{display:flex;gap:12px;align-items:center;justify-content:space-between}
+h1{font:600 clamp(21px,3.1vw,36px)/1.3 'Songti SC',serif;margin:6px 0 16px;letter-spacing:1px}
+small{font-size:11px;letter-spacing:2px}button,select,a{color:inherit;font:inherit;cursor:pointer}
+button,select{border:1px solid #b3c1bb;border-radius:6px;background:transparent;padding:8px 12px}
+button:hover,select:hover{background:#dfebe3}nav{gap:5px}figure{margin:0;position:relative;aspect-ratio:16/9;background:#233c36;overflow:hidden}
+figure img,input,figure div{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#before{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+figure div{width:2px;background:white;left:var(--pos);box-shadow:0 0 3px #0004}
+figure div:after{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:white;padding:8px 11px}
+input{appearance:none;opacity:0;cursor:ew-resize;margin:0}figure:focus-within{outline:3px solid #ba7111}
+span{position:absolute;top:12px;left:14px;background:#142923d9;color:white;padding:4px 9px;border-radius:3px;font-size:13px}
+span+span{left:auto;right:14px}p{line-height:1.7;margin:14px 0 7px}a{white-space:nowrap;text-underline-offset:4px}
+footer{color:#506760;font-size:13px;margin:14px 0;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+@media(max-width:680px){header,.notes{display:block}nav{justify-content:flex-start;margin-bottom:12px}span{top:6px;font-size:10px}p{font-size:14px}}
+[hidden]{display:none!important}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair a{display:block;color:#f1f4ed;background:#112c29;padding:10px 12px;font-size:13px;white-space:normal;text-decoration:none}
+.pair img{display:block;width:100%;height:clamp(200px,34vw,475px);object-fit:contain;margin:8px auto 0}
+.switch{display:flex;gap:6px;margin-bottom:14px;font-size:14px}
+button[aria-pressed=true]{color:white;background:#1f483e;border-color:#1f483e}
+footer,aside{line-height:1.6}aside{font-size:13px;color:#506760;margin-top:13px}
+select{max-width:59vw}.pair a:hover{background:#255449}
+@media(max-width:760px){.pair{grid-template-columns:1fr}.pair img{height:auto;max-height:39vh}.pair a{padding:7px}.switch button{padding:8px 10px}header{display:block}nav{margin-bottom:10px}footer{gap:9px}}
+</style>
+<main>
+<header><div><small>GZHU　/　大学城校区</small><h1>同机位复拍</h1></div>
+<nav><button id="prev" aria-label="上一处">←</button><select aria-label="取景位置"></select><button id="next" aria-label="下一处">→</button></nav></header>
+<div class="switch"><button id="photo">实拍与模型 · 9</button><button id="versions">改造前后 · 33</button></div>
+<section class="pair" hidden><a id="original">实拍 · Wikimedia Commons ↗<img alt="参考照片"></a><a id="model">本轮模型 ↗<img alt="模型画面"></a></section>
+<figure style="--pos:44%"><img id="after" alt="升级后的模型"><img id="before" alt="升级前的模型">
+<div></div><span>旧版</span><span>新版</span>
+<input aria-label="调整旧版可见比例" type="range" value="44" min="0" max="100"></figure>
+<section class="notes"><p aria-live="polite"></p><a id="ref" target="_blank" rel="noopener">查看实景资料 ↗</a></section>
+<aside hidden>实拍 © <a id="author" target="_blank" rel="noopener"></a>　<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>　仅等比缩小。相机方向与焦距按照片近似匹配，点击任一图可放大。</aside>
+<footer><small id="count"></small><div>左右均为工程截图。拖动分界线，或选择　<a id="left">旧版原图</a>　<a id="right">新版原图</a></div></footer>
+</main>
+<script>
+const views=[
+  [
+    "scenic",
+    "一塔湖图",
+    "https://www.gzhu.edu.cn/info/1025/1050.htm",
+    "由西南望向图书馆，塔在湖湾绿地上，调整塔冠和东翼。原片更宽，湖面留白更多。"
+  ],
+  [
+    "front",
+    "图书馆南广场",
+    "https://commons.wikimedia.org/wiki/File:HEMC_Campus_Main_Library,_Guangzhou_University_Library_20251018-A.jpg",
+    "按实景把弧形调到北侧。核对两排树、石球、门厅柱列和右侧凸出的翼楼。模型前场较宽。"
+  ],
+  [
+    "forecourt",
+    "图书馆门厅",
+    "https://commons.wikimedia.org/wiki/File:HEMC_Campus_Main_Library,_Guangzhou_University_Library_20251018-B.jpg",
+    "补分段台阶、玻璃分格、花带和挑檐。真实门厅透光更强，内部楼板与绿植仍缺。"
+  ],
+  [
+    "lake",
+    "北岸望主馆",
+    "https://www.gzhu.edu.cn/info/1025/1045.htm",
+    "观察弧面和水上倒影。改掉遮水底板，补湖心岛。岸线仍有折角，弧面窗洞和树距过于均匀。"
+  ],
+  [
+    "arch",
+    "博雅桥侧视",
+    "https://commons.wikimedia.org/wiki/File:Boya_Bridge,_HEMC_Campus,_Guangzhou_University_20251018.jpg",
+    "白色桥腹、细横栏和弧形桥面已入模。相机位于水上，仅用于检查桥跨和倒影。"
+  ],
+  [
+    "pavilion",
+    "德馨亭",
+    "https://commons.wikimedia.org/wiki/File:Dexin_Pavilion,_HEMC_Campus,_Guangzhou_University_20251018-A.jpg",
+    "修复首轮屋脊与檐角分离的问题，补木栏、镂空上层与题名。柱间距和平台铺装待校。"
+  ],
+  [
+    "tower",
+    "校训塔近景",
+    "https://commons.wikimedia.org/wiki/File:School_Motto_Tower_%26_Zhishan_Lake,_HEMC_Campus,_Guangzhou_University_20251018.jpg",
+    "核对玻璃冠、竖向题字与塔脚树带。实拍塔侧开槽更明显，玻璃透光更强。"
+  ],
+  [
+    "aerial",
+    "菊兰两岸",
+    "https://livingatlas.arcgis.com/wayback/#mapCenter=113.3703%2C23.0453%2C18",
+    "沿明渠看两岸斜列。每苑五栋，菊二西南为饭堂。校图支持分组，桥位和庭院精度待核。"
+  ],
+  [
+    "juyuan",
+    "菊苑俯视",
+    "https://hqfwch.gzhu.edu.cn/fwzx1/xydt.htm",
+    "改为一栋条形加四处院落，保留错位。院墙材质、层高、入口及新建体块仍需在地复核。"
+  ],
+  [
+    "court",
+    "菊二院内",
+    "https://zsjy.gzhu.edu.cn/info/2021/50851.htm",
+    "按招生网夜景补中央竖向采光楼梯间和六层外廊。原片无法确认为菊二，属于同类院落参考。"
+  ],
+  [
+    "lanyuan",
+    "兰苑西侧",
+    "https://hqfwch.gzhu.edu.cn/fwzx1/xydt.htm",
+    "分开兰三条形体与其余院落。兰苑东侧饭堂、梅苑与榕轩的纵深可检查，背面仍较简化。"
+  ],
+  [
+    "creek",
+    "跨溪通道",
+    "https://livingatlas.arcgis.com/wayback/#mapCenter=113.3703%2C23.0453%2C18",
+    "核对菊兰相邻关系。桥的具体跨径、构造和栏杆均为示意，尚缺能定位的桥面实拍。"
+  ],
+  [
+    "gate4",
+    "学4门",
+    "https://xyh.gzhu.edu.cn/info/1034/6760.htm",
+    "校友会材料能支持学4门、广大站与菊苑相邻。门墙和岗亭用估计尺寸，不据此确认研宿边界。"
+  ],
+  [
+    "market",
+    "商业中心",
+    "https://zsjy.gzhu.edu.cn/info/2021/50851.htm",
+    "从跨路天桥看沿街体量，补开放柱廊与彩色顶梁。商业体外缘曲率、屋面和租户未核。"
+  ],
+  [
+    "atrium",
+    "商中广场",
+    "https://zsjy.gzhu.edu.cn/info/2021/50851.htm",
+    "参照生活区照片中的暖色跨梁和白色圆柱。两侧商铺、后墙与真实开敞度仍有差别。"
+  ],
+  [
+    "east",
+    "竹苑与梅苑",
+    "https://hqfwch.gzhu.edu.cn/fwzx1/xydt.htm",
+    "核对竹苑五栋、梅苑十栋的分排，校医室和榕轩位置。地块边缘与运动场仍属简化。"
+  ],
+  [
+    "plum",
+    "梅苑饭堂",
+    "https://commons.wikimedia.org/wiki/File:Plum_Restaurant,_HEMC_Campus,_Guangzhou_University_20260430.jpg",
+    "对照棕框通高窗和浅色实体墙，移开入口正前的树。实际有更多窗格变化与单车停放。"
+  ],
+  [
+    "science",
+    "创新大楼",
+    "https://commons.wikimedia.org/wiki/File:Innovation_Hub,_HEMC_Campus,_Guangzhou_University_20251018-A.jpg",
+    "恢复浅色折板与架空通道。两侧实验楼、墙角楼梯间和小路绿化仍需单独建模。"
+  ],
+  [
+    "teach",
+    "文科教学楼群",
+    "https://zsjy.gzhu.edu.cn/info/2021/50681.htm",
+    "楼间距和连廊重排，保留院落和红砖。缺少对应立面和入口实拍，窗列一致性仍过强。"
+  ],
+  [
+    "field",
+    "北区运动场",
+    "https://hqfwch.gzhu.edu.cn/fwzx1/xydt.htm",
+    "田径场在馆北，泳池在馆西，已修正跑道两端半圆方向。场地改建状态和看台深度未明。"
+  ],
+  [
+    "drive",
+    "中环西路",
+    "https://www.bilibili.com/video/BV1hy4y1h7UB/",
+    "观察路宽、隔离带、树带和过街设施。视频只支持局部特征，标线与路灯位置为估计。"
+  ],
+  [
+    "southGate",
+    "正门题名墙",
+    "https://commons.wikimedia.org/wiki/File:Main_Gate_of_HEMC_Campus,_Guangzhou_University_20251018-A.jpg",
+    "调整左侧石块与墙面红字，清空遮挡校名的树。原图是书法题字，模型用系统字替代。"
+  ],
+  [
+    "sports",
+    "体育馆与球场",
+    "https://hqfwch.gzhu.edu.cn/fwzx1/xydt.htm",
+    "近处可见体育馆顶，远处是田径场与球场。体育区东北侧三处楼块只标注待核范围。"
+  ],
+  [
+    "road",
+    "校门内的中轴广场",
+    "https://www.gzhu.edu.cn/info/1025/1045.htm",
+    "观察两边行政楼和南向轴线。广场铺装与绿化尺度仍需现场取样。"
+  ],
+  [
+    "pathway",
+    "从东侧走上博雅桥",
+    "https://commons.wikimedia.org/wiki/File:Boya_Bridge,_HEMC_Campus,_Guangzhou_University_20251018.jpg",
+    "从桥面核对栏高与两端行走衔接。照片来自桥侧，铺装颜色待核。"
+  ],
+  [
+    "bridge",
+    "博雅桥东桥头",
+    "https://commons.wikimedia.org/wiki/File:Boya_Bridge,_HEMC_Campus,_Guangzhou_University_20251018.jpg",
+    "核对西端木亭和沿岸树带，桥头铺装与岸线衔接仍偏生硬。"
+  ],
+  [
+    "library",
+    "图书馆广场中段",
+    "https://commons.wikimedia.org/wiki/File:HEMC_Campus_Main_Library,_Guangzhou_University_Library_20251018-A.jpg",
+    "从广场看南侧入口和右方凸出翼楼。石材的亮度、台阶高差与树池位置需再校对。"
+  ],
+  [
+    "commerce",
+    "商中街面",
+    "https://zsjy.gzhu.edu.cn/info/2021/50851.htm",
+    "观察过街天桥落点和商业中心的前场。入口、出租铺面与临街绿带仍为示意。"
+  ],
+  [
+    "ju",
+    "菊苑屋顶",
+    "https://livingatlas.arcgis.com/wayback/#mapCenter=113.3703%2C23.0453%2C18",
+    "近看建筑的外廊与屋顶设备，场院横向开口仍少变化。影像只能比对体块和间距。"
+  ],
+  [
+    "lan",
+    "沿溪望兰苑",
+    "https://livingatlas.arcgis.com/wayback/#mapCenter=113.3703%2C23.0453%2C18",
+    "查看明涌与板楼间的通道。从此角度尚不能确认宿舍正背朝向。"
+  ],
+  [
+    "gate",
+    "学4门外侧",
+    "https://xyh.gzhu.edu.cn/info/1034/6760.htm",
+    "沿道路查看门区与体育区侧宿舍的距离。图文只支持菊苑相邻关系。"
+  ],
+  [
+    "baseline",
+    "性能测试机位",
+    "https://www.gzhu.edu.cn/info/1025/1045.htm",
+    "保留旧工程启动相机用于重复测试。核对中心区、环路和生活区纵深，外围仍较空。"
+  ],
+  [
+    "panorama",
+    "全校南向鸟瞰",
+    "https://commons.wikimedia.org/wiki/File:Aerial_View,_University_Town_Campus,_Guangzhou_University_20230124-A.jpg",
+    "检查教学区、校园湖、环路与生活区的纵深。相邻地块、立交、河对岸和地形尚缺细节。"
+  ]
+]
+const get=q=>document.querySelector(q),sel=get('select')
+const photos=["front", "forecourt", "arch", "pavilion", "tower", "plum", "science", "southGate", "panorama"]
+let active=views
+function render(){
+  const photo=location.hash.startsWith('#photo/')
+  const key=location.hash.split('/').pop().replace('#','')
+  active=photo ? views.filter(v=>photos.includes(v[0])) : views
+  sel.replaceChildren(...active.map((v,i)=>new Option(v[1],i)))
+  const i=Math.max(0,active.findIndex(v=>v[0]===key))
+  const [id,n,url,note]=active[i]
+  sel.selectedIndex=i
+  get('#photo').setAttribute('aria-pressed',String(photo))
+  get('#versions').setAttribute('aria-pressed',String(!photo))
+  get('h1').textContent=photo?'实景对照':'同机位复拍'
+  get('figure').hidden=get('footer div').hidden=photo
+  get('.pair').hidden=get('aside').hidden=!photo
+  if(photo){
+    get('#original img').src=get('#original').href='photos/'+id+'.jpg'
+    get('#model img').src=get('#model').href='after/'+id+'.jpg'
+    get('#author').textContent=id==='panorama'?'Tim Wu':'Jasonjiang.1998'
+    get('#author').href=url
+  }else{
+    get('#before').src=get('#left').href='before/'+id+'.jpg'
+    get('#after').src=get('#right').href='after/'+id+'.jpg'
+  }
+  get('#ref').href=url
+  get('p').textContent=note
+  get('#count').textContent=String(i+1).padStart(2,'0')+' / '+active.length
+}
+function go(i){location.hash=(active===views?'':'photo/')+active[(i+active.length)%active.length][0]}
+get('#photo').onclick=()=>{
+  const id=active[sel.selectedIndex][0]
+  location.hash='photo/'+(photos.includes(id)?id:'front')
+}
+get('#versions').onclick=()=>location.hash=active[sel.selectedIndex][0]
+get('input').oninput=e=>get('figure').style.setProperty('--pos',e.target.value+'%')
+get('#prev').onclick=()=>go(sel.selectedIndex-1)
+get('#next').onclick=()=>go(sel.selectedIndex+1)
+sel.onchange=()=>go(sel.selectedIndex)
+window.onhashchange=render
+render()
+</script>
+</html>

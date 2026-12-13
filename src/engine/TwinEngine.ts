@@ -1,3 +1,7 @@
+import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
+import { profiles, Quality, qualityFor } from './quality';
+import { batchCampus } from './batch';
+import { island, shore, lagoon, islet, walkTargets, inLake } from '../data/campusSurvey';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import {
@@ -48,6 +52,14 @@ export interface TelemetryData {
   solarInfo: string;
 }
 
+// Raycaster still visits a mesh hidden by a parent LOD branch.
+function isVisibleMesh(mesh: THREE.Object3D): boolean {
+  for (let node: THREE.Object3D | null = mesh; node; node = node.parent) {
+    if (!node.visible) return false;
+  }
+  return true;
+}
+
 const EYE_HEIGHT_METERS = 1.7; // 真实成年人平视眼睛高度 1.70 米
 
 export class TwinEngine {
@@ -77,7 +89,15 @@ export class TwinEngine {
   private activeRoute: RouteSolution | null = null;
 
   private labelEls = new Map<string, HTMLButtonElement>();
-  private labelsVisible = true;
+  private labelsVisible = false;
+  private immersive = false;
+  private velocity = new THREE.Vector3();
+  private lake: Reflector;
+  private updateLeaves: ReturnType<typeof buildSubtropicalVegetationAndFurniture>;
+  private quality = qualityFor(new URLSearchParams(location.search).get('quality'));
+  private pixelRatio = 1;
+  private shadowAt = -1;
+  private slowWindows = 0;
   private selectedBuildingId: string | null = null;
   private viewMode: ViewMode = 'drone';
   private isAutoCruising = false;
@@ -104,7 +124,7 @@ export class TwinEngine {
   private frameCounter = 0;
   private fpsAccum = 0;
   private currentFps = 60;
-  private lowPerfAdapted = false;
+
 
   private onSelectBuilding?: (b: BuildingRecord) => void;
   private onTelemetry?: (t: TelemetryData) => void;
@@ -127,9 +147,9 @@ export class TwinEngine {
 
     const aspect = container.clientWidth / Math.max(1, container.clientHeight);
     this.perspCamera = new THREE.PerspectiveCamera(44, aspect, 0.4, 5500);
-    this.perspCamera.position.set(65, 310, 620);
+    this.perspCamera.position.set(-181, 46, 181);
 
-    const orthoHalfH = 540;
+    const orthoHalfH = Math.max(635,740/aspect);
     this.orthoCamera = new THREE.OrthographicCamera(
       -orthoHalfH * aspect,
       orthoHalfH * aspect,
@@ -138,9 +158,9 @@ export class TwinEngine {
       1,
       3000
     );
-    this.orthoCamera.position.set(160, 1200, 15);
+    this.orthoCamera.position.set(160, 1200, -55);
     this.orthoCamera.up.set(0, 0, -1); // 正交地图上北下南 (-Z 为正北)
-    this.orthoCamera.lookAt(160, 0, 15);
+    this.orthoCamera.lookAt(160, 0, -55);
 
     this.activeCamera = this.perspCamera;
 
@@ -149,11 +169,13 @@ export class TwinEngine {
       antialias: true,
       powerPreference: 'high-performance',
       logarithmicDepthBuffer: true,
-      preserveDrawingBuffer: true
+      preserveDrawingBuffer: false
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(container.clientWidth, container.clientHeight);
     this.renderer.shadowMap.enabled = true;
+    this.renderer.info.autoReset = false;
+    this.renderer.shadowMap.autoUpdate = false;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.96;
@@ -163,15 +185,15 @@ export class TwinEngine {
     this.controls = new OrbitControls(this.perspCamera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.065;
-    this.controls.maxPolarAngle = Math.PI * 0.482;
-    this.controls.minDistance = 18;
+    this.controls.maxPolarAngle = Math.PI * 0.54;
+    this.controls.minDistance = 4;
     this.controls.maxDistance = 1650;
-    this.controls.target.set(85, 8, 45);
+    this.controls.target.set(-52, 13, 25);
 
     this.pbr = createPbrMaterialLibrary();
     this.weather = new CampusWeatherSystem(this.scene, this.renderer, this.pbr);
 
-    // 构建 1:1 广州大学（大学城校区）全场景
+    // 构建 广州大学（大学城校区）全场景
     const campusRoot = new THREE.Group();
     const envRes = buildTerrainWaterAndRoads(campusRoot, this.pbr, this.pickables, this.collisions);
     this.swans = envRes.swans;
@@ -179,9 +201,14 @@ export class TwinEngine {
 
     buildLandmarksAndSports(campusRoot, this.pbr, this.collisions, this.pickables, this.lods);
     buildAcademicZone(campusRoot, this.pbr, this.collisions, this.pickables, this.lods);
-    buildLivingZone(campusRoot, this.pbr, this.collisions, this.pickables, this.lods);
-    buildSubtropicalVegetationAndFurniture(campusRoot, this.pbr, envRes.carriagewaySamples);
+    const courtyardCanopies = buildLivingZone(campusRoot, this.pbr, this.collisions, this.pickables, this.lods);
+    this.updateLeaves=buildSubtropicalVegetationAndFurniture(campusRoot, this.pbr, envRes.carriagewaySamples, courtyardCanopies);
+    this.lake = campusRoot.getObjectByName('Zhishan') as Reflector;
+    batchCampus(campusRoot,new Set<THREE.Object3D>([
+      ...this.swans.map(s=>s.group), ...this.traffic.map(v=>v.mesh)
+    ]),this.pickables);
     this.scene.add(campusRoot);
+    this.setQuality(this.quality);
 
     // 建筑选中地面定位框
     const ringGeo = new THREE.RingGeometry(24, 27, 48);
@@ -198,6 +225,7 @@ export class TwinEngine {
     this.scene.add(this.selectionRing);
 
     this.initLabels();
+    this.setLabelsVisible(false);
     this.bindEvents();
     this.applyUrlQueryPreset();
     this.animate();
@@ -229,12 +257,16 @@ export class TwinEngine {
     const time = params.get('time') as TimePreset | null;
     const weather = params.get('weather') as WeatherPreset | null;
     if (time || weather) {
-      this.setEnvironment(time ?? 'noon', weather ?? 'clear');
+      this.setEnvironment(time && ['noon','dawn','dusk','night'].includes(time)?time:'noon',
+        weather && ['overcast','rain','clear'].includes(weather)?weather:'clear');
     }
     const building = params.get('focus');
     if (building && BUILDING_MAP.has(building)) {
       this.focusBuilding(building, true);
     }
+    const walk=params.get('walk');
+    if(walk && BUILDING_MAP.has(walk))this.teleportFirstPersonTo(walk);
+    this.setImmersive(params.get('immersive')==='1');
     const preset = params.get('preset');
     if (preset) {
       this.flyToAerialPreset(preset);
@@ -244,15 +276,30 @@ export class TwinEngine {
   private bindEvents() {
     window.addEventListener('resize', this.handleResize);
     window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return;
+      if(e.code==='Escape') this.setImmersive(false);
+      if(e.code==='KeyI' && !e.repeat) this.setImmersive(!this.immersive);
+      if (e.target instanceof HTMLSelectElement) return;
       this.keys.add(e.code);
-      if (e.code === 'Space' && this.viewMode === 'firstPerson' && Math.abs(this.fpVelY) < 0.05) {
+      if (!e.repeat && e.code === 'Space' && this.viewMode === 'firstPerson' && Math.abs(this.fpVelY) < 0.05) {
         this.fpVelY = 4.2;
       }
     });
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
 
     const dom = this.renderer.domElement;
+    let touchMove: {id:number;x:number;y:number}|null=null;
+    const reset = ()=>{touchMove=null;this.fpDragging=false; this.keys.clear(); this.padDirs.clear(); this.velocity.setScalar(0);};
+    window.addEventListener('blur', reset);
+    dom.addEventListener('pointercancel',reset);
+    dom.addEventListener('dblclick',()=>this.setImmersive(!this.immersive));
     dom.addEventListener('pointerdown', (e) => {
+      (document.activeElement as HTMLElement)?.blur();
+      dom.setPointerCapture(e.pointerId);
+      if(e.pointerType==='touch' && this.immersive && this.viewMode==='firstPerson' && e.clientX<dom.clientWidth*.45){
+        touchMove={id:e.pointerId,x:e.clientX,y:e.clientY};
+        return;
+      }
       this.pointerDown.set(e.clientX, e.clientY);
       if (this.viewMode === 'firstPerson') {
         this.fpDragging = true;
@@ -262,6 +309,12 @@ export class TwinEngine {
     });
 
     dom.addEventListener('pointermove', (e) => {
+      if(touchMove?.id===e.pointerId){
+        const dx=e.clientX-touchMove.x,dy=e.clientY-touchMove.y;
+        this.setPadDirection('forward',dy<-10); this.setPadDirection('backward',dy>10);
+        this.setPadDirection('left',dx<-10);this.setPadDirection('right',dx>10);
+        return;
+      }
       if (this.viewMode === 'firstPerson' && this.fpDragging) {
         const dx = e.clientX - this.lastPointerX;
         const dy = e.clientY - this.lastPointerY;
@@ -272,20 +325,22 @@ export class TwinEngine {
         return;
       }
 
-      if (this.viewMode !== 'firstPerson' && e.pointerType === 'mouse') {
+      if (!this.immersive && e.buttons===0 && this.viewMode !== 'firstPerson' && e.pointerType === 'mouse') {
         const rect = dom.getBoundingClientRect();
         const ndc = new THREE.Vector2(
           ((e.clientX - rect.left) / rect.width) * 2 - 1,
           -((e.clientY - rect.top) / rect.height) * 2 + 1
         );
         this.raycaster.setFromCamera(ndc, this.activeCamera);
-        const hits = this.raycaster.intersectObjects(this.pickables, false);
+        const hits = this.raycaster.intersectObjects(this.pickables.filter(isVisibleMesh), false);
         dom.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
       }
     });
 
     dom.addEventListener('pointerup', (e) => {
+      if(touchMove?.id===e.pointerId){touchMove=null;this.padDirs.clear();return;}
       this.fpDragging = false;
+      if (this.immersive) return;
       if (Math.hypot(e.clientX - this.pointerDown.x, e.clientY - this.pointerDown.y) > 6) return;
 
       const rect = dom.getBoundingClientRect();
@@ -294,7 +349,7 @@ export class TwinEngine {
         -((e.clientY - rect.top) / rect.height) * 2 + 1
       );
       this.raycaster.setFromCamera(ndc, this.activeCamera);
-      const hits = this.raycaster.intersectObjects(this.pickables, false);
+      const hits = this.raycaster.intersectObjects(this.pickables.filter(isVisibleMesh), false);
       if (hits.length > 0) {
         const bid = hits[0].object.userData.buildingId as string | undefined;
         if (bid) {
@@ -313,7 +368,7 @@ export class TwinEngine {
     this.perspCamera.aspect = aspect;
     this.perspCamera.updateProjectionMatrix();
 
-    const orthoHalfH = 540;
+    const orthoHalfH = Math.max(635,740/aspect);
     this.orthoCamera.left = -orthoHalfH * aspect;
     this.orthoCamera.right = orthoHalfH * aspect;
     this.orthoCamera.top = orthoHalfH;
@@ -335,8 +390,13 @@ export class TwinEngine {
   public setViewMode(mode: ViewMode) {
     if (this.viewMode === mode) return;
     this.viewMode = mode;
+    this.velocity.setScalar(0);
+    this.perspCamera.fov = mode==='firstPerson'?66:44;
+    this.perspCamera.near = mode==='firstPerson'?.09:.4;
+    this.perspCamera.updateProjectionMatrix();
     this.flight = null;
     this.isAutoCruising = false;
+    this.padDirs.clear();
 
     if (mode === 'orthoMap') {
       this.activeCamera = this.orthoCamera;
@@ -345,11 +405,11 @@ export class TwinEngine {
       this.activeCamera = this.perspCamera;
       this.controls.enabled = false;
       // 若当前相机过高，默认降落到图书馆前广场或当前选中建筑入口处
-      if (this.perspCamera.position.y > 18) {
+      if (this.perspCamera.position.y > 4 || inLake(this.perspCamera.position.x,this.perspCamera.position.z)) {
         const anchor = this.selectedBuildingId
           ? getBuildingEntryPoint(this.selectedBuildingId)
-          : { x: 4, z: 58 };
-        const spawn = anchor ?? { x: 4, z: 58 };
+          : { x: 12, z: 103 };
+        const spawn = anchor ?? { x: 12, z: 103 };
         this.fpFeetY = 0;
         this.perspCamera.position.set(spawn.x, EYE_HEIGHT_METERS, spawn.z);
         this.fpYaw = 0;
@@ -385,7 +445,7 @@ export class TwinEngine {
     const radiusScale = Math.max(rec.dimensions.length, rec.dimensions.width) / 48;
     this.selectionRing.position.set(rec.meterPos.x, 0.45, rec.meterPos.z);
     this.selectionRing.scale.setScalar(THREE.MathUtils.clamp(radiusScale, 0.5, 2.6));
-    this.selectionRing.visible = true;
+    this.selectionRing.visible = !this.immersive;
 
     if (flyCamera) {
       if (this.viewMode !== 'drone') this.setViewMode('drone');
@@ -414,13 +474,15 @@ export class TwinEngine {
     if (!rec || !entry) return;
 
     this.setViewMode('firstPerson');
-    this.fpFeetY = 0;
+    this.fpFeetY = this.collisions.resolvePlayerMovement(entry.x,entry.z,entry.x,entry.z,0).groundY;
+    this.velocity.setScalar(0);
     this.fpVelY = 0;
-    this.perspCamera.position.set(entry.x, EYE_HEIGHT_METERS, entry.z);
-    const dx = rec.meterPos.x - entry.x;
-    const dz = rec.meterPos.z - entry.z;
+    this.perspCamera.position.set(entry.x, this.fpFeetY+EYE_HEIGHT_METERS, entry.z);
+    const target = walkTargets[buildingId];
+    const dx = (target?.[0] ?? rec.meterPos.x) - entry.x;
+    const dz = (target?.[1] ?? rec.meterPos.z) - entry.z;
     this.fpYaw = Math.atan2(-dx, -dz);
-    this.fpPitch = 0.06;
+    this.fpPitch = target ? 0.24 : 0.06;
   }
 
   public flyToAerialPreset(presetId: string) {
@@ -438,6 +500,8 @@ export class TwinEngine {
     };
   }
 
+  public get cruising(){ return this.isAutoCruising; }
+
   public toggleAutoCruise(): boolean {
     if (this.viewMode !== 'drone') this.setViewMode('drone');
     this.flight = null;
@@ -447,6 +511,7 @@ export class TwinEngine {
 
   public setEnvironment(time: TimePreset, weather: WeatherPreset) {
     this.weather.applyEnvironment(time, weather);
+    this.shadowAt=-1;
   }
 
   public getTimePreset(): TimePreset {
@@ -457,21 +522,47 @@ export class TwinEngine {
     return this.weather.getWeather();
   }
 
+  public getQuality() { return this.quality; }
+
+  public setQuality(q:Quality) {
+    this.quality=q;
+    const p=profiles[q];
+    this.pixelRatio=Math.min(window.devicePixelRatio,p.pixelRatio);
+    this.renderer.setPixelRatio(this.pixelRatio);
+    this.weather.setShadowQuality(p.shadow);
+    this.shadowAt=-1;
+    this.slowWindows=0;
+    const size=p.reflection||16;
+    this.lake.getRenderTarget().setSize(size,size);
+    for(const lod of this.lods) {
+      if(lod.levels[1]) lod.levels[1].distance=p.distance;
+    }
+  }
+
+  public setImmersive(active:boolean) {
+    this.immersive=active;
+    this.padDirs.clear();
+    document.body.classList.toggle('immersive',active);
+    this.selectionRing.visible=!active && !!this.selectedBuildingId;
+    if(this.routeMesh) this.routeMesh.visible=!active;
+    this.renderer.domElement.style.cursor=active?'default':'grab';
+  }
+
   public setLabelsVisible(visible: boolean) {
     this.labelsVisible = visible;
     this.labelsLayer.style.display = visible ? 'block' : 'none';
   }
 
   /**
-   * 规划并渲染经过验证的 3D 校园道路导航路线（支持跨博雅桥高程贴合）
+   * 规划并渲染估算的 3D 校园道路导航路线（支持跨博雅桥高程贴合）
    */
   public showNavigationRoute(fromId: string, toId: string): RouteSolution | null {
     this.clearNavigationRoute();
-    const route = computeCampusRoute(fromId, toId);
+    const route = computeCampusRoute(fromId, toId, this.collisions);
     if (!route || route.points.length < 2) return null;
 
     const curve = new THREE.CatmullRomCurve3(route.points, false, 'catmullrom', 0.18);
-    const tubeGeo = new THREE.TubeGeometry(curve, Math.max(36, route.points.length * 10), 1.35, 8, false);
+    const tubeGeo = new THREE.TubeGeometry(curve, Math.max(36, route.points.length * 3), .26, 8, false);
     const tubeMat = new THREE.MeshStandardMaterial({
       color: 0x0ea5e9,
       emissive: new THREE.Color(0x38bdf8),
@@ -479,6 +570,7 @@ export class TwinEngine {
       roughness: 0.25
     });
     this.routeMesh = new THREE.Mesh(tubeGeo, tubeMat);
+    this.routeMesh.visible=!this.immersive;
     this.scene.add(this.routeMesh);
     this.activeRoute = route;
 
@@ -510,7 +602,11 @@ export class TwinEngine {
   }
 
   public captureSnapshotDataUrl(): string {
+    this.renderer.info.reset();
+    const fog=this.scene.fog;
+    if(this.viewMode==='orthoMap')this.scene.fog=null;
     this.renderer.render(this.scene, this.activeCamera);
+    this.scene.fog=fog;
     return this.renderer.domElement.toDataURL('image/png');
   }
 
@@ -519,7 +615,7 @@ export class TwinEngine {
     this.perspCamera.quaternion.setFromEuler(euler);
 
     const isRunning = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
-    const moveSpeed = isRunning ? 5.2 : 1.75; // 1:1 真实成年人步速 1.75m/s，奔跑 5.2m/s
+    const moveSpeed = isRunning ? 5.2 : 1.75; // 真实成年人步速 1.75m/s，奔跑 5.2m/s
 
     const fwd = new THREE.Vector3(-Math.sin(this.fpYaw), 0, -Math.cos(this.fpYaw));
     const right = new THREE.Vector3(Math.cos(this.fpYaw), 0, -Math.sin(this.fpYaw));
@@ -540,17 +636,10 @@ export class TwinEngine {
 
     const prevX = this.perspCamera.position.x;
     const prevZ = this.perspCamera.position.z;
-    let targetX = prevX;
-    let targetZ = prevZ;
-
-    if (delta.lengthSq() > 0.0001) {
-      delta.normalize().multiplyScalar(moveSpeed * dt);
-      targetX += delta.x;
-      targetZ += delta.z;
-      this.fpBobTimer += dt * (isRunning ? 13 : 8);
-    } else {
-      this.fpBobTimer = 0;
-    }
+    this.velocity.lerp(delta.normalize().multiplyScalar(moveSpeed),1-Math.exp(-11*dt));
+    const targetX=prevX+this.velocity.x*dt;
+    const targetZ=prevZ+this.velocity.z*dt;
+    this.fpBobTimer+=dt*(isRunning?13:8);
 
     // OBB 建筑墙体碰撞与博雅桥可踏上桥面高程检测
     const res = this.collisions.resolvePlayerMovement(prevX, prevZ, targetX, targetZ, this.fpFeetY);
@@ -569,7 +658,7 @@ export class TwinEngine {
   }
 
   private updateLabels() {
-    if (!this.labelsVisible) return;
+    if (this.immersive || !this.labelsVisible) return;
     const w = this.container.clientWidth;
     const h = this.container.clientHeight;
     const proj = new THREE.Vector3();
@@ -653,7 +742,7 @@ export class TwinEngine {
     const S = this.minimapCanvas.width;
     ctx.clearRect(0, 0, S, S);
 
-    // 真实 1:1 校园空间范围: X ∈ [-520, 940] (宽1460m), Z ∈ [-580, 560] (深1140m)
+    // 真实 校园空间范围: X ∈ [-520, 940] (宽1460m), Z ∈ [-580, 560] (深1140m)
     const mapX = (wx: number) => ((wx + 520) / 1460) * (S - 14) + 7;
     const mapY = (wz: number) => ((wz + 580) / 1460) * (S - 14) + 18;
 
@@ -661,51 +750,15 @@ export class TwinEngine {
     ctx.fillStyle = 'rgba(20, 62, 72, 0.72)';
     ctx.fillRect(0, 0, S, S);
 
-    // 真实西南扇形陆地多边形
-    const landPoly: Array<[number, number]> = [
-      [-435, -560],
-      [920, -560],
-      [920, 355],
-      [680, 435],
-      [410, 485],
-      [-24, 502],
-      [-274, 380],
-      [-460, 44],
-      [-475, -320]
-    ];
-    ctx.fillStyle = 'rgba(62, 88, 56, 0.88)';
-    ctx.beginPath();
-    landPoly.forEach(([lx, lz], i) => {
-      if (i === 0) ctx.moveTo(mapX(lx), mapY(lz));
-      else ctx.lineTo(mapX(lx), mapY(lz));
-    });
-    ctx.closePath();
-    ctx.fill();
+    for (const ring of [island,shore,lagoon,islet]) {
+      ctx.fillStyle=(ring===island||ring===islet)?'#536e59':'#4498a6';
+      ctx.beginPath();
+      ring.forEach(([x,z],i)=>i?ctx.lineTo(mapX(x),mapY(z)):ctx.moveTo(mapX(x),mapY(z)));
+      ctx.closePath();
+      ctx.fill();
+    }
 
-    // 至善湖（非规则多湾蓝色水体轮廓 + 横跨湖腰的博雅桥）
-    ctx.fillStyle = '#2574aa';
-    ctx.beginPath();
-    const miniLake: Array<[number, number]> = [
-      [-70, 21],
-      [-73, -19],
-      [-66, -61],
-      [-93, -110],
-      [-124, -138],
-      [-147, -79],
-      [-128, -34],
-      [-127, -21],
-      [-139, 18],
-      [-117, 30],
-      [-89, 24]
-    ];
-    miniLake.forEach(([lx, lz], idx) => {
-      if (idx === 0) ctx.moveTo(mapX(lx), mapY(lz));
-      else ctx.lineTo(mapX(lx), mapY(lz));
-    });
-    ctx.closePath();
-    ctx.fill();
-
-    // 合益围涌 1390m 水系：明涌段（实线蓝）+ 广大路/商中北地下暗涵段（半透明虚线绘于路网底层，外层优先展示广大路！）
+    // 蓝色实线表示明涌，虚线表示推定暗涵。
     ctx.save();
     ctx.setLineDash([2.5, 3.0]);
     ctx.strokeStyle = 'rgba(56, 189, 248, 0.36)';
@@ -733,10 +786,10 @@ export class TwinEngine {
     ctx.strokeStyle = '#f5deb3';
     ctx.lineWidth = 1.9;
     ctx.beginPath();
-    ctx.moveTo(mapX(-70), mapY(-19.5));
-    ctx.lineTo(mapX(-128), mapY(-21.5));
-    ctx.moveTo(mapX(377), mapY(-268));
-    ctx.lineTo(mapX(399), mapY(-268));
+    ctx.moveTo(mapX(-88), mapY(-5));
+    ctx.lineTo(mapX(-156), mapY(-5));
+    ctx.moveTo(mapX(393), mapY(-228));
+    ctx.lineTo(mapX(415), mapY(-212));
     ctx.stroke();
 
     // 五级校道（市政沥青 / 校园沥青 / 水泥混凝土 / 透水步砖 / 绿道）分层绘制
@@ -813,9 +866,13 @@ export class TwinEngine {
 
   private animate = () => {
     requestAnimationFrame(this.animate);
-    const dt = Math.min(this.clock.getDelta(), 0.05);
+    const frameDt = this.clock.getDelta();
+    const dt = Math.min(frameDt, 0.05);
     const elapsed = this.clock.elapsedTime;
 
+    const uniforms=(this.lake.material as THREE.ShaderMaterial).uniforms;
+    uniforms.seconds.value=elapsed;
+    uniforms.daylight.value=({night:.11,dusk:.61,dawn:.68,noon:1})[this.getTimePreset()];
     // 1. 水面法线波纹流动
     if (this.pbr.pearlRiverWater.normalMap) {
       this.pbr.pearlRiverWater.normalMap.offset.x = elapsed * 0.012;
@@ -837,7 +894,7 @@ export class TwinEngine {
       const nz = s.centerZ + Math.sin(a) * s.radiusZ;
       const dx = -Math.sin(a) * s.radiusX * s.speed;
       const dz = Math.cos(a) * s.radiusZ * s.speed;
-      s.group.position.set(nx, 0.44 + Math.sin(elapsed * 2.2 + s.phase) * 0.015, nz);
+      s.group.position.set(nx, 0.245 + Math.sin(elapsed * 2.2 + s.phase) * 0.015, nz);
       s.group.rotation.y = Math.atan2(dx, dz);
     }
 
@@ -870,16 +927,47 @@ export class TwinEngine {
     }
 
     if (this.viewMode === 'drone') {
+      const key=(code:string)=>Number(this.keys.has('Key'+code));
+      const dir=this.controls.target.clone().sub(this.perspCamera.position);
+      dir.y=0; dir.normalize();
+      const pan=new THREE.Vector3(-dir.z,0,dir.x).multiplyScalar(key('D')-key('A'))
+        .addScaledVector(dir,key('W')-key('S'));
+      pan.y=key('E')-key('Q');
+      const pos=this.perspCamera.position;
+      const speed=THREE.MathUtils.clamp(pos.y*.42,8,85)*(this.keys.has('ShiftLeft')?2:1);
+      this.velocity.lerp(pan.normalize().multiplyScalar(speed),1-Math.exp(-6*dt));
+      if(!this.flight&&!this.isAutoCruising) {
+        pos.addScaledVector(this.velocity,dt);
+        this.controls.target.addScaledVector(this.velocity,dt);
+      }
       this.controls.update();
+      pos.y=THREE.MathUtils.clamp(pos.y,1.5,1600);
     } else if (this.viewMode === 'firstPerson') {
       this.updateFirstPerson(dt);
     }
 
     // 5. 更新 LOD 多级细节与动态天气阴影跟随
     for (const lod of this.lods) {
+      // At altitude keep the separate wings visible instead of replacing a
+      // whole group of dormitories with one large white box.
+      if(lod.levels[1]) lod.levels[1].distance=Math.max(profiles[this.quality].distance,
+        this.activeCamera.position.y>280?1800:0);
       lod.update(this.activeCamera);
     }
-    this.weather.update(dt, this.perspCamera.position);
+    const eye=this.activeCamera.position;
+    const target=this.viewMode==='orthoMap'?new THREE.Vector3(150,0,0):
+      this.viewMode==='firstPerson'?eye:this.controls.target;
+    const span=this.viewMode==='orthoMap'?860:Math.min(820,Math.max(86,eye.distanceTo(target)*.84));
+    const shadow=this.weather.sunLight;
+    if (this.shadowAt<0 || elapsed-this.shadowAt>.4 ||
+        Math.hypot(target.x-shadow.target.position.x,target.z-shadow.target.position.z)>span*.13 ||
+        Math.abs(span-shadow.shadow.camera.right)>span*.15) {
+      this.shadowAt=elapsed;
+      this.renderer.shadowMap.needsUpdate=true;
+      this.weather.frameShadows(target,span);
+    }
+    this.weather.update(dt, eye);
+    this.updateLeaves(eye,profiles[this.quality].foliage,elapsed);
 
     if (this.selectionRing.visible) {
       const p = 1 + Math.sin(elapsed * 3.0) * 0.06;
@@ -888,22 +976,30 @@ export class TwinEngine {
       );
     }
 
+    this.renderer.info.reset();
+    const fog=this.scene.fog;
+    if(this.viewMode==='orthoMap')this.scene.fog=null;
     this.renderer.render(this.scene, this.activeCamera);
+    this.scene.fog=fog;
     this.updateLabels();
-    this.renderMinimap();
+    if(!this.immersive && this.frameCounter%5===0) this.renderMinimap();
 
     // 6. FPS 监测、动态画质自适应与实时 GIS 经纬度遥测回调
     this.frameCounter++;
-    this.fpsAccum += dt;
+    this.fpsAccum += frameDt;
     if (this.fpsAccum >= 0.6) {
       this.currentFps = Math.round(this.frameCounter / this.fpsAccum);
       this.frameCounter = 0;
       this.fpsAccum = 0;
 
-      if (this.currentFps < 26 && !this.lowPerfAdapted) {
-        this.lowPerfAdapted = true;
-        this.renderer.setPixelRatio(1);
-        this.weather.setShadowQuality(1024);
+      // Protect a sustained interactive session. Keep photography profiles fixed.
+      if (this.quality!=='cinematic' && this.quality!=='ultra') {
+        this.slowWindows=this.currentFps<24?this.slowWindows+1:0;
+        const cap=Math.min(window.devicePixelRatio,profiles[this.quality].pixelRatio);
+        if(this.slowWindows>=4) this.pixelRatio=Math.max(.7, this.pixelRatio-.1);
+        else if(this.currentFps>50) this.pixelRatio=Math.min(cap,this.pixelRatio+.04);
+        if(Math.abs(this.renderer.getPixelRatio()-this.pixelRatio)>.01)
+          this.renderer.setPixelRatio(this.pixelRatio);
       }
 
       const focusPt =

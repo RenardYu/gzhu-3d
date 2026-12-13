@@ -1,11 +1,7 @@
 #!/usr/bin/env python3
 """
-广州大学 1:1 数字孪生多视角 3D 离线光栅化视觉检验渲染器 (Iteration 4 - 路面分层铺装 + 非规则蓝色至善湖/博雅桥/德馨亭专项版)
-输出 4 张核心实景检验快照：
-1. 09_zhishan_lake_and_central_plaza_verified.png: 图书馆周边四向差异化铺地 + 非规则多湾偏蓝至善湖 + 跨湖博雅桥 + 西岸德馨亭 + 校训塔复合广场全景
-2. 11_boya_bridge_dexin_pavilion_closeup.png: “博雅桥边、德馨亭上”近景特写（检验50条主梁微拱博雅桥、桥心观景台、重檐六角飞檐德馨亭、浅水石滩与蔚蓝湖水）
-3. 10_boya_bridge_commercial_and_living_zone.png: 商中过街天桥 + 广大商业中心全街区暖砂岩硬质铺装 + 梅兰竹菊 U 型合院宿舍组团硬质院落铺地
-4. 12_juyuan2_u_courtyard_student_photo_match.png: 菊二 5F 走廊实拍同角度 U 型合院宿舍检验图
+旧版独立离线光栅化存档。坐标与现行场景不一致，不能用于当前版本验收。
+请从 Vite 启动的实际应用中使用 npm run inspect 截图。
 """
 
 import json

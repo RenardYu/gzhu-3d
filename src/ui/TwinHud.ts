@@ -1,3 +1,4 @@
+import { qualityFor } from '../engine/quality';
 import {
   AERIAL_PRESETS,
   BUILDING_REGISTRY,
@@ -11,9 +12,9 @@ import { WeatherPreset } from '../environment/weatherSystem';
 import { TelemetryData, TwinEngine, ViewMode } from '../engine/TwinEngine';
 
 const CONFIDENCE_LABELS = {
-  VERIFIED: '实测坐标核验',
+  VERIFIED: '测量确认',
   CROSS_CHECKED: '多源交叉核实',
-  ESTIMATED: '规划资料估算'
+  ESTIMATED: '模型估算'
 };
 
 export class TwinHud {
@@ -21,7 +22,7 @@ export class TwinHud {
   private selectedZone: 'all' | BuildingZone = 'all';
   private keyword = '';
   private currentBuilding: BuildingRecord | null = null;
-  private labelsOn = true;
+  private labelsOn = false;
 
   private drawerEl = document.getElementById('landmark-drawer')!;
   private toggleDrawerBtn = document.getElementById('toggle-drawer-btn')!;
@@ -70,15 +71,20 @@ export class TwinHud {
   constructor(engine: TwinEngine) {
     this.engine = engine;
 
-    if (window.innerWidth <= 820) {
-      this.drawerEl.classList.add('collapsed');
-    }
-
+    this.drawerEl.classList.add('collapsed');
+    const quality=document.querySelector<HTMLSelectElement>('#quality')!;
+    quality.value=engine.getQuality();
+    quality.onchange=()=>{engine.setQuality(qualityFor(quality.value)); quality.blur();};
+    document.getElementById('btn-immersive')!.onclick=()=>engine.setImmersive(true);
+    document.querySelectorAll<HTMLElement>('[data-time]').forEach(b=>b.classList.toggle('active',b.dataset.time===engine.getTimePreset()));
+    document.querySelectorAll<HTMLElement>('[data-weather]').forEach(b=>b.classList.toggle('active',b.dataset.weather===engine.getWeatherPreset()));
+    document.querySelector('.hud-dock')!.addEventListener('click',()=>this.syncModeButtons());
     this.renderAerialPresets();
     this.renderZoneTabs();
     this.renderBuildingList();
     this.populateNavigationSelects();
     this.bindEvents();
+    this.syncModeButtons();
   }
 
   private renderAerialPresets() {
@@ -91,7 +97,7 @@ export class TwinHud {
       btn.addEventListener('click', () => {
         this.engine.flyToAerialPreset(p.id);
         this.syncModeButtons();
-        if (window.innerWidth <= 820) this.drawerEl.classList.add('collapsed');
+        if (window.innerWidth <= 820) {this.drawerEl.classList.add('collapsed');document.body.classList.remove('guiding');}
       });
       this.presetListEl.appendChild(btn);
     }
@@ -131,17 +137,20 @@ export class TwinHud {
       const item = document.createElement('button');
       item.className = `landmark-item ${this.currentBuilding?.id === b.id ? 'active' : ''}`;
       const stageTag = PRECISION_STAGE_LABELS[b.precisionStage];
+      const size = ['zhishan-lake','heyiwei-stream'].includes(b.id)
+        ? '水域边界待核'
+        : `约 ${b.dimensions.floors} 层 (${b.dimensions.height} m)`;
       item.innerHTML = `
         <div class="landmark-item-top">
           <span class="landmark-item-name">${b.shortName}</span>
           <span class="landmark-item-tag">${stageTag}</span>
         </div>
-        <div class="landmark-item-sub">${b.zoneLabel} · ${b.dimensions.floors}层 (${b.dimensions.height}m) · ${CONFIDENCE_LABELS[b.confidence]}</div>
+        <div class="landmark-item-sub">${b.zoneLabel} · ${size} · ${CONFIDENCE_LABELS[b.confidence]}</div>
       `;
       item.addEventListener('click', () => {
         this.engine.focusBuilding(b.id, true);
         this.syncModeButtons();
-        if (window.innerWidth <= 820) this.drawerEl.classList.add('collapsed');
+        if (window.innerWidth <= 820) {this.drawerEl.classList.add('collapsed');document.body.classList.remove('guiding');}
       });
       this.buildingListEl.appendChild(item);
     }
@@ -166,7 +175,8 @@ export class TwinHud {
 
     this.infoTitleEl.textContent = b.name;
     this.infoCoordsEl.textContent = `WGS84: ${b.wgs84.lat.toFixed(6)}°N, ${b.wgs84.lng.toFixed(6)}°E | 局部米制: (${b.meterPos.x}m, ${b.meterPos.z}m)`;
-    this.infoSpecsEl.textContent = `规模: ${b.dimensions.length}m × ${b.dimensions.width}m | 高度: ${b.dimensions.height}m (地上${b.dimensions.floors}层) | 立面: ${b.architecture.facadeMaterial}`;
+    this.infoSpecsEl.textContent = `模型约 ${b.dimensions.length}m × ${b.dimensions.width}m · 高度约 ${b.dimensions.height}m (地上${b.dimensions.floors}层) · ${b.architecture.facadeMaterial}`;
+    if(['zhishan-lake','heyiwei-stream'].includes(b.id))this.infoSpecsEl.textContent=b.architecture.footprintType;
     this.infoDescEl.textContent = b.description + (b.estimationNotes ? ` [注: ${b.estimationNotes}]` : '');
 
     this.infoFeaturesEl.innerHTML = b.architecture.signatureFeatures
@@ -186,6 +196,7 @@ export class TwinHud {
   }
 
   private syncModeButtons() {
+    this.btnCruise.classList.toggle("active",this.engine.cruising);
     const m: ViewMode = this.engine.getViewMode();
     this.btnModeDrone.classList.toggle('active', m === 'drone');
     this.btnModeWalk.classList.toggle('active', m === 'firstPerson');
@@ -199,6 +210,7 @@ export class TwinHud {
   private bindEvents() {
     this.toggleDrawerBtn.addEventListener('click', () => {
       this.drawerEl.classList.toggle('collapsed');
+      document.body.classList.toggle('guiding',!this.drawerEl.classList.contains('collapsed'));
     });
 
     this.searchInput.addEventListener('input', () => {
@@ -214,8 +226,9 @@ export class TwinHud {
         return;
       }
       const sol = this.engine.showNavigationRoute(fromId, toId);
+      if (!sol) this.navResultEl.textContent = "暂未找到可通行的路线";
       if (sol) {
-        this.navResultEl.textContent = `路线长约 ${sol.distanceMeters} 米（步行约 ${sol.walkMinutes} 分钟）${sol.passesBoyaBridge ? ' · 途经博雅桥跨中环西路' : ''}`;
+        this.navResultEl.textContent = `路线长约 ${sol.distanceMeters} 米（步行约 ${sol.walkMinutes} 分钟）${sol.passesBoyaBridge ? ' · 途经博雅桥' : ''}`;
       }
     });
 
@@ -267,7 +280,7 @@ export class TwinHud {
     this.btnLabels.addEventListener('click', () => {
       this.labelsOn = !this.labelsOn;
       this.engine.setLabelsVisible(this.labelsOn);
-      this.btnLabels.textContent = this.labelsOn ? '建筑名: 开' : '建筑名: 关';
+      this.btnLabels.setAttribute('aria-pressed',String(this.labelsOn));
       this.btnLabels.classList.toggle('active', this.labelsOn);
     });
 

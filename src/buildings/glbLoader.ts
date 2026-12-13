@@ -7,7 +7,7 @@ const modelCache = new Map<string, Promise<THREE.Group>>();
 
 /**
  * 为无 UV 的程序化 .glb 网格生成世界尺度三平面立方体投影 UV（Box Planar UV），
- * 使花岗岩干挂缝、陶土劈开砖、金属屋面板法线与粗糙度贴图在 GLB 地标上呈现真实 1:1 建筑尺度肌理！
+ * 使花岗岩干挂缝、陶土劈开砖、金属屋面板法线与粗糙度贴图在 GLB 地标上呈现统一尺度的纹理。
  */
 function ensureArchitecturalBoxUvs(geo: THREE.BufferGeometry, tileMeters = 12.0) {
   if (geo.attributes.uv) return;
@@ -41,6 +41,7 @@ function ensureArchitecturalBoxUvs(geo: THREE.BufferGeometry, tileMeters = 12.0)
 
 function resolveGlbPbrMaterial(matName: string, pbr: PbrMaterialLibrary): THREE.Material | null {
   const n = matName.toLowerCase();
+  if (n.includes('library_glass')) return pbr.readingRoomGlass;
   if (n.includes('glass')) {
     if (n.includes('rail')) return pbr.balconyGlass;
     if (n.includes('warm') || n.includes('lobby')) return pbr.lobbyWarmGlass;

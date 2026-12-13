@@ -1,3 +1,5 @@
+import {upstream,outfall,inLake,boya,bridgeHeight,placements} from '../data/campusSurvey';
+
 export interface OrientedCollider {
   cx: number;
   cz: number;
@@ -8,26 +10,6 @@ export interface OrientedCollider {
   isWalkableDeck?: boolean;
   deckMinY?: number;
 }
-
-const HEYIWEI_LIVING_COLLISION_PTS: Array<[number, number]> = [
-  [558, -424],
-  [496, -384],
-  [446, -344],
-  [412, -304],
-  [388, -268],
-  [377, -226],
-  [368, -202] // 合益围涌在此转入广大路地下箱涵，商中北至红棉路外层路面100%连续畅通！
-];
-
-const HEYIWEI_WEST_COLLISION_PTS: Array<[number, number]> = [
-  [-138, -8],
-  [-164, -10],
-  [-218, -28],
-  [-272, -48],
-  [-332, -64],
-  [-402, -64],
-  [-482, -66]
-];
 
 function distToPolyline(px: number, pz: number, pts: Array<[number, number]>): number {
   let bestSq = Infinity;
@@ -53,10 +35,10 @@ function distToPolyline(px: number, pz: number, pts: Array<[number, number]>): n
  * 支撑第一人称 1.70m 真实成年人视角在校园道路、广场、博雅桥、菊兰步桥与过街天桥上的重力行走与水岸阻挡。
  */
 export class CollisionWorld {
-  private colliders: OrientedCollider[] = [];
+  readonly colliders: OrientedCollider[] = [];
 
   public clear() {
-    this.colliders = [];
+    this.colliders.length = 0;
   }
 
   public addBoxCollider(
@@ -91,7 +73,7 @@ export class CollisionWorld {
   ): { x: number; z: number; groundY: number } {
     let rx = nextX;
     let rz = nextZ;
-    let groundY = 0;
+    let groundY = .1;
     let onWalkableBridge = false;
 
     for (const col of this.colliders) {
@@ -135,28 +117,56 @@ export class CollisionWorld {
 
     if (rx < -452) rx = -452;
     if (rx > 895) rx = 895;
-    if (rz < -535) rx = -535;
+    if (rz < -630) rz = -630;
     if (rz > 488) rz = 488;
 
-    // 至善湖水岸防落水保护（开放博雅桥跨湖通道与北涵桥）
-    const lakeDx = (rx + 109) / 37;
-    const lakeDz = (rz + 37) / 66;
-    const onBoyaLakeBridge = rz >= -25.5 && rz <= -15.5 && rx >= -132 && rx <= -68;
-    if (!onBoyaLakeBridge && !onWalkableBridge && lakeDx * lakeDx + lakeDz * lakeDz < 0.88) {
-      rx = prevX;
-      rz = prevZ;
+    // Walk across the same profiles used for the mesh and route line.
+    const deck = surfaceY(rx,rz);
+    if (deck !== null) groundY = Math.max(groundY, deck);
+    else if (!onWalkableBridge && waterAt(rx,rz)) {
+      rx=prevX;
+      rz=prevZ;
+      groundY=surfaceY(rx,rz) ?? .1;
     }
-
-    // 合益围涌溪岸防落水保护（在菊兰步桥、菊兰北桥、门诊部桥、红棉路桥、格物路桥等可通行桥面处自动放行）
-    if (!onWalkableBridge) {
-      const dUp = distToPolyline(rx, rz, HEYIWEI_LIVING_COLLISION_PTS);
-      const dWest = distToPolyline(rx, rz, HEYIWEI_WEST_COLLISION_PTS);
-      if (dUp < 4.4 || dWest < 3.8) {
-        rx = prevX;
-        rz = prevZ;
-      }
+    for (const id of overpasses) {
+      const [x,z,rotation]=placements[id];
+      const u=(rx-x)*Math.cos(rotation)-(rz-z)*Math.sin(rotation);
+      const v=(rx-x)*Math.sin(rotation)+(rz-z)*Math.cos(rotation);
+      const height=stairHeight(id,u,v);
+      if(height!==null && feetY>height-1) groundY=Math.max(groundY,height);
     }
-
-    return { x: rx, z: rz, groundY };
+    return { x:rx,z:rz,groundY };
   }
+}
+
+export const overpasses=['zhonghuan-overpass','east-zhonghuan-overpass'];
+export function stairHeight(id:string,u:number,v:number) {
+  const east=id===overpasses[1], end=east?21:22;
+  if (Math.abs(v)>end || Math.abs(u)>6 || u*v<0) return null;
+  if (Math.abs(v)>=7.5 && Math.abs(v)<=9.5) return 6.45;
+  if(Math.abs(u)<2.8 || Math.abs(v)<9.5) return null;
+  return .15+6.3*(end-Math.abs(v))/(end-9.5);
+}
+
+export function waterAt(x:number,z:number) {
+  return inLake(x,z) || distToPolyline(x,z,upstream)<5.5 || distToPolyline(x,z,outfall)<4.6;
+}
+
+export function surfaceY(x:number,z:number) {
+  if (Math.abs(z-boya.z)<2.3 && x>=boya.west-3.1 && x<=boya.east+3.1){
+    const run=Math.max(boya.west-x,x-boya.east,0);
+    if(run>0)return .76-.135*Math.min(4,Math.floor(run/.62));
+    return bridgeHeight((x-boya.west)/(boya.east-boya.west));
+  }
+  if (Math.hypot(x+143,z+17)<7.2) return 1.08;
+  if (Math.abs(x+143)<1.65 && z>=-12 && z<=-5) return .79;
+  if (Math.abs(x)<=19.6 && z<48 && z>=16.5)
+    return Math.min(4.82,.22+Math.max(0,47.6-z)*.31);
+  const u=(x-404)*Math.cos(.65)+(z+220)*Math.sin(.65);
+  const v=-(x-404)*Math.sin(.65)+(z+220)*Math.cos(.65);
+  if (Math.abs(u)<13 && Math.abs(v)<2.15){
+    if(Math.abs(u)>11)return .78-.28*(Math.abs(u)-11);
+    return .78+.86*Math.max(0,Math.cos(Math.PI*u/22));
+  }
+  return null;
 }

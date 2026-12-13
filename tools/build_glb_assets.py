@@ -1,14 +1,5 @@
 #!/usr/bin/env python3
-"""
-广州大学（大学城校区）1:1 数字孪生独立三维建筑资产与 GeoJSON 生成工具 (Iteration 3 - 写实立面与细节增强版)
-增强记录：
-1. library_main.glb: 新增 1F 裙房密集书库窗列与中梃（告别大白块基座）、2F 礼仪主入口凹廊旋转玻璃门厅与金属雨棚、东西侧翼陶土红竖向服务核、屋顶中央空调冷却机组与百叶围挡。
-2. boya_bridge.glb: 新增广州天桥最具代表性的两侧紫红色【簕杜鹃（三角梅）空中花廊花箱】、钢箱梁纵向结构腹板肋、廊顶轻钢横梁以及引桥梯道金属扶手栏杆。
-3. motto_tower.glb: 新增四柱之间深灰竖向金属百叶格栅、陶土红基座叠级压顶、四面石英钟深色金属外圈与立体刻度、校训牌匾赤红石材背板。
-4. gymnasium.glb: 新增首层运动员与观众落地玻璃门厅及柱列、二层环幕竖向铝合金遮阳翼片、屋脊通风百叶天窗。
-5. performing_arts.glb: 新增弧形前厅外圈 V 形现代斜撑柱廊、迎宾悬挑雨棚、后部舞台机械塔百叶排烟窗与装卸卷闸门。
-6. main_gate.glb: 新增人车分流智能红白道闸杆、行人刷卡通道顶棚、大理石礼仪景墙立体凹凸压线。
-"""
+"""Rebuild six editable campus assets. Dimensions are visual estimates."""
 
 import json
 import math
@@ -17,7 +8,7 @@ from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 MODELS_DIR = ROOT_DIR / "public" / "models"
-GEO_DIR = ROOT_DIR / "public" / "geo"
+MODELS_DIR.mkdir(parents=True, exist_ok=True)
 
 
 class GlbBuilder:
@@ -112,7 +103,7 @@ class GlbBuilder:
             p01 = (cx + math.cos(a0) * r_top * scale_x, y1, cz + math.sin(a0) * r_top * scale_z)
             nx = math.cos((a0 + a1) * 0.5)
             nz = math.sin((a0 + a1) * 0.5)
-            self._append_quad(mat_idx, p00, p10, p11, p01, (nx, 0.0, nz))
+            self._append_quad(mat_idx, p00, p01, p11, p10, (nx, 0.0, nz))
             self._append_tri(mat_idx, (cx, y1, cz), p11, p01)
             self._append_tri(mat_idx, (cx, y0, cz), p00, p10)
 
@@ -260,155 +251,146 @@ class GlbBuilder:
 
 
 def build_library_glb():
+    """South colonnade and curved stacks. Local +Z faces the entrance."""
     b = GlbBuilder("GZHU_Library_Main")
-    m_stone_light = b.add_material("Granite_Light", (0.79, 0.76, 0.71, 1.0), 0.04, 0.74)
-    m_stone_warm = b.add_material("Granite_Warm", (0.71, 0.67, 0.61, 1.0), 0.04, 0.78)
-    m_terracotta = b.add_material("Base_Terracotta", (0.59, 0.30, 0.24, 1.0), 0.04, 0.76)
-    m_glass = b.add_material("Curtain_Glass_Coated", (0.14, 0.24, 0.32, 0.90), 0.35, 0.12, True)
-    m_warm_glass = b.add_material("Lobby_Warm_Glass", (0.84, 0.76, 0.62, 1.0), 0.18, 0.24)
-    m_silver = b.add_material("Aluminum_Sunshade", (0.77, 0.80, 0.84, 1.0), 0.55, 0.34)
-    m_dark = b.add_material("Mullion_DarkSteel", (0.18, 0.22, 0.26, 1.0), 0.62, 0.42)
-    m_grass = b.add_material("Roof_Garden_Lawn", (0.28, 0.41, 0.24, 1.0), 0.0, 0.92)
+    stone = b.add_material("Granite_Light", (.79, .76, .71, 1))
+    warm = b.add_material("Granite_Warm", (.65, .59, .51, 1))
+    frame = b.add_material("Mullion_DarkSteel", (.12, .16, .20, 1))
+    glass = b.add_material("Library_Glass", (.12, .25, .32, 1), .22, .19)
+    recess = b.add_material("Shadow_Recess", (.055, .072, .08, 1))
+    roof = b.add_material("Roof_Panel", (.38, .39, .38, 1))
+    lawn = b.add_material("Planter_Green", (.15, .24, .1, 1))
+    box = b.add_box
 
-    # 1F 花岗岩厚重裙房基座 (高 5.2m) + 二层平台女儿墙玻璃栏板 + 首层密集书库与自习室真实窗列
-    b.add_box(m_stone_warm, 112.0, 5.2, 72.0, 0.0, 2.6, -2.0)
-    b.add_box(m_stone_light, 113.4, 0.45, 73.4, 0.0, 5.25, -2.0)
-    # 首层四向带形采光窗与深灰铝合金竖梃（消除裙房纯色大盒子感）
-    for side in (-1, 1):
-        b.add_box(m_glass, 36.0, 2.5, 72.5, side * 35.0, 2.7, -2.0)
-        for wz in range(-32, 33, 6):
-            b.add_box(m_dark, 36.4, 2.6, 0.28, side * 35.0, 2.7, wz - 2.0)
-    b.add_box(m_glass, 94.0, 2.5, 1.2, 0.0, 2.7, -37.6)
-    # 1F 礼仪大台阶下方首层门厅与读者服务通道
-    b.add_box(m_warm_glass, 20.0, 3.4, 2.4, 0.0, 1.9, 33.4)
+    # The arc is on the NORTH, not on the front of the entrance hall.
+    # Chords share their endpoints. Recessed glazing, deep piers, parapet
+    # and horizontal spandrels follow the same radial grid.
+    count = 40
+    radius, centre_z = 72, 16
+    for i in range(count):
+        a = math.pi * (i+.5)/count
+        def arc(m, r, y, h, d, w=None, offset=0):
+            width = 2*r*math.tan(math.pi/(count*2))+.04 if w is None else w
+            x = r*math.cos(a) + offset*math.sin(a)
+            z = centre_z-r*math.sin(a) + offset*math.cos(a)
+            box(m, width, h, d, x, y, z, a-math.pi/2)
+        arc(recess, 59, 12.3, 24.6, 20)
+        arc(roof, 60, 24.8, .6, 23)
+        arc(glass, 69.55, 12.6, 23.8, .58)
+        arc(stone, 70.5, 12.6, 25.2, 3, 1.55, -2.7)
+        for x in (-1.4, 0, 1.4):
+            arc(frame, 69.95, 12.6, 23.9, .18, .09, x)
+        for j in range(5):
+            arc(stone, 70.35, .58 + 4.9*j, 1.02, 1.28)
+            arc(frame, 69.99, 3.82 + j*4.9, .1, .16)
+        arc(stone, 71, 24.85, 1.5, 2.25)
+        arc(warm, 71.75, 25.67, .17, 1)
+    box(roof, 99, 24.92, 30, 0, 12.46, 1)
+    for i in range(50):
+        half = math.sqrt(50**2-i*i)
+        box(roof, 2*half, 24.96, 1.05, 0, 12.48, 15.5-i)
+    box(roof, 45, 24.97, 25, 0, 12.485, 1)
+    for x in (-39, 39):
+        for z in (-10, 14):
+            box(lawn, 20, .15, 16, x, 25.14, z)
+    box(frame, 34, .65, 25, 0, 25.25, -3)
+    box(glass, 33.8, .3, 24.8, 0, 25.74, -3)
+    for i in range(-8,9):
+        box(stone, .115, .16, 24.9, 2*i, 25.96, -3)
+    for i in range(-5,6):
+        box(stone, 33.9, .16, .11, 0, 25.96, i*2.25-3)
 
-    # 二层大平台边缘安全夹胶玻璃护栏
-    for side in (-1, 1):
-        b.add_box(m_glass, 38.0, 1.05, 0.18, side * 36.0, 5.95, 34.2)
+    def screen(x,z,width,angle=0):
+        # Local +z points out. Grid mullions are separate from the glass.
+        def panel(m,w,h,d,u,y,v):
+            box(m,w,h,d,x+u*math.cos(angle)+v*math.sin(angle),y,
+                z-u*math.sin(angle)+v*math.cos(angle),angle)
+        panel(glass,width,23.4,.24,0,12.5,0)
+        n = round(width/1.75)
+        for j in range(n+1):
+            panel(frame,.085,23.4,.14,width*(j/n-.5),12.5,.165)
+        for j in range(1,15):
+            panel(frame,width,.085,.12,0,1.64*j,.17)
+        for j in range(6):
+            panel(stone,width+.15,1.05 if j else 1.6,.85,0,.5+j*4.85,.32)
+        for j in range(0,n+1,2):
+            panel(stone,.44,24.65,.96,width*(j/n-.5),12.55,.58)
+        panel(stone,width+1.1,1.25,1.8,0,24.94,.3)
 
-    # 南向直通二层平台的 28m 宽花岗岩礼仪大台阶 + 中央御道分流扶手栏杆
-    for s in range(10):
-        step_h = 0.52
-        cur_h = (s + 1) * step_h
-        b.add_box(m_stone_light, 28.0, cur_h, 1.4, 0.0, cur_h * 0.5, 46.6 - s * 1.35)
-    b.add_box(m_stone_warm, 1.8, 5.8, 14.5, -14.9, 2.9, 40.5)
-    b.add_box(m_stone_warm, 1.8, 5.8, 14.5, 14.9, 2.9, 40.5)
-    b.add_box(m_dark, 0.18, 0.95, 13.8, 0.0, 3.4, 40.4)
+    # West reading wing and east return enclosing the entrance forecourt.
+    for side in (-1,1):
+        box(recess,46,24.75,17,side*46,12.375,22)
+        screen(side*46,30.65,46)
+        box(stone,2.65,25.52,22,side*70.1,12.76,23)
+        box(stone,3.5,25.52,20,side*23,12.76,23)
+        screen(side*21.45,23.7,15.2,-side*math.pi/2)
+        box(glass,4.6,24.3,2,side*26.8,12.45,32.8)
+        for i in range(5):
+            box(frame,4.6,.12,.2,side*26.8,3+i*4.95,33.83)
+    box(recess,20,18,44,58,13.6,53)
+    screen(47.8,53,44,-math.pi/2)
+    screen(68.2,53,44,math.pi/2)
+    screen(58,75.2,20)
+    for i in range(7):
+        b.add_cylinder(stone,.78,.81,24.6,42,12.3,34+i*7,16)
+    box(stone,5.1,25.7,3.25,43,12.85,76)
+    box(stone,9,1.38,46,44,25,54)
+    box(roof,21,1.42,44,58,24.87,53)
 
-    # 二层主入口门厅雨棚与暖光刷卡闸机门斗
-    b.add_box(m_warm_glass, 18.0, 4.4, 4.2, 0.0, 7.4, 26.8)
-    b.add_box(m_silver, 22.0, 0.45, 5.8, 0.0, 9.8, 29.2)
-
-    # 东西两侧 2F-5F 阶梯阅览双翼 + 岭南陶土红竖向楼梯电梯服务核 + 外遮阳百叶肋
-    for side in (-1, 1):
-        wx = side * 36.5
-        b.add_box(m_stone_light, 38.0, 17.15, 58.0, wx, 13.78, -4.0)
-        # 侧翼外端与背侧陶土红电梯/消防楼梯竖向体块（赋予真实色彩对比与现代高校建筑层次）
-        b.add_box(m_terracotta, 6.2, 17.55, 14.5, side * 53.2, 13.98, -14.0)
-        b.add_box(m_terracotta, 9.5, 17.55, 5.2, wx, 13.98, -33.2)
-
-        for fl in range(4):
-            fy = 7.4 + fl * 4.12
-            b.add_box(m_glass, 34.4, 2.52, 58.6, wx, fy, -4.0)
-            b.add_box(m_silver, 35.6, 0.34, 59.5, wx, fy + 1.40, -4.0)
-            b.add_box(m_dark, 35.0, 0.18, 59.0, wx, fy - 1.28, -4.0)
-        for k in range(-4, 5):
-            b.add_box(m_stone_light, 0.92, 17.15, 59.6, wx + k * 4.0, 13.78, -4.0)
-        for kz in range(-6, 7):
-            b.add_box(m_dark, 38.6, 16.8, 0.24, wx, 13.78, -4.0 + kz * 4.2)
-
-    # 中央半圆弧通高采光玻璃中庭 + 竖向隐框幕墙龙骨 + 5道银灰水平遮阳环
-    b.add_cylinder(m_glass, 23.5, 23.5, 17.2, 0.0, 13.8, 8.0, segs=36, scale_x=1.18, scale_z=0.82)
-    for ly in (7.8, 11.4, 15.0, 18.6, 21.9):
-        b.add_cylinder(m_silver, 24.15, 24.15, 0.36, 0.0, ly, 8.0, segs=36, scale_x=1.18, scale_z=0.82)
-    for ang_i in range(18):
-        ang = (ang_i / 18.0) * math.pi * 2
-        mx = math.cos(ang) * 23.7 * 1.18
-        mz = 8.0 + math.sin(ang) * 23.7 * 0.82
-        b.add_box(m_dark, 0.28, 17.1, 0.28, mx, 13.8, mz)
-
-    # 南主立面高耸门廊石柱列 (y: 5.2m -> 22.42m)
-    for px in (-21.0, -13.0, -5.5, 5.5, 13.0, 21.0):
-        b.add_box(m_stone_light, 1.5, 17.22, 1.5, px, 13.81, 29.0)
-        b.add_box(m_stone_warm, 1.9, 0.85, 1.9, px, 5.62, 29.0)
-
-    # 标志性大悬挑现代水平飘板屋盖 + 深灰金属挑檐包边
-    for gx in range(4):
-        for gz in range(3):
-            bw, bd = 116.0 / 4.0, 75.0 / 3.0
-            bx = -58.0 + (gx + 0.5) * bw
-            bz = -38.0 + (gz + 0.5) * bd
-            b.add_box(m_stone_light, bw - 0.06, 1.25, bd - 0.06, bx, 23.05, bz)
-    for side in (-1, 1):
-        b.add_box(m_dark, 116.6, 0.30, 0.36, 0.0, 23.48, -0.5 + side * 37.65)
-        b.add_box(m_dark, 0.36, 0.30, 75.6, side * 58.15, 23.48, -0.5)
-
-    # 屋顶两侧生态绿化花园池 + 北侧中央空调冷却塔与金属百叶设备房（航拍真实屋面细节！）
-    for side in (-1, 1):
-        b.add_box(m_stone_warm, 28.4, 0.45, 42.0, side * 39.5, 23.95, -1.0)
-        b.add_box(m_grass, 27.2, 0.52, 40.8, side * 39.5, 24.02, -1.0)
-        # 屋顶北端空调冷水机组群与百叶围挡
-        b.add_box(m_dark, 18.0, 2.2, 8.2, side * 34.0, 24.8, -29.0)
-        for cx_off in (-5.2, 0.0, 5.2):
-            b.add_cylinder(m_silver, 1.8, 1.8, 2.4, side * 34.0 + cx_off, 25.0, -29.0, segs=16)
-
-    # 中央高侧窗采光冠顶与钢构井字采光肋
-    b.add_cylinder(m_stone_light, 18.2, 18.6, 0.9, 0.0, 24.18, 4.0, segs=32, scale_x=1.12, scale_z=0.76)
-    b.add_cylinder(m_glass, 17.6, 17.8, 1.5, 0.0, 25.35, 4.0, segs=32, scale_x=1.12, scale_z=0.76)
-    b.add_cylinder(m_silver, 19.6, 19.6, 0.65, 0.0, 26.42, 4.0, segs=32, scale_x=1.12, scale_z=0.76)
-
+    # Entrance glazing and six full-height piers, stone stair and landings.
+    box(glass,44,20,.65,0,14.5,16.5)
+    box(warm,44,4.8,17,0,2.4,24)
+    box(stone,46,1.41,20,0,24.96,23.6)
+    for j in range(-15,16):
+        box(frame,.075,20,.18,j*1.4,14.6,16.91)
+    for j in range(14):
+        box(frame,43,.08,.18,0,4.9+j*1.45,16.94)
+    for j in range(6):
+        box(stone,1.56,20.15,2,-21+8.4*j,14.48,29.5)
+    box(frame,9,2.8,2.4,0,6.19,18.1)
+    for j in range(-2,3):
+        box(glass,1.61,2.6,.18,j*1.71,6.15,19.35)
+    box(frame,11,.24,5,0,7.66,19)
+    box(stone,11.15,.12,5.05,0,7.82,19)
+    for j in range(30):
+        h = 4.8-.155*j
+        z = 32.7+.44*j+(1.7 if j>=15 else 0)
+        box(warm,39,h,.455,0,h/2,z)
+        box(stone,39,.04,.08,0,h-.024,z+.225)
+        for sign in (-1,1):
+            box(stone,.92,h+.48,.46,sign*19.78,h/2+.24,z)
+    box(warm,39,2.58,1.72,0,1.29,39.93)
     b.save(MODELS_DIR / "library_main.glb")
 
 
 def build_motto_tower_glb():
-    b = GlbBuilder("GZHU_Motto_Clock_Tower")
-    m_granite = b.add_material("Tower_Granite", (0.81, 0.78, 0.73, 1.0), 0.04, 0.72)
-    m_warm = b.add_material("Granite_Warm", (0.72, 0.68, 0.62, 1.0), 0.04, 0.76)
-    m_terracotta = b.add_material("Base_Terracotta", (0.58, 0.31, 0.25, 1.0), 0.04, 0.76)
-    m_crimson = b.add_material("Crimson_PlaqueBase", (0.52, 0.16, 0.17, 1.0), 0.08, 0.65)
-    m_steel = b.add_material("Crown_DarkSteel", (0.20, 0.24, 0.28, 1.0), 0.64, 0.40)
-    m_clock = b.add_material("Clock_Face", (0.96, 0.93, 0.86, 1.0), 0.1, 0.25)
-    m_glass = b.add_material("Core_Glass", (0.16, 0.25, 0.32, 0.88), 0.35, 0.12, True)
-
-    # 三级圆形叠级花岗岩礼仪台基
-    b.add_cylinder(m_warm, 22.0, 23.5, 0.36, 0.0, 0.18, 0.0, segs=48)
-    b.add_cylinder(m_granite, 14.0, 15.2, 0.42, 0.0, 0.56, 0.0, segs=40)
-    b.add_cylinder(m_warm, 9.6, 10.4, 0.45, 0.0, 0.98, 0.0, segs=36)
-
-    # 陶土红石材基座 + 四向赤红校训碑刻框座
-    b.add_box(m_terracotta, 8.6, 4.2, 8.6, 0.0, 3.2, 0.0)
-    b.add_box(m_crimson, 7.2, 2.2, 8.85, 0.0, 3.1, 0.0)
-    b.add_box(m_crimson, 8.85, 2.2, 7.2, 0.0, 3.1, 0.0)
-    b.add_box(m_granite, 9.4, 0.58, 9.4, 0.0, 5.5, 0.0)
-
-    # 四角高耸花岗岩主柱 + 中央采光玻璃核 + 竖向金属报时扬声百叶格栅
-    for cx in (-2.4, 2.4):
-        for cz in (-2.4, 2.4):
-            b.add_box(m_granite, 1.68, 29.0, 1.68, cx, 20.2, cz)
-    b.add_box(m_glass, 4.1, 23.2, 4.1, 0.0, 17.4, 0.0)
-    for ly in range(7, 24, 1):
-        b.add_box(m_steel, 3.2, 0.18, 5.65, 0.0, float(ly), 0.0)
-        b.add_box(m_steel, 5.65, 0.18, 3.2, 0.0, float(ly), 0.0)
-
-    for hy in (11.0, 16.5, 22.0, 29.5, 33.8):
-        b.add_box(m_warm, 6.75, 0.48, 6.75, 0.0, hy, 0.0)
-
-    # 四向嵌入式石英报时钟盘 + 深灰金属外框与指针
-    b.add_box(m_steel, 4.25, 4.25, 6.26, 0.0, 26.2, 0.0)
-    b.add_box(m_steel, 6.26, 4.25, 4.25, 0.0, 26.2, 0.0)
-    b.add_box(m_clock, 3.65, 3.65, 6.34, 0.0, 26.2, 0.0)
-    b.add_box(m_clock, 6.34, 3.65, 3.65, 0.0, 26.2, 0.0)
-    b.add_box(m_steel, 0.18, 1.85, 6.46, 0.0, 26.75, 0.0)
-    b.add_box(m_steel, 1.35, 0.18, 6.46, 0.48, 26.2, 0.0)
-    b.add_box(m_steel, 6.46, 1.85, 0.18, 0.0, 26.75, 0.0)
-    b.add_box(m_steel, 6.46, 0.18, 1.35, 0.0, 26.2, 0.48)
-
-    # 现代镂空平顶钢构方冠与避雷针
-    b.add_box(m_granite, 7.5, 0.75, 7.5, 0.0, 34.8, 0.0)
-    b.add_box(m_steel, 5.0, 2.9, 5.0, 0.0, 36.6, 0.0)
-    b.add_box(m_granite, 5.6, 0.35, 5.6, 0.0, 38.2, 0.0)
-    b.add_cylinder(m_steel, 0.06, 0.14, 3.4, 0.0, 39.8, 0.0, segs=8)
-
+    b = GlbBuilder("GZHU_Motto_Tower")
+    stone = b.add_material("Tower_Granite", (.71,.67,.59,1))
+    glass = b.add_material("Library_Glass", (.09,.18,.23,1))
+    metal = b.add_material("Mullion_DarkSteel", (.09,.1,.11,1))
+    box = b.add_box
+    box(stone,10.5,1.2,10.5,0,.6,0)
+    box(glass,5.35,42,5.5,1.35,21,0)
+    for z in (-2.85,2.85):
+        for x in (-1.28,.05,1.38,2.71,4.04):
+            box(metal,.095,42,.12,x,21,z)
+        for i in range(27):
+            box(metal,5.5,.09,.12,1.35,1.5*i+2.8,z)
+    for x in (-3.54,3.54):
+        box(stone,1.9,37.8,7.6,x,18.9,0)
+    for z in (-3.25,3.25):
+        box(stone,3.3,38.7,1.5,-1.85,19.35,z)
+    for z in (-3.59,3.59):
+        box(stone,1.46,37.8,.6,1.97,18.9,z)
+    for i in range(5):
+        box(metal,.12,4.05,5.6,-1.1+i*1.25,40.15,0)
+    for side in (-1,1):
+        for i in range(12):
+            a = i*math.pi/6
+            x,y,z = side*4.53,31+2.21*math.cos(a),2.21*math.sin(a)
+            box(metal,.18,.54 if i%3==0 else .32,.17,x,y,z)
+        box(metal,.21,1.72,.12,side*4.6,31.8,0)
+        box(metal,.21,.12,1.37,side*4.6,31,.63)
     b.save(MODELS_DIR / "motto_tower.glb")
 
 
@@ -572,7 +554,6 @@ def build_main_gate_glb():
     b.add_box(m_marble, 22.0, 4.2, 2.1, 0.0, 2.2, 4.5)
     b.add_box(m_terracotta, 22.4, 0.45, 2.3, 0.0, 0.45, 4.5)
     b.add_box(m_granite, 23.2, 0.5, 2.6, 0.0, 4.5, 4.5)
-    b.add_box(m_dark, 16.5, 2.4, 0.18, 0.0, 2.4, 5.58)
 
     for side in (-1, 1):
         b.add_box(m_marble, 13.0, 4.6, 2.2, side * 24.0, 2.4, 0.0)
@@ -587,118 +568,6 @@ def build_main_gate_glb():
     b.save(MODELS_DIR / "main_gate.glb")
 
 
-ORIGIN_LNG = 113.3703693
-ORIGIN_LAT = 23.0405750
-M_PER_LAT = 110736.5
-M_PER_LNG = 102516.8
-
-
-def gcj_to_wgs(lng: float, lat: float):
-    pi = math.pi
-    a = 6378245.0
-    ee = 0.00669342162296594323
-    x, y = lng - 105.0, lat - 35.0
-    dlat = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * math.sqrt(abs(x))
-    dlat += (20.0 * math.sin(6.0 * x * pi) + 20.0 * math.sin(2.0 * x * pi)) * 2.0 / 3.0
-    dlat += (20.0 * math.sin(y * pi) + 40.0 * math.sin(y / 3.0 * pi)) * 2.0 / 3.0
-    dlat += (160.0 * math.sin(y / 12.0 * pi) + 320 * math.sin(y * pi / 30.0)) * 2.0 / 3.0
-    dlng = 300.0 + x + 2.0 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * math.sqrt(abs(x))
-    dlng += (20.0 * math.sin(6.0 * x * pi) + 20.0 * math.sin(2.0 * x * pi)) * 2.0 / 3.0
-    dlng += (20.0 * math.sin(x * pi) + 40.0 * math.sin(x / 3.0 * pi)) * 2.0 / 3.0
-    dlng += (150.0 * math.sin(x / 12.0 * pi) + 300.0 * math.sin(x / 30.0 * pi)) * 2.0 / 3.0
-    rad = lat / 180.0 * pi
-    magic = 1 - ee * math.sin(rad) ** 2
-    sm = math.sqrt(magic)
-    dlat = (dlat * 180.0) / ((a * (1 - ee)) / (magic * sm) * pi)
-    dlng = (dlng * 180.0) / (a / sm * math.cos(rad) * pi)
-    return [round(lng - dlng, 7), round(lat - dlat, 7)]
-
-
-def meters_to_wgs(x_m: float, z_south_m: float):
-    gcj_lng = ORIGIN_LNG + x_m / M_PER_LNG
-    gcj_lat = ORIGIN_LAT + (-z_south_m) / M_PER_LAT
-    return gcj_to_wgs(gcj_lng, gcj_lat)
-
-
-def build_geojson():
-    features = []
-    boundary_m = [
-        [-395, -520], [295, -520], [455, -395], [645, -265], [825, -135],
-        [855, 148], [695, 405], [410, 458], [165, 480], [-22, 474],
-        [-115, 445], [-258, 355], [-375, 205], [-438, 38], [-456, -110],
-        [-442, -315], [-395, -520]
-    ]
-    features.append({
-        "type": "Feature",
-        "properties": {
-            "id": "gzhu-campus-boundary",
-            "name": "广州大学（大学城校区）用地范围",
-            "category": "boundary",
-            "land_area_sqm": 988849,
-            "floor_area_sqm": 811537,
-            "green_ratio": 0.44,
-            "source": "广州市规划和自然资源局 穗规划资源业务函〔2023〕14161号",
-            "confidence": "VERIFIED"
-        },
-        "geometry": {"type": "Polygon", "coordinates": [[meters_to_wgs(x, z) for x, z in boundary_m]]}
-    })
-
-    key_buildings = [
-        ("library-main", "广州大学图书馆", 0, 0, 116, 84, 26.8, 5, "VERIFIED"),
-        ("admin-west", "行政西楼", -73.0, 262.1, 78, 58, 24.6, 6, "VERIFIED"),
-        ("admin-east", "行政东楼", 99.5, 304.7, 78, 58, 24.6, 6, "VERIFIED"),
-        ("motto-tower", "广场校训塔（报时塔/钟楼）", -88.0, 60.4, 28, 28, 38.5, 1, "VERIFIED"),
-        ("main-gate", "广州大学正门", 22.0, 468.0, 68, 22, 8.5, 1, "CROSS_CHECKED"),
-        ("wenqing", "文清楼", 149.2, 285.5, 82, 52, 20.8, 5, "VERIFIED"),
-        ("wenxin", "文新楼", 270.7, 285.4, 84, 52, 20.8, 5, "VERIFIED"),
-        ("wenjun-east", "文俊东楼", 389.9, 208.9, 78, 44, 20.8, 5, "VERIFIED"),
-        ("wenyi", "文逸楼", 443.3, 337.9, 84, 48, 24.5, 6, "VERIFIED"),
-        ("performing-arts", "广州大学演艺中心", 548.1, 346.7, 78, 64, 23.5, 3, "VERIFIED"),
-        ("wenyuan", "文渊楼", 500.3, 157.8, 88, 52, 29.5, 7, "ESTIMATED"),
-        ("wenji", "文济楼", 643.8, 180.0, 78, 46, 29.5, 7, "ESTIMATED"),
-        ("science-south", "理科南楼", -199.8, 143.4, 90, 50, 24.4, 6, "CROSS_CHECKED"),
-        ("science-north", "理科北楼（含天文台）", -217.3, 32.7, 90, 48, 25.0, 6, "CROSS_CHECKED"),
-        ("science-lab", "理学实验楼", -327.9, -13.5, 88, 52, 28.6, 7, "VERIFIED"),
-        ("innovation-bldg", "创新大楼", -155.8, -185.5, 98, 58, 34.8, 8, "CROSS_CHECKED"),
-        ("gymnasium", "何世杰体育馆", 164.7, -450.0, 96, 76, 24.2, 3, "VERIFIED"),
-        ("commercial-center", "广大商业中心", 230.7, -89.1, 128, 92, 16.5, 3, "VERIFIED"),
-        ("juyuan-dorms", "菊苑学生宿舍区", 285.1, -292.9, 156, 124, 21.8, 6, "VERIFIED"),
-        ("zhuyuan-dorms", "竹苑学生宿舍区", 408.0, -58.0, 148, 112, 21.8, 6, "VERIFIED"),
-        ("lanyuan-canteen", "兰苑饭堂", 582.4, -199.8, 72, 46, 16.4, 3, "VERIFIED"),
-        ("meiyuan-dorms", "梅苑学生宿舍区", 623.4, -46.0, 168, 124, 28.2, 8, "VERIFIED"),
-        ("meiyuan-canteen", "梅苑饭堂", 818.2, -20.9, 58, 38, 15.2, 3, "VERIFIED"),
-        ("campus-clinic", "广州大学门诊部（校医室）", 426.0, -171.0, 44, 28, 17.5, 4, "VERIFIED"),
-    ]
-    for bid, bname, cx, cz, w, d, h, fl, conf in key_buildings:
-        hw, hd = w * 0.5, d * 0.5
-        poly = [
-            meters_to_wgs(cx - hw, cz - hd),
-            meters_to_wgs(cx + hw, cz - hd),
-            meters_to_wgs(cx + hw, cz + hd),
-            meters_to_wgs(cx - hw, cz + hd),
-            meters_to_wgs(cx - hw, cz - hd),
-        ]
-        features.append({
-            "type": "Feature",
-            "properties": {"id": bid, "name": bname, "category": "building", "height_m": h, "floors": fl, "confidence": conf},
-            "geometry": {"type": "Polygon", "coordinates": [poly]}
-        })
-
-    GEO_DIR.mkdir(parents=True, exist_ok=True)
-    with open(GEO_DIR / "gzhu_campus.geojson", "w", encoding="utf-8") as f:
-        json.dump(
-            {
-                "type": "FeatureCollection",
-                "name": "Guangzhou_University_HEMC_1to1_Digital_Twin",
-                "crs": {"type": "name", "properties": {"name": "urn:ogc:def:crs:OGC:1.3:CRS84"}},
-                "features": features,
-            },
-            f,
-            ensure_ascii=False,
-            indent=2,
-        )
-
-
 if __name__ == "__main__":
     build_library_glb()
     build_motto_tower_glb()
@@ -706,5 +575,4 @@ if __name__ == "__main__":
     build_performing_arts_glb()
     build_boya_bridge_glb()
     build_main_gate_glb()
-    build_geojson()
-    print("Iteration 3: Rebuilt 6 photorealistic .glb landmark models and gzhu_campus.geojson.")
+    print("Rebuilt campus GLBs. Run npm run geo for geodata.")

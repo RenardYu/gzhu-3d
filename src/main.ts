@@ -21,3 +21,4 @@ const engine = new TwinEngine(
 );
 
 hud = new TwinHud(engine);
+document.getElementById('loading')?.remove();

@@ -170,7 +170,7 @@ function buildAdminComplex(
 }
 
 /**
- * 1:1 国际标准 400米北区田径场 (178m × 96m) + 5000座张拉膜西看台 + 体训楼 + 50米标准北区游泳池
+ * 北区田径场示意 + 西看台 + 体训楼 + 50米标准北区游泳池
  */
 function buildNorthStadiumComplex(pbr: PbrMaterialLibrary): THREE.Group {
   const g = new THREE.Group();
@@ -178,8 +178,8 @@ function buildNorthStadiumComplex(pbr: PbrMaterialLibrary): THREE.Group {
   const trackShape = new THREE.Shape();
   const r = 46.5;
   const halfStraight = 42.2;
-  trackShape.absarc(0, -halfStraight, r, Math.PI, 0, true);
-  trackShape.absarc(0, halfStraight, r, 0, Math.PI, true);
+  trackShape.absarc(0, -halfStraight, r, Math.PI, 2*Math.PI, false);
+  trackShape.absarc(0, halfStraight, r, 0, Math.PI, false);
   trackShape.closePath();
 
   const trackGeo = new THREE.ShapeGeometry(trackShape, 48);
@@ -296,15 +296,11 @@ function buildNorthStadiumComplex(pbr: PbrMaterialLibrary): THREE.Group {
   }
 
   // 北区 50m × 25m 标准室外游泳池 + 蓝色遮阳看台棚 + 更衣淋浴楼
-  const poolX = 72;
-  box(g, 38, 0.32, 66, poolX, 0.16, 12, pbr.granitePlaza);
-  const poolWater = new THREE.Mesh(new THREE.PlaneGeometry(25, 50), pbr.swimmingPoolWater);
-  poolWater.rotation.x = -Math.PI / 2;
-  poolWater.position.set(poolX, 0.35, 16);
-  g.add(poolWater);
-  box(g, 28, 4.8, 10, poolX, 2.5, -18, pbr.facadeScience);
-  box(g, 29.2, 0.45, 11.2, poolX, 5.1, -18, pbr.graniteLight);
-
+  const poolX = -89;
+  box(g,38,.32,66,poolX,.16,212,pbr.granitePlaza);
+  const water=new THREE.Mesh(new THREE.PlaneGeometry(25,50),pbr.swimmingPoolWater);
+  water.rotation.x=-Math.PI/2;water.position.set(poolX,.35,217);g.add(water);
+  box(g,29,4.8,10,poolX,2.5,183,pbr.facadeScience);
   return g;
 }
 
@@ -393,31 +389,18 @@ function buildSecondaryGate(
 /**
  * 图书馆南广场中轴标志性黄锈石自然巨石校名石（镌刻红色“广州大学”书法题字，维基共享 Namestone 20251018 实景核验）
  */
-function buildLibraryNamestone(pbr: PbrMaterialLibrary): THREE.Group {
-  const g = new THREE.Group();
-  // 双层花岗岩基座与四周修剪绿篱花池
-  box(g, 12.6, 0.28, 5.2, 0, 0.14, 0, pbr.graniteWarm);
-  box(g, 11.4, 0.36, 4.0, 0, 0.32, 0, pbr.hedgeFoliage);
-  box(g, 8.8, 0.52, 2.4, 0, 0.56, 0, pbr.graniteLight);
-
-  // 自然不规则长条黄锈石校名巨石 (宽 7.6m × 高 2.35m × 厚 1.45m)
-  const rustStoneMat = new THREE.MeshStandardMaterial({
-    color: 0xb99d78,
-    map: pbr.graniteWarm.map,
-    normalMap: pbr.graniteWarm.normalMap,
-    roughness: 0.82
-  });
-  const mainBoulder = box(g, 7.6, 2.25, 1.45, 0, 1.85, 0, rustStoneMat);
-  mainBoulder.rotation.z = 0.015;
-  box(g, 6.2, 0.45, 1.2, -0.3, 2.98, -0.05, rustStoneMat);
-
-  const stonePlaque = new THREE.Mesh(
-    new THREE.PlaneGeometry(5.8, 1.35),
-    getArchitecturalPlaqueMaterial('广 州 大 学', 'GUANGZHOU UNIVERSITY', '#b59974', '#9e1c20')
-  );
-  stonePlaque.position.set(0, 1.92, 0.75);
-  g.add(stonePlaque);
-  return g;
+function verticalLetters(text:string, width:number, height:number) {
+  const canvas = document.createElement('canvas');
+  canvas.width=128;canvas.height=128*text.length;
+  const ctx=canvas.getContext('2d')!;
+  ctx.fillStyle='#302e29';
+  ctx.font='bold 104px STKaiti, KaiTi, serif';ctx.textAlign='center';
+  [...text].forEach((ch,i)=>ctx.fillText(ch,64,i*128+104));
+  const map=new THREE.CanvasTexture(canvas);
+  map.colorSpace=THREE.SRGBColorSpace;
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,height),
+    new THREE.MeshBasicMaterial({map,alphaTest:.35,side:THREE.DoubleSide}));
+  return mesh;
 }
 
 export function buildLandmarksAndSports(
@@ -447,6 +430,10 @@ export function buildLandmarksAndSports(
     root.add(lod);
     lods.push(lod);
 
+    if (walkableDeck) {
+      for (const side of [-1,1])
+        box(highDetail,4,.24,2.35,3.8*side,6.31,8.75*side,pbr.graniteLight);
+    }
     if (colliderW && colliderD) {
       collisions.addBoxCollider(
         rec.meterPos.x,
@@ -454,9 +441,9 @@ export function buildLandmarksAndSports(
         colliderW,
         colliderD,
         rec.rotationY,
-        walkableDeck ? 6.7 : rec.dimensions.height,
+        walkableDeck ? 6.45 : rec.dimensions.height,
         walkableDeck,
-        0
+        walkableDeck ? 5.8 : 0
       );
     }
   };
@@ -470,12 +457,12 @@ export function buildLandmarksAndSports(
     colD: number;
     walkDeck?: boolean;
   }> = [
-    { id: 'library-main', plaquePos: [0, 21.8, 30.2], plaqueBg: '#7a2426', colW: 110, colD: 70 },
-    { id: 'motto-tower', plaquePos: [0, 3.1, 4.48], plaqueBg: '#7a2022', colW: 9.5, colD: 9.5 },
+    { id: 'library-main', colW: 0, colD: 0 },
+    { id: 'motto-tower', colW: 9.5, colD: 9.5 },
     { id: 'gymnasium', plaquePos: [0, 11.5, 31.8], plaqueBg: '#223242', colW: 82, colD: 60 },
     { id: 'performing-arts', plaquePos: [0, 12.2, 28.9], plaqueBg: '#263340', colW: 66, colD: 54 },
     { id: 'zhonghuan-overpass', plaquePos: [0, 6.2, 23.1], plaqueBg: '#1e3a5f', colW: 6.4, colD: 46, walkDeck: true },
-    { id: 'main-gate', plaquePos: [0, 2.4, 5.72], plaqueBg: '#7a2022', colW: 20, colD: 3.5 }
+    { id: 'main-gate', colW: 0, colD: 0 }
   ];
 
   for (const cfg of glbConfigs) {
@@ -507,13 +494,51 @@ export function buildLandmarksAndSports(
       holder.add(plaque);
     }
 
-    // 图书馆南广场大台阶前增设标志性黄锈石校名巨石
-    if (cfg.id === 'library-main') {
-      const namestone = buildLibraryNamestone(pbr);
-      namestone.position.set(0, 0.08, 56.5);
-      holder.add(namestone);
+    if (cfg.id==='main-gate') {
+      // Name wall, isolated red characters and low planted bed.
+      for(const [i,char] of [...'广州大学'].entries()){
+        const m=verticalLetters(char,2.52,2.52);
+        (m.material as THREE.MeshBasicMaterial).color.setRGB(4,.62,.78);
+        m.position.set(-3+i*3.55,2.41,5.59);holder.add(m);
+      }
+      for(let i=0;i<3;i++){
+        const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(1,0),pbr.graniteLight);
+        rock.scale.set(3.5,1.27,1.75);rock.position.set(-9+i*.52,1.4+i*1.32,5.4);
+        holder.add(rock);
+      }
+      box(holder,25,.58,2.6,0,.57,7.6,pbr.hedgeFoliage);
+      collisions.addBoxCollider(rec.meterPos.x,rec.meterPos.z+5.8,25,6,rec.rotationY,5);
     }
-
+    if (cfg.id==='library-main') {
+      const sign=verticalLetters('图书馆',1.9,7);
+      sign.position.set(43,19,77.68);holder.add(sign);
+      const entrance=new THREE.Mesh(new THREE.PlaneGeometry(7,1.25),
+        getArchitecturalPlaqueMaterial('图 书 馆','LIBRARY','#587683','#eaf4f6'));
+      entrance.position.set(0,8.35,20.95);holder.add(entrance);
+      // Layered stair flower beds leave both side flights clear.
+      for (const [z,y,w] of [[40,2.6,21],[33.8,4.65,9]]){
+        box(holder,w,.38,1.25,0,y+.14,z,pbr.hedgeFoliage);
+        for(let i=0;i<w*4;i++){
+          const flower = new THREE.Mesh(new THREE.IcosahedronGeometry(.21,0),pbr.bougainvilleaFlower);
+          flower.position.set(i*.25-w/2,y+.35+.06*Math.sin(i),z+.35*Math.sin(5*i));
+          holder.add(flower);
+        }
+        collisions.addBoxCollider(0,z,w,1.25,0,y+.56);
+      }
+      collisions.addBoxCollider(0,3,139,26);
+      collisions.addBoxCollider(0,-24,111,30);
+      collisions.addBoxCollider(0,-45,71,20);
+      collisions.addBoxCollider(0,16,45,2);
+      for(const side of [-1,1])collisions.addBoxCollider(side*46,24,48,17);
+      collisions.addBoxCollider(58,54,22,43);
+    }
+    if(cfg.id==='motto-tower'){
+      for(const side of [-1,1]){
+        const motto=verticalLetters('博学笃行 与时俱进',1.63,18);
+        motto.position.set(side*4.64,17,0);motto.rotation.y=side*Math.PI/2;
+        holder.add(motto);
+      }
+    }
     place(cfg.id, holder, cfg.colW, cfg.colD, Boolean(cfg.walkDeck));
 
     loadCachedGlbAsset(rec.glbAsset, pbr)
@@ -550,57 +575,69 @@ export function buildLandmarksAndSports(
   box(annexGroup, 9.5, 1.9, 6.2, 8, 22.8, -6, pbr.structuralSteelDark);
   box(annexGroup, 26, 4.2, 5.2, -26, 7.6, -12, pbr.curtainGlassCoated);
   box(annexGroup, 26.4, 0.38, 5.6, -26, 9.8, -12, pbr.titaniumSilverRoof);
-  place('library-annex', annexGroup, 44, 30);
+  annexGroup.scale.set(.74,1,.93);
+  place('library-annex', annexGroup, 34, 28);
 
   // 3. 行政西楼 & 行政东楼
   place('admin-west', buildAdminComplex(BUILDING_MAP.get('admin-west')!, pbr, true), 76, 54);
   place('admin-east', buildAdminComplex(BUILDING_MAP.get('admin-east')!, pbr, false), 76, 54);
 
-  // 4. 北区 1:1 400米标准田径场 & 连片室外球场
-  place('north-stadium', buildNorthStadiumComplex(pbr), 24, 112);
+  // 4. 北区 400米标准田径场 & 连片室外球场
+  place('north-stadium', buildNorthStadiumComplex(pbr), 0, 0);
+  collisions.addBoxCollider(-56,-503,21,115,0,15);
+  collisions.addBoxCollider(-89,-286,26,50,0,.5);
   place('sports-courts', buildOutdoorCourts(pbr));
+  // Separate groups marked on the school map, west of the lake and east of the gym.
+  for (const [x,z,scale,rot] of [[-133,-133,.59,Math.PI/2],[83,-290,.6,Math.PI/2],[670,351,.96,.04]]){
+    const courts=buildOutdoorCourts(pbr);
+    courts.position.set(x,0,z);courts.rotation.y=rot;courts.scale.set(scale,1,scale);
+    root.add(courts);
+  }
+  const pitch=new THREE.Mesh(new THREE.PlaneGeometry(66,104),pbr.footballTurf);
+  pitch.rotation.x=-Math.PI/2;pitch.position.set(776,.16,293);
+  pitch.receiveShadow=true;root.add(pitch);
 
   // 5. 西门、南1门及官方规范命名的生活区四门（学1门–学4门双铭牌门岗）与对应教4门、中环沿街校园围墙
   place('west-gate', buildSecondaryGate('广州大学 · 西门', pbr));
   place('south1-gate', buildSecondaryGate('广州大学 · 南1门', pbr));
 
-  // 学4门 / 红棉东门（可点击地标，紧邻菊苑与学4门研究生宿舍区，正对红棉路【广大站】）
-  const xue4Model = buildSecondaryGate('广州大学 · 学4门', pbr, '红棉东门 · 菊苑 / 研究生公寓');
+  // 学4门 / 红棉东门（可点击地标，邻菊苑，研宿用途待核，正对红棉路【广大站】）
+  const xue4Model = buildSecondaryGate('广州大学 · 学4门', pbr, '红棉东门 · 菊苑');
   xue4Model.scale.setScalar(0.7);
   place('xue4-gate', xue4Model);
 
   // 红棉路西侧对应：教4门（红棉西门，通往何世杰体育馆与室外球场群）
   const jiao4Gate = buildSecondaryGate('广州大学 · 教4门', pbr, '红棉西门 · 体育馆 / 教学区');
   jiao4Gate.scale.setScalar(0.64);
-  jiao4Gate.position.set(159, 0, -359);
-  jiao4Gate.rotation.y = 1.52;
+  jiao4Gate.position.set(204, 0, -375);
+  jiao4Gate.rotation.y = -.85;
   root.add(jiao4Gate);
 
   // 学3门（商中门，邻近广大商业中心与【广大生活区站】）
   const xue3Gate = buildSecondaryGate('广州大学 · 学3门', pbr, '商中门 · 广大商业中心');
   xue3Gate.scale.setScalar(0.66);
-  xue3Gate.position.set(136, 0, -40);
+  xue3Gate.position.set(164, 0, -14);
   xue3Gate.rotation.y = -0.52;
   root.add(xue3Gate);
 
   // 学2门（工行门，邻近竹苑与梅苑，接东侧钢桁架过街天桥）
   const xue2Gate = buildSecondaryGate('广州大学 · 学2门', pbr, '工行门 · 竹苑 / 梅苑');
   xue2Gate.scale.setScalar(0.68);
-  xue2Gate.position.set(362, 0, 20);
+  xue2Gate.position.set(408, 0, 106);
   xue2Gate.rotation.y = -0.14;
   root.add(xue2Gate);
 
   // 学1门（梅苑东门，邻近梅苑饭堂、梅苑8栋运动场与【广大公寓站】）
   const xue1Gate = buildSecondaryGate('广州大学 · 学1门', pbr, '梅苑东门 · 梅苑 / 广大公寓站');
   xue1Gate.scale.setScalar(0.66);
-  xue1Gate.position.set(762, 0, 62);
+  xue1Gate.position.set(826, 0, 132);
   xue1Gate.rotation.y = 1.48;
   root.add(xue1Gate);
 
   const fenceLines: Array<[[number, number], [number, number]]> = [
-    [[142, -26], [344, 24]],
-    [[406, 32], [538, 48]],
-    [[118, 12], [352, 66]]
+    [[188, 39], [279, 79]],
+    [[306, 89], [392, 105]],
+    [[295, 145], [390, 155]]
   ];
   for (const [[x1, z1], [x2, z2]] of fenceLines) {
     const segs = Math.max(4, Math.floor(Math.hypot(x2 - x1, z2 - z1) / 9));

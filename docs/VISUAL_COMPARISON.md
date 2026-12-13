@@ -1,37 +1,71 @@
-# 广州大学 3D 数字孪生实景资料与建模效果多轮对比修正报告
+# 实景对照与复拍记录
 
-本项目在开发过程中执行了严格的**“建模 → 启动服务与多视角三维光栅化快照 → 与广州大学官方平面图/实景照片/GIS坐标逐项比对 → 几何与材质迭代修正”**闭环。以下记录核心对比发现与六轮修正成果。
+[九组实拍和模型并排查看](comparison/index.html#photo/front) · [拖动分界线比较旧版与新版](comparison/index.html) · [机位参数](comparison/after/cameras.json) · [来源和日期](RESEARCH_SOURCES.md)
 
-## 1. 空间地理格局修正（从“虚构矩形沙盘”到“真实小谷围岛西南扇形 1:1 重建”）
+旧版为 7e10aff，新版为本轮工作区。两次使用同一批相机位置、目标点、44° 垂直视场和 1280 × 720 视口，关闭界面。参数顺序为相机 x、y、z 和目标 x、y、z。参考片焦距和外参未知，人工匹配取景方向。表内左、右两幅均为工程截图，实拍与地图按原站链接另开。地图参照只能审查平面关系。
 
-- **对比真实资料发现的早期偏差**：
-  1. 早期原型将校园简化为 `300m × 300m` 规则矩形，且误将生活区按常规“上北下南”放在正北、误以为梅苑在西北/菊苑在东北。
-  2. 经检索 Google Maps 7位小数坐标与《建筑学院2024新生报到一本通》（“东南门近梅苑和竹苑；西北2门近菊苑和商中”）、《电信学院2026迎新指南》（“竹苑3栋即B13栋”）交叉核实：广州大学实际位于小谷围岛**西南扇形楔形地块**（总用地 `988,849 ㎡`，跨度 `1.45 km × 1.12 km`），**外环西路**沿西、西南、南三面珠江弧形环抱，**中环西路**（36m宽双向八车道）从西北斜向东南切分校园；生活区中**菊苑与广大商中位于西北部（红棉路）**、**兰苑位于东北部（广大路北段）**、**竹苑位于中南部（紧邻中环西路）**、**梅苑位于东南部（环校东路）**；**何世杰体育馆与北区400米标准田径场**位于校园最北端（`23.04464°N`）。
-- **已执行的重建修正**：
-  - 废除全部矩形网格，采用 `1 unit = 1.0 meter` 真实地理投影重建非矩形西南扇形陆地、珠江水道与弧形道路网。
-  - 将田径场从早期缩微比例放大至真实的 `178m × 96m` 标准400米跑道尺度；将学生宿舍扩展为单栋 `58m × 15.6m × 21.8m`（6层架空）与 `28.2m`（2024新建8层）真实板式比例。
+首轮发现湖面被石材封盖、飞行镜头穿入改位后的主馆、田径场弧线反转、亭角脱离屋面、树冠遮挡题名墙。依次改为窄驳岸、重设前后版共用机位、修正弧形方向、重做亭上层、保留入口净空。第二轮解决近景树冠、商中顶棚和宿舍采光间，第三轮复看水面、桥、院落夜景与手机界面。
 
-## 2. 第一轮 → 第六轮多视角截图对比修正记录
+| 取景与参考 | 旧版 | 新版 | 识别点和遗留差异 |
+| --- | --- | --- | --- |
+| [一塔湖图](https://www.gzhu.edu.cn/info/1025/1050.htm) | ![旧版一塔湖图](comparison/before/scenic.jpg) | ![新版一塔湖图](comparison/after/scenic.jpg) | 由西南望向图书馆，塔在湖湾绿地上，调整塔冠和东翼。原片更宽，湖面留白更多。 |
+| [图书馆南广场](https://commons.wikimedia.org/wiki/File:HEMC_Campus_Main_Library,_Guangzhou_University_Library_20251018-A.jpg) | ![旧版图书馆南广场](comparison/before/front.jpg) | ![新版图书馆南广场](comparison/after/front.jpg) | 按实景把弧形调到北侧。核对两排树、石球、门厅柱列和右侧凸出的翼楼。模型前场较宽。 |
+| [图书馆门厅](https://commons.wikimedia.org/wiki/File:HEMC_Campus_Main_Library,_Guangzhou_University_Library_20251018-B.jpg) | ![旧版图书馆门厅](comparison/before/forecourt.jpg) | ![新版图书馆门厅](comparison/after/forecourt.jpg) | 补分段台阶、玻璃分格、花带和挑檐。真实门厅透光更强，内部楼板与绿植仍缺。 |
+| [北岸望主馆](https://www.gzhu.edu.cn/info/1025/1045.htm) | ![旧版北岸望主馆](comparison/before/lake.jpg) | ![新版北岸望主馆](comparison/after/lake.jpg) | 观察弧面和水上倒影。改掉遮水底板，补湖心岛。岸线仍有折角，弧面窗洞和树距过于均匀。 |
+| [博雅桥侧视](https://commons.wikimedia.org/wiki/File:Boya_Bridge,_HEMC_Campus,_Guangzhou_University_20251018.jpg) | ![旧版博雅桥侧视](comparison/before/arch.jpg) | ![新版博雅桥侧视](comparison/after/arch.jpg) | 白色桥腹、细横栏和弧形桥面已入模。相机位于水上，仅用于检查桥跨和倒影。 |
+| [德馨亭](https://commons.wikimedia.org/wiki/File:Dexin_Pavilion,_HEMC_Campus,_Guangzhou_University_20251018-A.jpg) | ![旧版德馨亭](comparison/before/pavilion.jpg) | ![新版德馨亭](comparison/after/pavilion.jpg) | 修复首轮屋脊与檐角分离的问题，补木栏、镂空上层与题名。柱间距和平台铺装待校。 |
+| [校训塔近景](https://commons.wikimedia.org/wiki/File:School_Motto_Tower_%26_Zhishan_Lake,_HEMC_Campus,_Guangzhou_University_20251018.jpg) | ![旧版校训塔近景](comparison/before/tower.jpg) | ![新版校训塔近景](comparison/after/tower.jpg) | 核对玻璃冠、竖向题字与塔脚树带。实拍塔侧开槽更明显，玻璃透光更强。 |
+| [菊兰两岸](https://livingatlas.arcgis.com/wayback/#mapCenter=113.3703%2C23.0453%2C18) | ![旧版菊兰两岸](comparison/before/aerial.jpg) | ![新版菊兰两岸](comparison/after/aerial.jpg) | 沿明渠看两岸斜列。每苑五栋，菊二西南为饭堂。校图支持分组，桥位和庭院精度待核。 |
+| [菊苑俯视](https://hqfwch.gzhu.edu.cn/fwzx1/xydt.htm) | ![旧版菊苑俯视](comparison/before/juyuan.jpg) | ![新版菊苑俯视](comparison/after/juyuan.jpg) | 改为一栋条形加四处院落，保留错位。院墙材质、层高、入口及新建体块仍需在地复核。 |
+| [菊二院内](https://zsjy.gzhu.edu.cn/info/2021/50851.htm) | ![旧版菊二院内](comparison/before/court.jpg) | ![新版菊二院内](comparison/after/court.jpg) | 按招生网夜景补中央竖向采光楼梯间和六层外廊。原片无法确认为菊二，属于同类院落参考。 |
+| [兰苑西侧](https://hqfwch.gzhu.edu.cn/fwzx1/xydt.htm) | ![旧版兰苑西侧](comparison/before/lanyuan.jpg) | ![新版兰苑西侧](comparison/after/lanyuan.jpg) | 分开兰三条形体与其余院落。兰苑东侧饭堂、梅苑与榕轩的纵深可检查，背面仍较简化。 |
+| [跨溪通道](https://livingatlas.arcgis.com/wayback/#mapCenter=113.3703%2C23.0453%2C18) | ![旧版跨溪通道](comparison/before/creek.jpg) | ![新版跨溪通道](comparison/after/creek.jpg) | 核对菊兰相邻关系。桥的具体跨径、构造和栏杆均为示意，尚缺能定位的桥面实拍。 |
+| [学4门](https://xyh.gzhu.edu.cn/info/1034/6760.htm) | ![旧版学4门](comparison/before/gate4.jpg) | ![新版学4门](comparison/after/gate4.jpg) | 校友会材料能支持学4门、广大站与菊苑相邻。门墙和岗亭用估计尺寸，不据此确认研宿边界。 |
+| [商业中心](https://zsjy.gzhu.edu.cn/info/2021/50851.htm) | ![旧版商业中心](comparison/before/market.jpg) | ![新版商业中心](comparison/after/market.jpg) | 从跨路天桥看沿街体量，补开放柱廊与彩色顶梁。商业体外缘曲率、屋面和租户未核。 |
+| [商中广场](https://zsjy.gzhu.edu.cn/info/2021/50851.htm) | ![旧版商中广场](comparison/before/atrium.jpg) | ![新版商中广场](comparison/after/atrium.jpg) | 参照生活区照片中的暖色跨梁和白色圆柱。两侧商铺、后墙与真实开敞度仍有差别。 |
+| [竹苑与梅苑](https://hqfwch.gzhu.edu.cn/fwzx1/xydt.htm) | ![旧版竹苑与梅苑](comparison/before/east.jpg) | ![新版竹苑与梅苑](comparison/after/east.jpg) | 核对竹苑五栋、梅苑十栋的分排，校医室和榕轩位置。地块边缘与运动场仍属简化。 |
+| [梅苑饭堂](https://commons.wikimedia.org/wiki/File:Plum_Restaurant,_HEMC_Campus,_Guangzhou_University_20260430.jpg) | ![旧版梅苑饭堂](comparison/before/plum.jpg) | ![新版梅苑饭堂](comparison/after/plum.jpg) | 对照棕框通高窗和浅色实体墙，移开入口正前的树。实际有更多窗格变化与单车停放。 |
+| [创新大楼](https://commons.wikimedia.org/wiki/File:Innovation_Hub,_HEMC_Campus,_Guangzhou_University_20251018-A.jpg) | ![旧版创新大楼](comparison/before/science.jpg) | ![新版创新大楼](comparison/after/science.jpg) | 恢复浅色折板与架空通道。两侧实验楼、墙角楼梯间和小路绿化仍需单独建模。 |
+| [文科教学楼群](https://zsjy.gzhu.edu.cn/info/2021/50681.htm) | ![旧版文科教学楼群](comparison/before/teach.jpg) | ![新版文科教学楼群](comparison/after/teach.jpg) | 楼间距和连廊重排，保留院落和红砖。缺少对应立面和入口实拍，窗列一致性仍过强。 |
+| [北区运动场](https://hqfwch.gzhu.edu.cn/fwzx1/xydt.htm) | ![旧版北区运动场](comparison/before/field.jpg) | ![新版北区运动场](comparison/after/field.jpg) | 田径场在馆北，泳池在馆西，已修正跑道两端半圆方向。场地改建状态和看台深度未明。 |
+| [中环西路](https://www.bilibili.com/video/BV1hy4y1h7UB/) | ![旧版中环西路](comparison/before/drive.jpg) | ![新版中环西路](comparison/after/drive.jpg) | 观察路宽、隔离带、树带和过街设施。视频只支持局部特征，标线与路灯位置为估计。 |
+| [正门题名墙](https://commons.wikimedia.org/wiki/File:Main_Gate_of_HEMC_Campus,_Guangzhou_University_20251018-A.jpg) | ![旧版正门题名墙](comparison/before/southGate.jpg) | ![新版正门题名墙](comparison/after/southGate.jpg) | 调整左侧石块与墙面红字，清空遮挡校名的树。原图是书法题字，模型用系统字替代。 |
+| [体育馆与球场](https://hqfwch.gzhu.edu.cn/fwzx1/xydt.htm) | ![旧版体育馆与球场](comparison/before/sports.jpg) | ![新版体育馆与球场](comparison/after/sports.jpg) | 近处可见体育馆顶，远处是田径场与球场。体育区东北侧三处楼块只标注待核范围。 |
+| [校门内的中轴广场](https://www.gzhu.edu.cn/info/1025/1045.htm) | ![旧版校门内的中轴广场](comparison/before/road.jpg) | ![新版校门内的中轴广场](comparison/after/road.jpg) | 观察两边行政楼和南向轴线。广场铺装与绿化尺度仍需现场取样。 |
+| [从东侧走上博雅桥](https://commons.wikimedia.org/wiki/File:Boya_Bridge,_HEMC_Campus,_Guangzhou_University_20251018.jpg) | ![旧版从东侧走上博雅桥](comparison/before/pathway.jpg) | ![新版从东侧走上博雅桥](comparison/after/pathway.jpg) | 从桥面核对栏高与两端行走衔接。照片来自桥侧，铺装颜色待核。 |
+| [博雅桥东桥头](https://commons.wikimedia.org/wiki/File:Boya_Bridge,_HEMC_Campus,_Guangzhou_University_20251018.jpg) | ![旧版博雅桥东桥头](comparison/before/bridge.jpg) | ![新版博雅桥东桥头](comparison/after/bridge.jpg) | 核对西端木亭和沿岸树带，桥头铺装与岸线衔接仍偏生硬。 |
+| [图书馆广场中段](https://commons.wikimedia.org/wiki/File:HEMC_Campus_Main_Library,_Guangzhou_University_Library_20251018-A.jpg) | ![旧版图书馆广场中段](comparison/before/library.jpg) | ![新版图书馆广场中段](comparison/after/library.jpg) | 从广场看南侧入口和右方凸出翼楼。石材的亮度、台阶高差与树池位置需再校对。 |
+| [商中街面](https://zsjy.gzhu.edu.cn/info/2021/50851.htm) | ![旧版商中街面](comparison/before/commerce.jpg) | ![新版商中街面](comparison/after/commerce.jpg) | 观察过街天桥落点和商业中心的前场。入口、出租铺面与临街绿带仍为示意。 |
+| [菊苑屋顶](https://livingatlas.arcgis.com/wayback/#mapCenter=113.3703%2C23.0453%2C18) | ![旧版菊苑屋顶](comparison/before/ju.jpg) | ![新版菊苑屋顶](comparison/after/ju.jpg) | 近看建筑的外廊与屋顶设备，场院横向开口仍少变化。影像只能比对体块和间距。 |
+| [沿溪望兰苑](https://livingatlas.arcgis.com/wayback/#mapCenter=113.3703%2C23.0453%2C18) | ![旧版沿溪望兰苑](comparison/before/lan.jpg) | ![新版沿溪望兰苑](comparison/after/lan.jpg) | 查看明涌与板楼间的通道。从此角度尚不能确认宿舍正背朝向。 |
+| [学4门外侧](https://xyh.gzhu.edu.cn/info/1034/6760.htm) | ![旧版学4门外侧](comparison/before/gate.jpg) | ![新版学4门外侧](comparison/after/gate.jpg) | 沿道路查看门区与体育区侧宿舍的距离。图文只支持菊苑相邻关系。 |
+| [性能测试机位](https://www.gzhu.edu.cn/info/1025/1045.htm) | ![旧版性能测试机位](comparison/before/baseline.jpg) | ![新版性能测试机位](comparison/after/baseline.jpg) | 保留旧工程启动相机用于重复测试。核对中心区、环路和生活区纵深，外围仍较空。 |
+| [全校南向鸟瞰](https://commons.wikimedia.org/wiki/File:Aerial_View,_University_Town_Campus,_Guangzhou_University_20230124-A.jpg) | ![旧版全校南向鸟瞰](comparison/before/panorama.jpg) | ![新版全校南向鸟瞰](comparison/after/panorama.jpg) | 检查教学区、校园湖、环路与生活区的纵深。相邻地块、立交、河对岸和地形尚缺细节。 |
 
-通过 `tools/render_inspection_views.py` 对导出的 `.glb` 模型与 1:1 场景进行六轮截图检查时，发现并修复了以下关键缺陷：
+## 实拍与新版并列
 
-1. **广州大学图书馆 (`library_main.glb`)**：
-   - *第一轮截图问题*：南立面6根高耸门廊立柱高度超出悬挑平屋顶 `0.7m`，在屋顶表面形成凸起柱头；屋顶生态草坪与屋面板高度接近产生斜向裁切穿插。
-   - *实景对比与第二/三轮修正*：对照广大官网《图书馆》实景照片，将立柱与竖向遮阳肋板顶高精确收束至 `y = 22.42m`，并将两侧屋顶绿化花园抬升为带花岗岩挡边的独立种植池（`y = 23.95m`），中央改为阶梯石材鼓座+环形高侧采光天窗+银灰金属圆冠，彻底消除了所有穿顶与远景 Z-fighting 闪烁。
-2. **何世杰体育馆 (`gymnasium.glb`) & 博雅桥 (`boya_bridge.glb`)**：
-   - *实景对比与第二至四轮修正*：为体育馆新增扇形山墙镀膜玻璃幕墙封口与二层大台阶花岗岩护栏耳墙；将博雅桥重构为纵向轻钢弧形遮阳顶棚与两端折跑梯道，并将方位角精确校准为 `-0.45 rad`（与中环西路切线严格 90° 正交）。
-3. **全校 29 条三级校道体系升级（第四轮）**：
-   - 修复了早期沥青贴图 UV 旋转 90° 导致车道标线横穿马路的缺陷，构建起“市政干道—校内车行校道—校园步行绿道”共 **29 条零建筑碰撞（OBB 检测 0 冲突）立体校道**，补齐 3D 花岗岩路缘石、交叉口无障碍缘石坡道、建筑门前入户接驳支路、18 处斑马线、10 处黄黑减速带、14 块路名牌、4 座公交候车亭及校园电瓶接驳车。
-4. **“一塔湖图”（校训塔 + 至善湖 + 图书馆）与图书馆中心广场真实区位还原（第五 → 第六轮）**：
-   - *早期空间假设偏差*：早期按传统对称中轴假设，误将至善湖放在图书馆正南侧（图书馆与行政东西楼之间），并将校训塔放在行政楼南侧正门轴线上。
-   - *多源 GIS 与校友实景核验*：经 Google Maps POI 坐标核验（黄埔涌水系、西北岸**桃李园** `113.36915°E, 23.04135°N`、西南岸**孔子圣像** `113.36925°E, 23.04015°N`）、广大官方活动新闻（百人彩绘、专场招聘会、心理游园会均在图书馆南侧开阔的**图书馆广场**举办）以及学子实景反馈（“图书馆旁边的博雅桥和至善湖”、“至善湖到博雅桥的那段路”），彻底厘清了核心区的真实格局：
-     - **图书馆正南侧（至行政东西楼之间）**：实为开阔恢弘的**图书馆中心广场（中心广场）**，现已还原为 `118m × 128m` 礼仪花岗岩铺装广场配四块对称围边生态草坪花池与大王椰礼仪树列，东翼衔接**党建红色文化长廊**与**《地球上的红飘带》**雕塑。
-     - **广场校训塔（报时塔 / 钟楼）**：精准落位于**图书馆西南侧、理科南北楼东侧圆形花岗岩广场**（`113.36951°E, 23.04003°N`，`(-88.0m, +60.4m)`）。
-     - **至善湖**：精准迁回**图书馆西侧、校训塔北侧、理科北楼东侧**（`113.36931°E, 23.04091°N`，`(-109.0m, -37.0m)`），重构为南北向 `82m × 122m` 自然有机曲线湖体，配东西折线木石栈桥、西北岸**德馨亭/桃李园**、西南岸**孔子圣像**、4只黑天鹅及北侧直通博雅桥的**至善湖—博雅桥书香步道**。从西北岸向东南望去，**前景至善湖、左岸图书馆、右后方校训塔**完美复现真实的“一塔湖图”。
-5. **生活区校医室（广州大学门诊部）真实点位与高辨识度建筑升级（第六轮）**：
-   - 对照校友红框指正、建筑学院《2024新生报到一本通》（“门诊部地址：在红棉路上（竹苑靠近广大路）”）与 Google Maps《广州大学生活区门诊部》POI，将**校医室（门诊部）**从原商中东侧误置点迁回**菊苑饭堂东南、竹苑正北、兰苑西南的核心交汇路口**（`113.37453°E, 23.04211°N`，`(+426.0m, -171.0m)`），升级为 4 层主门诊楼 + 3 层 2024 加建医疗翼楼 + 屋顶高耸白底立体红十字塔标 + 无障碍坡道 + 校园医疗救护车，并将北/中快递驿站迁至菊兰北路北侧物流节点。
+实拍只作外观对照，未做几何配准。[原图来源、署名和许可](comparison/photos/CREDITS.md)。点击照片名可访问 Wikimedia Commons 文件页。
 
-## 3. 材质与亚热带环境真实性核验
+| 位置与作者 | 实拍，CC BY-SA 4.0 | 本轮模型 |
+| --- | --- | --- |
+| [图书馆南广场](https://commons.wikimedia.org/wiki/File:HEMC_Campus_Main_Library,_Guangzhou_University_Library_20251018-A.jpg) · Jasonjiang.1998 | ![实拍图书馆南广场](comparison/photos/front.jpg) | ![模型图书馆南广场](comparison/after/front.jpg) |
+| [图书馆门厅](https://commons.wikimedia.org/wiki/File:HEMC_Campus_Main_Library,_Guangzhou_University_Library_20251018-B.jpg) · Jasonjiang.1998 | ![实拍图书馆门厅](comparison/photos/forecourt.jpg) | ![模型图书馆门厅](comparison/after/forecourt.jpg) |
+| [博雅桥侧视](https://commons.wikimedia.org/wiki/File:Boya_Bridge,_HEMC_Campus,_Guangzhou_University_20251018.jpg) · Jasonjiang.1998 | ![实拍博雅桥侧视](comparison/photos/arch.jpg) | ![模型博雅桥侧视](comparison/after/arch.jpg) |
+| [德馨亭](https://commons.wikimedia.org/wiki/File:Dexin_Pavilion,_HEMC_Campus,_Guangzhou_University_20251018-A.jpg) · Jasonjiang.1998 | ![实拍德馨亭](comparison/photos/pavilion.jpg) | ![模型德馨亭](comparison/after/pavilion.jpg) |
+| [校训塔近景](https://commons.wikimedia.org/wiki/File:School_Motto_Tower_%26_Zhishan_Lake,_HEMC_Campus,_Guangzhou_University_20251018.jpg) · Jasonjiang.1998 | ![实拍校训塔近景](comparison/photos/tower.jpg) | ![模型校训塔近景](comparison/after/tower.jpg) |
+| [梅苑饭堂](https://commons.wikimedia.org/wiki/File:Plum_Restaurant,_HEMC_Campus,_Guangzhou_University_20260430.jpg) · Jasonjiang.1998 | ![实拍梅苑饭堂](comparison/photos/plum.jpg) | ![模型梅苑饭堂](comparison/after/plum.jpg) |
+| [创新大楼](https://commons.wikimedia.org/wiki/File:Innovation_Hub,_HEMC_Campus,_Guangzhou_University_20251018-A.jpg) · Jasonjiang.1998 | ![实拍创新大楼](comparison/photos/science.jpg) | ![模型创新大楼](comparison/after/science.jpg) |
+| [正门题名墙](https://commons.wikimedia.org/wiki/File:Main_Gate_of_HEMC_Campus,_Guangzhou_University_20251018-A.jpg) · Jasonjiang.1998 | ![实拍正门题名墙](comparison/photos/southGate.jpg) | ![模型正门题名墙](comparison/after/southGate.jpg) |
+| [全校南向鸟瞰](https://commons.wikimedia.org/wiki/File:Aerial_View,_University_Town_Campus,_Guangzhou_University_20230124-A.jpg) · Tim Wu | ![实拍全校南向鸟瞰](comparison/photos/panorama.jpg) | ![模型全校南向鸟瞰](comparison/after/panorama.jpg) |
 
-- **彻底摒弃高饱和玩具色**：全部采用带法线凹凸、粗糙度通道与檐下雨水滴水线微风化 AO 的写实 PBR 材质；幕墙采用 `MeshPhysicalMaterial` 灰青镀膜玻璃反射真实大气散射天空（`Sky` + `PMREMGenerator`）。
-- **广州番禺真实天文光影与亚热带细节**：太阳方位角与高度角由 `23.04°N, 113.37°E` 实时天文公式驱动；中轴大道两侧阵列岭南高校标志性**大王椰**，滨江与环湖桃李园配置**细叶榕**与**宫粉紫荆**，**至善湖**内还原游弋**黑天鹅**，教学楼与宿区路侧还原划线框内的**美团/哈啰共享单车**。
+## 夜景与交互
+
+[宿舍夜间](comparison/checks/court-night.jpg) · [清晨阴天](comparison/checks/dawn.jpg) · [黄昏](comparison/checks/dusk.jpg) · [夜雨](comparison/checks/night.jpg) · [正交地图](comparison/checks/map.jpg) · [移动视口](comparison/checks/mobile.jpg) · [导览展开](comparison/checks/drawer.jpg)
+
+夜间现在能看到楼梯间和窗列。缺少真实光度与室内布局，灯的分布和亮度仍需校准。移动截图来自桌面 Chrome 窄视口。
+
+## 生产预览的第一人称视角
+
+[走上博雅桥](comparison/checks/walk-boya.jpg) · [菊苑](comparison/checks/walk-ju.jpg) · [兰苑](comparison/checks/walk-lan.jpg) · [竹苑](comparison/checks/walk-zhu.jpg) · [梅苑](comparison/checks/walk-mei.jpg)
+
+通过资料卡切换到各苑的合院入口，视高 1.70 m，垂直视场 66°。修正了落脚处朝向和花池堵住中央通道的问题。四个视角仍可看出相同的外廊、楼梯间和窗洞，不能据此认为各苑可以仅靠内院外观区分。

@@ -1,44 +1,43 @@
 {
   "type": "FeatureCollection",
-  "name": "GZHU_HEMC_Landuse_Surfaces",
-  "crs": {
-    "type": "name",
-    "properties": {
-      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
-    }
-  },
+  "name": "landuse",
   "features": [
     {
       "type": "Feature",
+      "id": "north-stadium",
       "properties": {
-        "id": "library-south-plaza",
-        "name": "图书馆南礼仪大广场",
-        "landuse_material": "granite_inlay_plaza",
-        "confidence": "VERIFIED"
+        "id": "north-stadium",
+        "confidence": "ESTIMATED",
+        "name": "北区田径场",
+        "height": 18.5,
+        "floors": 1,
+        "rotationY": 0,
+        "zone": "sports_venue",
+        "shape": "model envelope"
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [
           [
             [
-              113.3641833,
-              23.0429354
+              113.3643045,
+              23.0468282
             ],
             [
-              113.3655652,
-              23.0429927
+              113.3654349,
+              23.0468268
             ],
             [
-              113.3655957,
-              23.0423795
+              113.3654348,
+              23.0485057
             ],
             [
-              113.3642138,
-              23.0423223
+              113.3643044,
+              23.0485071
             ],
             [
-              113.3641833,
-              23.0429354
+              113.3643045,
+              23.0468282
             ]
           ]
         ]
@@ -46,35 +45,40 @@
     },
     {
       "type": "Feature",
+      "id": "sports-courts",
       "properties": {
-        "id": "library-west-promenade",
-        "name": "图书馆西岸书香滨水广场",
-        "landuse_material": "warm_sandstone_plaza",
-        "confidence": "VERIFIED"
+        "id": "sports-courts",
+        "confidence": "ESTIMATED",
+        "name": "北区连片篮球场与网球场群",
+        "height": 10.5,
+        "floors": 1,
+        "rotationY": 0,
+        "zone": "sports_venue",
+        "shape": "model envelope"
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [
           [
             [
-              113.3641369,
-              23.0436188
+              113.3656785,
+              23.0471334
             ],
             [
-              113.3643705,
-              23.0436285
+              113.36677,
+              23.0471321
             ],
             [
-              113.3644145,
-              23.0427447
+              113.3667699,
+              23.0477459
             ],
             [
-              113.3641809,
-              23.0427351
+              113.3656784,
+              23.0477472
             ],
             [
-              113.3641369,
-              23.0436188
+              113.3656785,
+              23.0471334
             ]
           ]
         ]
@@ -82,35 +86,40 @@
     },
     {
       "type": "Feature",
+      "id": "graduate-dorms",
       "properties": {
-        "id": "central-ceremonial-square",
-        "name": "图书馆中心广场",
-        "landuse_material": "granite_inlay_plaza",
-        "confidence": "VERIFIED"
+        "id": "graduate-dorms",
+        "confidence": "ESTIMATED",
+        "name": "学4门周边宿舍线索（用途待核）",
+        "height": 26.8,
+        "floors": 8,
+        "rotationY": 0,
+        "zone": "living_dorm",
+        "shape": "model envelope"
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [
           [
             [
-              113.3642497,
-              23.0422868
+              113.3659417,
+              23.0468804
             ],
             [
-              113.3655538,
-              23.0423408
+              113.3670721,
+              23.046879
             ],
             [
-              113.3656112,
-              23.0411866
+              113.3670721,
+              23.0475469
             ],
             [
-              113.3643072,
-              23.0411326
+              113.3659416,
+              23.0475483
             ],
             [
-              113.3642497,
-              23.0422868
+              113.3659417,
+              23.0468804
             ]
           ]
         ]
@@ -118,323 +127,40 @@
     },
     {
       "type": "Feature",
+      "id": "rongxuan-apartments",
       "properties": {
-        "id": "motto-tower-square",
-        "name": "校训塔复合景观广场及映塔平台",
-        "landuse_material": "granite_inlay_plaza",
-        "confidence": "VERIFIED"
+        "id": "rongxuan-apartments",
+        "confidence": "ESTIMATED",
+        "name": "榕轩公寓区",
+        "height": 21.6,
+        "floors": 6,
+        "rotationY": 0,
+        "zone": "living_dorm",
+        "shape": "model envelope"
       },
       "geometry": {
         "type": "Polygon",
         "coordinates": [
           [
             [
-              113.3637579,
-              23.042823
+              113.3704054,
+              23.0437072
             ],
             [
-              113.364517,
-              23.0428544
+              113.3717309,
+              23.0437058
             ],
             [
-              113.3645403,
-              23.0423855
+              113.3717309,
+              23.0441932
             ],
             [
-              113.3637812,
-              23.0423541
+              113.3704054,
+              23.0441946
             ],
             [
-              113.3637579,
-              23.042823
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "commercial-pedestrian-zone",
-        "name": "广大商业中心全硬质步行街区",
-        "landuse_material": "warm_sandstone_plaza",
-        "confidence": "VERIFIED"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              113.3662945,
-              23.0441052
-            ],
-            [
-              113.3676539,
-              23.0445491
-            ],
-            [
-              113.3679659,
-              23.0437318
-            ],
-            [
-              113.3666065,
-              23.0432879
-            ],
-            [
-              113.3662945,
-              23.0441052
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "juyuan-courtyard-hardscape",
-        "name": "菊苑1–5栋U型合院与宿区花园球场铺装区",
-        "landuse_material": "courtyard_paver_and_concrete",
-        "confidence": "VERIFIED"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              113.3667193,
-              23.04619
-            ],
-            [
-              113.3681955,
-              23.0464372
-            ],
-            [
-              113.3683944,
-              23.0454246
-            ],
-            [
-              113.3669182,
-              23.0451774
-            ],
-            [
-              113.3667193,
-              23.04619
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "graduate-xue4-courtyard",
-        "name": "学4门研究生宿舍区（菊北B21–B23）研途庭院铺装区",
-        "landuse_material": "warm_sandstone_plaza",
-        "confidence": "CROSS_CHECKED"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              113.3670292,
-              23.0471449
-            ],
-            [
-              113.3681676,
-              23.0472922
-            ],
-            [
-              113.3682655,
-              23.0466485
-            ],
-            [
-              113.3671271,
-              23.0465012
-            ],
-            [
-              113.3670292,
-              23.0471449
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "lanyuan-courtyard-hardscape",
-        "name": "兰苑1–5栋U型合院硬质院落区",
-        "landuse_material": "courtyard_paver_and_concrete",
-        "confidence": "VERIFIED"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              113.3691642,
-              23.0460092
-            ],
-            [
-              113.370684,
-              23.0462348
-            ],
-            [
-              113.3708642,
-              23.045201
-            ],
-            [
-              113.3693443,
-              23.0449753
-            ],
-            [
-              113.3691642,
-              23.0460092
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "rongxuan-compound-hardscape",
-        "name": "榕轩1–7栋研究生与教工公寓小区铺装区",
-        "landuse_material": "warm_sandstone_plaza",
-        "confidence": "VERIFIED"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              113.3700737,
-              23.0443687
-            ],
-            [
-              113.3714141,
-              23.0442677
-            ],
-            [
-              113.3713736,
-              23.0437999
-            ],
-            [
-              113.3700332,
-              23.0439008
-            ],
-            [
-              113.3700737,
-              23.0443687
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "zhuyuan-courtyard-hardscape",
-        "name": "竹苑1–5栋U型合院硬质院落区",
-        "landuse_material": "courtyard_paver_and_concrete",
-        "confidence": "VERIFIED"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              113.3681917,
-              23.0441397
-            ],
-            [
-              113.3697263,
-              23.044024
-            ],
-            [
-              113.3696407,
-              23.0430344
-            ],
-            [
-              113.3681061,
-              23.04315
-            ],
-            [
-              113.3681917,
-              23.0441397
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "meiyuan-courtyard-hardscape",
-        "name": "梅苑1–4/7–10栋及梅苑8栋旁运动场院落区",
-        "landuse_material": "courtyard_paver_and_concrete",
-        "confidence": "VERIFIED"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              113.3700844,
-              23.0436707
-            ],
-            [
-              113.3721436,
-              23.0435156
-            ],
-            [
-              113.3720627,
-              23.0425799
-            ],
-            [
-              113.3700035,
-              23.042735
-            ],
-            [
-              113.3700844,
-              23.0436707
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "north-athletics-field",
-        "name": "北区400米标准田径场",
-        "landuse_material": "sports_synthetic_track",
-        "confidence": "VERIFIED"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              113.3640893,
-              23.0478956
-            ],
-            [
-              113.3658577,
-              23.0475271
-            ],
-            [
-              113.3656111,
-              23.0465055
-            ],
-            [
-              113.3638428,
-              23.0468741
-            ],
-            [
-              113.3640893,
-              23.0478956
+              113.3704054,
+              23.0437072
             ]
           ]
         ]

@@ -43,6 +43,7 @@ export interface PbrMaterialLibrary {
   facadeDormPlum: THREE.MeshStandardMaterial;
   facadeAdmin: THREE.MeshStandardMaterial;
 
+  readingRoomGlass: THREE.MeshStandardMaterial;
   curtainGlassCoated: THREE.MeshPhysicalMaterial;
   balconyGlass: THREE.MeshPhysicalMaterial;
   lobbyWarmGlass: THREE.MeshStandardMaterial;
@@ -237,7 +238,7 @@ function createCeremonialPlazaInlayMaps(): {
   const wrap = (cv: HTMLCanvasElement, srgb: boolean) => {
     const t = new THREE.CanvasTexture(cv);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(14, 10);
+    t.repeat.set(1.25, 1.25);
     t.anisotropy = 8;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     return t;
@@ -320,7 +321,7 @@ function createWarmSandstonePlazaMaps(): {
   const wrap = (cv: HTMLCanvasElement, srgb: boolean) => {
     const t = new THREE.CanvasTexture(cv);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(12, 9);
+    t.repeat.set(1.5, 1.5);
     t.anisotropy = 8;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     return t;
@@ -398,7 +399,7 @@ function createCourtyardPaverMaps(): {
   const wrap = (cv: HTMLCanvasElement, srgb: boolean) => {
     const t = new THREE.CanvasTexture(cv);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(11, 9);
+    t.repeat.set(1, 1);
     t.anisotropy = 8;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     return t;
@@ -995,8 +996,8 @@ function createAsphaltRoadMaps(mode: 'arterial' | 'campus' | 'plain' | 'greenway
     mode === 'greenway'
       ? '#883c32'
       : mode === 'campus' || mode === 'parking'
-        ? '#292e36'
-        : '#1f232a';
+        ? '#626365'
+        : '#515457';
   ctx.fillStyle = baseColor;
   ctx.fillRect(0, 0, w, h);
 
@@ -1013,14 +1014,14 @@ function createAsphaltRoadMaps(mode: 'arterial' | 'campus' | 'plain' | 'greenway
       const delta = Math.floor(Math.random() * 24) - 12;
       ctx.fillStyle = `rgb(${136 + delta},${60 + Math.floor(delta * 0.5)},${50 + Math.floor(delta * 0.5)})`;
     } else {
-      const v = (mode === 'campus' || mode === 'parking' ? 33 : 24) + Math.floor(Math.random() * 22);
+      const v = (mode === 'campus' || mode === 'parking' ? 88 : 72) + Math.floor(Math.random() * 22);
       ctx.fillStyle = `rgb(${v},${v + 2},${v + 5})`;
     }
-    ctx.fillRect(gx, gy, 2, 2);
+    ctx.fillRect(gx, gy, 1, 1);
 
     const nz = 118 + Math.floor(Math.random() * 22);
     nCtx.fillStyle = `rgb(${nz},${128},${252})`;
-    nCtx.fillRect(gx, gy, 2, 2);
+    nCtx.fillRect(gx, gy, 1, 1);
   }
 
   if (mode === 'parking') {
@@ -1596,7 +1597,7 @@ export function createPbrMaterialLibrary(): PbrMaterialLibrary {
     pilasterHex: '#dad1c2',
     trimHex: '#e3dccf',
     cols: 8,
-    rows: 5,
+    rows: 6,
     hasBalcony: true
   });
   dormWarmPbr.map.repeat.set(2, 1);
@@ -1610,7 +1611,7 @@ export function createPbrMaterialLibrary(): PbrMaterialLibrary {
     pilasterHex: '#d3d7d1',
     trimHex: '#dfe3dd',
     cols: 8,
-    rows: 5,
+    rows: 6,
     hasBalcony: true
   });
   dormCoolPbr.map.repeat.set(2, 1);
@@ -1624,7 +1625,7 @@ export function createPbrMaterialLibrary(): PbrMaterialLibrary {
     pilasterHex: '#dcd4cf',
     trimHex: '#e6dfdb',
     cols: 8,
-    rows: 5,
+    rows: 6,
     hasBalcony: true
   });
   dormPlumPbr.map.repeat.set(2, 1);
@@ -1658,7 +1659,45 @@ export function createPbrMaterialLibrary(): PbrMaterialLibrary {
       emissiveIntensity: 0.03
     });
 
+  const plank=document.createElement('canvas');
+  plank.width=plank.height=512;
+  const plankCtx=plank.getContext('2d')!;
+  for(let i=0;i<12;i++){
+    const y=i*512/12;
+    plankCtx.fillStyle='#362923';plankCtx.fillRect(0,y,512,44);
+    plankCtx.fillStyle='hsl(26,20%,'+(34+i*13%8)+'%)';
+    plankCtx.fillRect(0,y+1.3,512,40);
+    for(let j=0;j<92;j++){
+      plankCtx.fillStyle=j%2?'#2c1d161f':'#f4cd9818';
+      plankCtx.fillRect((j*47+i*19)%610-95,y+2+j*31%39,63+(j%5)*13,1);
+    }
+  }
+  const woodgrain=new THREE.CanvasTexture(plank);
+  woodgrain.colorSpace=THREE.SRGBColorSpace;
+  woodgrain.anisotropy=4;
+  // A softly varied, metre-mapped interior behind the library mullions.
+  const windows=document.createElement('canvas');
+  windows.width=512;windows.height=512;
+  const light=windows.getContext('2d')!;
+  const gradient=light.createLinearGradient(0,0,0,512);
+  gradient.addColorStop(0,'#f8fcff');
+  gradient.addColorStop(.64,'#bad2dc');
+  gradient.addColorStop(1,'#7e9199');
+  light.fillStyle=gradient;
+  light.fillRect(0,0,512,512);
+  for(let i=0;i<10;i++){
+    light.fillStyle=i%3===0?'#36444738':'#e4e9de15';
+    light.fillRect(i*51.2,0,51.2,512);
+  }
+  const glazing=new THREE.CanvasTexture(windows);
+  glazing.wrapS=glazing.wrapT=THREE.RepeatWrapping;
+  glazing.repeat.set(1,14/4.85);
+  glazing.colorSpace=THREE.SRGBColorSpace;
   const lib: PbrMaterialLibrary = {
+    readingRoomGlass: new THREE.MeshStandardMaterial({
+      map:glazing,color:0x99c6db,roughness:.17,metalness:.22,envMapIntensity:1.35,
+      emissive:0xf7cf92,emissiveMap:glazing,emissiveIntensity:0
+    }),
     terrainLawn: new THREE.MeshStandardMaterial({
       map: grass.map,
       normalMap: grass.normalMap,
@@ -1974,7 +2013,7 @@ export function createPbrMaterialLibrary(): PbrMaterialLibrary {
       clearcoat: 0.45,
       envMapIntensity: 0.48
     }),
-    teakTimber: new THREE.MeshStandardMaterial({ color: 0x725136, roughness: 0.82, metalness: 0.02 }),
+    teakTimber: new THREE.MeshStandardMaterial({ map:woodgrain, roughness: 0.82, metalness: 0.02 }),
     streetLampEmissive: new THREE.MeshStandardMaterial({
       color: 0xfef9eb,
       emissive: new THREE.Color(0xfcd38d),
@@ -2026,6 +2065,7 @@ export function createPbrMaterialLibrary(): PbrMaterialLibrary {
       ]) {
         f.emissiveIntensity = THREE.MathUtils.lerp(0.03, 0.94, n);
       }
+      lib.readingRoomGlass.emissiveIntensity=.46*n;
       lib.lobbyWarmGlass.emissiveIntensity = THREE.MathUtils.lerp(0.18, 1.38, n);
       lib.shopfrontLit.emissiveIntensity = THREE.MathUtils.lerp(0.24, 1.68, n);
       lib.curtainGlassCoated.emissiveIntensity = THREE.MathUtils.lerp(0.05, 0.4, n);

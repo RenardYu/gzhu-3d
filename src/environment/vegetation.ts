@@ -1,3 +1,5 @@
+import { shore, islet, inLake, inside, island, dormPlans } from '../data/campusSurvey';
+import { foliageLayer } from './foliage';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CAMPUS_ROADS } from '../data/roadNetwork';
@@ -19,6 +21,8 @@ function distToSamples(px: number, pz: number, samples: Array<[number, number]>)
   for (let i = 0; i < samples.length - 1; i++) {
     const [ax, az] = samples[i];
     const [bx, bz] = samples[i + 1];
+    if (px<Math.min(ax,bx)-32 || px>Math.max(ax,bx)+32 ||
+        pz<Math.min(az,bz)-32 || pz>Math.max(az,bz)+32)continue;
     const vx = bx - ax;
     const vz = bz - az;
     const wx = px - ax;
@@ -70,17 +74,17 @@ function createSubtropicalCanopyGeo(kind: 'banyan' | 'bauhinia' | 'kapok'): THRE
 
   const geos: THREE.BufferGeometry[] = [];
   const shadowC = new THREE.Color(
-    kind === 'kapok' ? 0x4f271e : kind === 'bauhinia' ? 0x3b4c35 : 0x1f331b
+    kind === 'kapok' ? 0x35421a : kind === 'bauhinia' ? 0x3b4c35 : 0x1f331b
   );
   const midC = new THREE.Color(
-    kind === 'kapok' ? 0x9c3926 : kind === 'bauhinia' ? 0x7e5262 : 0x324f2a
+    kind === 'kapok' ? 0x536830 : kind === 'bauhinia' ? 0x557134 : 0x48632d
   );
   const sunC = new THREE.Color(
-    kind === 'kapok' ? 0xd85736 : kind === 'bauhinia' ? 0xc27b8e : 0x4a6b3c
+    kind === 'kapok' ? 0x92aa4b : kind === 'bauhinia' ? 0x859d4d : 0x799249
   );
 
   for (const [cx, cy, cz, rad, sqY] of clusters) {
-    const g = new THREE.IcosahedronGeometry(rad, 2);
+    const g = new THREE.IcosahedronGeometry(rad, 1);
     const pos = g.attributes.position;
     const cols = new Float32Array(pos.count * 3);
 
@@ -107,14 +111,18 @@ function createSubtropicalCanopyGeo(kind: 'banyan' | 'bauhinia' | 'kapok'): THRE
       cols[i * 3 + 2] = c.b;
     }
     g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-    g.computeVertexNormals();
+    const normal=g.attributes.normal;
+    for(let i=0;i<pos.count;i++){
+      const n=new THREE.Vector3(pos.getX(i)-cx,(pos.getY(i)-cy)/sqY,pos.getZ(i)-cz).normalize();
+      normal.setXYZ(i,n.x,n.y,n.z);
+    }
     geos.push(g);
   }
   return mergeGeometries(geos, false)!;
 }
 
 function createBanyanTrunkGeo(): THREE.BufferGeometry {
-  const trunk = new THREE.CylinderGeometry(0.35, 0.62, 4.6, 7);
+  const trunk = new THREE.CylinderGeometry(.19, .33, 4.6, 7);
   trunk.translate(0, 2.3, 0);
   const b1 = new THREE.CylinderGeometry(0.16, 0.26, 2.5, 6);
   b1.rotateZ(0.52);
@@ -126,7 +134,7 @@ function createBanyanTrunkGeo(): THREE.BufferGeometry {
   // 岭南榕树板根/气根细节
   const r1 = new THREE.CylinderGeometry(0.06, 0.12, 1.8, 5);
   r1.rotateZ(0.28);
-  r1.translate(-0.48, 0.9, 0.25);
+  r1.translate(-0.24, 0.9, 0.25);
   return mergeGeometries([trunk, b1, b2, r1], false)!;
 }
 
@@ -153,9 +161,15 @@ function createRoyalPalmGeo(): { trunk: THREE.BufferGeometry; fronds: THREE.Buff
   for (let i = 0; i < 10; i++) {
     const angle = (i / 10) * Math.PI * 2;
     const tilt = i % 2 === 0 ? 0.55 : 0.85;
-    const f = new THREE.BoxGeometry(0.55, 0.08, 4.2);
-    f.translate(0, 0, 2.0);
-    f.rotateX(tilt);
+    const f = new THREE.PlaneGeometry(1.1,4.35,4,18);
+    const coords=f.attributes.position;
+    for(let j=0;j<coords.count;j++){
+      const t=coords.getY(j)/4.35+.5, u=coords.getX(j);
+      const width=Math.pow(Math.sin(Math.PI*t),.52);
+      coords.setXYZ(j,u*width,3.8*t-(4.3+tilt*2.4)*t*t-Math.abs(u)*.4,
+        4.2*t+Math.abs(u)*.45);
+    }
+    f.computeVertexNormals();
     f.rotateY(angle);
     f.translate(0, 11.1, 0);
     frondList.push(f);
@@ -205,8 +219,10 @@ function buildCampusBulletinBoard(
 export function buildSubtropicalVegetationAndFurniture(
   root: THREE.Group,
   pbr: PbrMaterialLibrary,
-  carriageways: CarriagewayRef[] = []
+  carriageways: CarriagewayRef[] = [],
+  courtyardCanopies: THREE.Mesh[] = []
 ) {
+  const leaves=foliageLayer(root);
   const banyanPts: Array<[number, number]> = [];
   const bauhiniaPts: Array<[number, number]> = [];
   const kapokPts: Array<[number, number]> = [];
@@ -219,21 +235,18 @@ export function buildSubtropicalVegetationAndFurniture(
   const bikeBayPts: Array<[number, number, number]> = [];
 
   const isInWaterOrPlaza = (x: number, z: number): boolean => {
-    // 1. 严格避让合益围涌 1390m 全流域河道、石砌护岸与跨涌桥头（9.2m 净空保护带，绝不出现水中长树！）
+    // 1. 避开河道与桥头。
     if (distToSamples(x, z, HEYIWEI_UPSTREAM_PTS) < 9.2) return true;
     if (distToSamples(x, z, HEYIWEI_TEACHING_INLET_PTS) < 9.2) return true;
     if (distToSamples(x, z, HEYIWEI_WEST_OUTFALL_PTS) < 8.4) return true;
 
-    // 2. 严格避让非规则 21 湾至善湖水域、博雅桥东西桥头、德馨亭岬角与校训塔圆盘广场
-    if (Math.hypot((x + 109) / 50, (z + 37) / 78) < 1.08) return true;
-    if (x > -136 && x < -98 && z > -148 && z < -98) return true;
-    if (Math.hypot(x + 132.0, z + 33.8) < 16.5) return true;
-    if (Math.hypot(x + 129.8, z + 21.5) < 14.0) return true;
-    if (Math.hypot(x + 67.5, z + 19.5) < 16.0) return true;
-    if (Math.hypot(x + 88.0, z - 60.4) < 31.5) return true;
-    if (Math.hypot(x - 388.0, z + 268.0) < 15.0) return true;
-    if (Math.hypot(x - 368.0, z + 202.0) < 10.0) return true;
-
+    if(inLake(x,z) || !inside(x,z,island))return true;
+    if(Math.abs(x-22)<19 && z>457 && z<511)return true;
+    if(Math.abs(x-786)<16 && z>45 && z<90)return true;
+    if(Math.abs(x+205)<22 && Math.abs(z-38)<11)return true;
+    if(Math.hypot(x+80,z-92)<13 || Math.hypot(x+143,z+17)<12)return true;
+    if(Math.abs(z+5)<4 && x<-68 && x>-158)return true;
+    if(Math.hypot(x-404,z+220)<16)return true;
     // 3. 严格避让图书馆南礼仪大广场、中轴礼仪广场中通道与正门升旗圆岛
     if (x > -58 && x < 62 && z > 22 && z < 82) return true;
     if (Math.abs(x - 8) < 16 && z > 80 && z < 455) return true;
@@ -244,6 +257,11 @@ export function buildSubtropicalVegetationAndFurniture(
   const isInsideBuilding = (x: number, z: number, pad = 5.5): boolean => {
     if (isInWaterOrPlaza(x, z)) return true;
     for (const b of BUILDING_REGISTRY) {
+      if (dormPlans[b.id]) {
+        if(dormPlans[b.id].some(([,cx,cz,r])=> Math.abs((x-cx)*Math.cos(r)-(z-cz)*Math.sin(r))<33+pad &&
+          Math.abs((x-cx)*Math.sin(r)+(z-cz)*Math.cos(r))<23+pad))return true;
+        continue;
+      }
       if (b.id === 'zhishan-lake' || b.id === 'heyiwei-stream') continue;
       const dx = x - b.meterPos.x;
       const dz = z - b.meterPos.z;
@@ -308,7 +326,7 @@ export function buildSubtropicalVegetationAndFurniture(
       for (let i = 1; i < steps; i++) {
         const u = i / steps;
         const pt = curve.getPoint(u);
-        if (Math.abs(pt.z - 368) < 18) continue;
+        if (Math.abs(pt.z - 368) < 18 || pt.z<170) continue;
         const tan = curve.getTangent(u);
         const nx = -tan.z;
         const nz = tan.x;
@@ -331,10 +349,10 @@ export function buildSubtropicalVegetationAndFurniture(
 
     const spacing =
       road.type === 'municipal_arterial'
-        ? 24
+        ? 15
         : road.type === 'campus_walkway'
-          ? 20
-          : 19;
+          ? 13
+          : 11;
     const steps = Math.floor(len / spacing);
     const sw = road.sidewalkWidth ?? 0;
     const treeOffset = road.width * 0.5 + (sw > 0 ? sw + 1.15 : 2.4);
@@ -411,23 +429,46 @@ export function buildSubtropicalVegetationAndFurniture(
       }
 
       if (road.id === 'middle-ring-west' && i % 2 === 1) {
-        if (Math.hypot(pt.x - 100.5, pt.z + 33.8) > 18 && Math.hypot(pt.x - 378, pt.z - 46) > 18) {
+        if (Math.hypot(pt.x-139,pt.z+4)>19 && Math.hypot(pt.x-408,pt.z-130)>19) {
           banyanPts.push([pt.x, pt.z]);
         }
       }
     }
   }
 
-  // 2. 环至善湖与教学/生活苑区生态背景疏林组团（高矮错落自然群落，打破网格阵列复制感）
-  for (let i = 0; i < 26; i++) {
-    const a = (i / 26) * Math.PI * 2;
-    const jitter = ((i * 19) % 7) - 3;
-    const tx = -109 + Math.cos(a) * (46 + jitter);
-    const tz = -37 + Math.sin(a) * (66 + jitter);
-    if (!isInsideBuilding(tx, tz, 3.5) && !isOnAnyCarriageway(tx, tz, 2.2)) {
-      if (i % 6 === 0) kapokPts.push([tx, tz]);
-      else if (i % 2 === 0) bauhiniaPts.push([tx, tz]);
-      else banyanPts.push([tx, tz]);
+  // Lake banks and approach to the library: continuous canopy in the
+  // reference photos, gaps at the steps and on the bridge axis.
+  for(const side of [-1,1]) for(let z=49;z<145;z+=8.4) {
+    const x=side*(z<83?32:26);
+    if (!inLake(x,z)) {
+      banyanPts.push([x,z]);
+      hedgeSegPts.push([x-side*3,z,0]);
+      if(z>85 && z<136)lampPts.push([side*20,z,0]);
+    }
+  }
+  for(const ring of [shore,islet]){
+    ring.forEach(([x,z],i)=>{
+      const [u,v]=ring[(i+1)%ring.length];
+      const len=Math.hypot(x-u,z-v);
+      for(let d=0;d<len;d+=4.6)for(const side of [-1,1]){
+        const offset=side*(2.3+(i*3+d)%3.3);
+        const a=x+((u-x)*d-(v-z)*offset)/len;
+        const b=z+((v-z)*d+(u-x)*offset)/len;
+        if(inLake(a,b) || Math.abs(b+5)<5 || Math.hypot(a+143,b+17)<11 ||
+           Math.hypot(a+80,b-92)<9 || isOnAnyCarriageway(a,b,.8) ||
+           Math.abs(a)<42 && b>31 && b<148 || (b>0 && a>0))continue;
+        (i%5===0?bauhiniaPts:banyanPts).push([a,b]);
+      }
+    });
+  }
+  for(const pt of [[-87,8],[-89,14],[-90,21],[-70,-44],[-144,-41]] as [number,number][]) palmPts.push(pt);
+  for(const [ax,az,bx,bz] of [[-537,-145,-492,97],[-434,235,-290,439],[-231,489,2,531],
+    [2,531,450,510],[450,510,920,425],[-93,-698,214,-739],[305,-641,869,-272],[780,-246,1150,46]]){
+    const n=Math.floor(Math.hypot(bx-ax,bz-az)/5);
+    for(let i=0;i<n;i++){
+      const x=ax+(bx-ax)*i/n+12*Math.sin(2.41*i);
+      const z=az+(bz-az)*i/n+11*Math.sin(1.71*i);
+      if(inside(x,z,island)&&!isOnAnyCarriageway(x,z,1))banyanPts.push([x,z]);
     }
   }
 
@@ -455,15 +496,15 @@ export function buildSubtropicalVegetationAndFurniture(
     }
   }
 
-  // 3. 共享单车划线停放位（紧贴人行道外侧，广大禁止电动车，共享单车是学生核心通勤工具！）
+  // 3. 共享单车泊位示意
   bikeBayPts.push(
     [52, 74, 0.04],     // 图书馆南广场东侧单车区
-    [-46, 54, 0.04],    // 图书馆西南至善湖/校训塔单车区
+    [-34, 61, 0.04],    // 图书馆西南至善湖/校训塔单车区
     [168, 334, 0.04],   // 文清楼南环校南路单车区
     [282, 334, 0.04],   // 文新楼南环校南路单车区
     [-142, 142, 1.57],  // 理科南楼东格物路单车区
-    [-92, -182, 1.57],  // 2024创新大楼门前单车区
-    [134, -84, 1.2],    // 广大商中博雅桥北下桥口高密度单车区
+    [-215, 53, 1.57],  // 2024创新大楼门前单车区
+    [134, -84, 1.2],    // 商中过街天桥北侧高密度单车区
     [248, -228, 0.05],  // 菊苑南入口单车区
     [522, -152, 0.02],  // 兰苑饭堂南广大路单车区
     [382, -230, 1.57],  // 菊苑饭堂与校医室交界单车区
@@ -479,7 +520,25 @@ export function buildSubtropicalVegetationAndFurniture(
   const banyanCanopyGeo = createSubtropicalCanopyGeo('banyan');
   const bauhiniaCanopyGeo = createSubtropicalCanopyGeo('bauhinia');
   const kapokCanopyGeo = createSubtropicalCanopyGeo('kapok');
-  const canopyMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 });
+  // A low-contrast tile of overlapping leaflets keeps the base crown
+  // readable between the close-range cutouts and on the far bank.
+  const tile=document.createElement('canvas');
+  tile.width=tile.height=512;
+  const paint=tile.getContext('2d')!;
+  paint.fillStyle='#657965';paint.fillRect(0,0,512,512);
+  let seed=410;
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  for(let i=0;i<29000;i++){
+    const x=rand()*512,y=rand()*512;
+    const l=170+40*Math.sin(x*.11)*Math.sin(y*.17)+rand()*67;
+    paint.fillStyle='rgb('+l+','+(l+7)+','+(l-15)+')';
+    paint.beginPath();paint.ellipse(x,y,1+2*rand(),1+rand()*5,rand()*3,0,2*Math.PI);paint.fill();
+  }
+  const texture=new THREE.CanvasTexture(tile);
+  texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+  texture.repeat.set(2,1);
+  texture.colorSpace=THREE.SRGBColorSpace;
+  const canopyMat = new THREE.MeshLambertMaterial({map:texture,vertexColors:true,emissive:0x0b1106});
 
   const regularTrunkPts = [...banyanPts, ...bauhiniaPts];
   if (regularTrunkPts.length > 0) {
@@ -517,6 +576,7 @@ export function buildSubtropicalVegetationAndFurniture(
       kCanopyInst.setMatrixAt(idx, dummy.matrix);
     });
     root.add(kTrunkInst, kCanopyInst);
+    leaves.attach(kCanopyInst);
   }
 
   if (banyanPts.length > 0) {
@@ -546,6 +606,7 @@ export function buildSubtropicalVegetationAndFurniture(
     });
     if (greenInst.instanceColor) greenInst.instanceColor.needsUpdate = true;
     root.add(greenInst);
+    leaves.attach(greenInst);
   }
 
   if (bauhiniaPts.length > 0) {
@@ -561,6 +622,7 @@ export function buildSubtropicalVegetationAndFurniture(
       flowerInst.setMatrixAt(idx, dummy.matrix);
     });
     root.add(flowerInst);
+    leaves.attach(flowerInst);
   }
 
   // 所有乔木底部柔和环境光遮蔽接触暗影圆盘（让每棵树稳稳扎根大地！）
@@ -622,7 +684,7 @@ export function buildSubtropicalVegetationAndFurniture(
   if (palmPts.length > 0) {
     const palmGeos = createRoyalPalmGeo();
     const palmTrunkMat = new THREE.MeshStandardMaterial({ color: 0x9b958a, roughness: 0.86 });
-    const palmFrondMat = new THREE.MeshStandardMaterial({ color: 0x3b6032, roughness: 0.82 });
+    const palmFrondMat = new THREE.MeshStandardMaterial({ color: 0x3b6032, roughness: 0.82,side:THREE.DoubleSide });
     const pTrunks = new THREE.InstancedMesh(palmGeos.trunk, palmTrunkMat, palmPts.length);
     const pFronds = new THREE.InstancedMesh(palmGeos.fronds, palmFrondMat, palmPts.length);
     pTrunks.castShadow = true;
@@ -639,7 +701,7 @@ export function buildSubtropicalVegetationAndFurniture(
     root.add(pTrunks, pFronds);
   }
 
-  // Instanced 校园路灯 (高8.2m 1:1比例 + 花岗岩灯柱基础底座)
+  // Instanced 校园路灯 (约高8.2m + 花岗岩灯柱基础底座)
   if (lampPts.length > 0) {
     const poleGeo = new THREE.CylinderGeometry(0.09, 0.16, 8.2, 6);
     poleGeo.translate(0, 4.1, 0);
@@ -728,7 +790,7 @@ export function buildSubtropicalVegetationAndFurniture(
   const bulletinConfigs: Array<[number, number, number, string, string, string]> = [
     [-26, 78, 0.046, '博学笃行 · 与时俱进', '广州大学高水平大学建设成果展 · 学术讲座预告', '#7a2022'],
     [122, 326, 0.046, '广大青年 · 百团大战社团文化节', '文清楼 & 文新楼教学区校园文化公告栏', '#1e3a5f'],
-    [-148, 108, 1.61, '理学与天文科普专栏', '理科北楼天文台开放夜 · 挑战杯科技创新竞赛', '#1d4e68'],
+    [-175, 108, 1.61, '理学与天文科普专栏', '理科北楼天文台开放夜 · 挑战杯科技创新竞赛', '#1d4e68'],
     [164, -56, 0.34, '生活区一站式学生社区公告', '心理健康教育 · 医保门诊指南 · 垃圾分类倡议', '#245c48'],
     [542, -166, 0.34, '舌尖上的广大 · 后勤饮食服务栏', '兰苑 · 菊苑 · 梅苑 · 竹苑四季新品菜式公示', '#8a3b2c']
   ];
@@ -789,4 +851,34 @@ export function buildSubtropicalVegetationAndFurniture(
     }
     root.add(bay);
   }
+  // Sedge and grass patches at the edge of the planting strip, never
+  // across a road, on the bridge or on the open water.
+  const blades:THREE.BufferGeometry[]=[];
+  for(let i=0;i<18;i++){
+    const b=new THREE.ConeGeometry(.034,.29+rand()*.59,3);
+    b.translate(0,.24,0);b.rotateZ(rand()-.5);b.rotateY(rand()*6.28);
+    b.translate(rand()*.54-.27,0,rand()*.54-.27);blades.push(b);
+  }
+  const patches=new THREE.InstancedMesh(mergeGeometries(blades,false)!,
+    new THREE.MeshLambertMaterial({color:0x90a867}),1200);
+  let count=0;
+  for(let j=0;j<2200 && count<1200;j++){
+    const i=Math.floor(rand()*shore.length);
+    const [ax,az]=shore[i],[bx,bz]=shore[(i+1)%shore.length];
+    const t=rand(),len=Math.hypot(bx-ax,bz-az);
+    const off=(rand()>.5?1:-1)*(.9+rand()*2.8)/len;
+    const x=ax+(bx-ax)*t+(bz-az)*off,z=az+(bz-az)*t-(bx-ax)*off;
+    if(isInWaterOrPlaza(x,z)||isOnAnyCarriageway(x,z,.9))continue;
+    dummy.position.set(x,.04,z);dummy.rotation.set(0,rand()*6,0);
+    dummy.scale.set(1,.53+rand()*.85,1);dummy.updateMatrix();
+    patches.setMatrixAt(count,dummy.matrix);
+    patches.setColorAt(count++,new THREE.Color().setScalar(.42+rand()*.64));
+  }
+  patches.count=count;patches.receiveShadow=true;root.add(patches);
+  if (courtyardCanopies.length) {
+    const batch = new THREE.InstancedMesh(courtyardCanopies[0].geometry, canopyMat, courtyardCanopies.length);
+    courtyardCanopies.forEach((tree,i) => batch.setMatrixAt(i,tree.matrixWorld));
+    leaves.attach(batch);
+  }
+  return leaves.update;
 }

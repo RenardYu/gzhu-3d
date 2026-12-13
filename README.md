@@ -1,66 +1,51 @@
-# 广州大学（大学城校区）1:1 3D 数字孪生校园系统 (`gzhu_3d`)
+# GZHU 3D Campus · 广州大学大学城校区
 
-面向 **广东省广州市番禺区广州大学城外环西路230号（庆园）** 的 1:1 米制高精度、写实建筑可视化、可交互 3D 数字孪生校园工程。
+在浏览器里沿湖走过博雅桥，或从菊苑的内院出发，穿过生活区到图书馆。项目使用 TypeScript、Three.js、WebGL 2 和 Vite。校园位置、轮廓和立面依据公开资料近似重建，全部 47 个导览点保留估算标记。距离和路线用于模型内漫游。
 
-## 1. 核心特性与真实性还原亮点
+![图书馆、湖湾和校训塔](docs/comparison/after/scenic.jpg)
 
-- **1:1 真实 GIS 地理空间重建（非矩形扇形组团）**：
-  - 以**广州大学图书馆**实测坐标（GCJ-02 `23.0405750°N, 113.3703693°E` / WGS84 `23.0432724°N, 113.3650238°E`）为局部切平面原点，`1 单位 = 1.0 米`，完整覆盖 `988,849 ㎡` 大学城西南扇形校园、珠江沥滘水道、36m 宽双向八车道**中环西路**、**外环西路**、**广大路**、**红棉路**及环校东/南/西/北路。
-  - 内置 `WGS84 <-> GCJ-02 <-> BD-09` 精确坐标转换与标准 `public/geo/gzhu_campus.geojson` 地理数据库。
-- **全校 27 个重点建筑与组团独立差异化建模**：
-  - **标志性建筑（含独立可编辑 `.glb` 资产）**：5.6万㎡**广州大学图书馆主馆**（28m 宽二层礼仪大台阶、半圆镀膜玻璃中庭、屋顶绿化）及**副楼**、**行政西楼/行政东楼**（真实前/后座与1–5F玻璃连廊、行政西1F竹苑餐厅）、**广场校训塔（钟楼）**、**中心湖（至善湖，含折线曲桥、水榭亭与游弋黑天鹅）**、**广州大学演艺中心**、**何世杰体育馆**（7道外露钢拱肋大跨度穹顶）、**博雅桥**（横跨中环西路人行天桥）、**南正门/西门/南1门**。
-  - **教学科研全楼宇**：**文清楼**、**文新楼**、**文俊西楼**、**文俊东楼**（含架空层与二层岭南文化连廊）、**文逸楼**、**音舞艺术楼**、2024新建投用的**文渊楼**（7层129间智慧课室）与**文济楼**；西区**理科南楼**、**理科北楼（含标志性屋顶银白色天文台圆顶）**、**理学实验楼（7层）**、**电子信息楼 & 计算机楼**、2024新建**创新大楼（8层 3.58万㎡）**、**工程南北楼 & 工程抗震研究中心**，以及 `178m × 96m` 1:1 国际标准 **北区400米田径场**、50m 标准泳池与8片连排篮球场。
-  - **生活区全组团**：按真实方位还原西北**广大商业中心**（围合步行街+南街角弧形玻璃KFC圆楼）与**菊苑**（6栋架空公寓+菊苑饭堂）、中南**竹苑**（5栋架空公寓，含竹苑3栋 B13 迎新架空层）、东北**兰苑**（6栋公寓+榕轩+广大最大兰苑饭堂）、东南**梅苑**（经典6层公寓+东侧3栋2024新建8层高标准公寓+梅苑糖水饭堂）、**广州大学门诊部（含2024加建新翼）**与**中/北快递驿站**。
-- **照片级建筑可视化与真实天文光影**：
-  - 多通道 PBR 物理材质（BaseColor、NormalMap、RoughnessMap、檐下雨水风化 AO、夜间分层随机亮灯贴图）+ 物理大气散射天空（`Sky` + `PMREMGenerator` IBL 环境反射）。
-  - 基于广州番禺真实经纬度计算的**清晨 / 正午 / 黄昏 / 夜晚**太阳轨迹，叠加**晴天 / 阴天 / 雨天**（5500 颗动态雨丝粒子 + 湿润沥青/花岗岩高光反射）。
-- **三大沉浸式漫游与道路导航模式**：
-  - **无人机航拍模式**：自由俯仰缩放、4 组经典校园航拍视角、自动环校巡航、点击任意建筑平滑飞行抵近并展示五阶段精度与资料来源溯源卡。
-  - **1.70m 第一人称物理漫游模式**：`WASD` 真实步速行走、`Shift` 奔跑、`Space` 跳跃与 `9.8 m/s²` 重力，支持建筑墙体 OBB 碰撞阻挡与**亲自步行登上博雅桥跨越中环西路**。
-  - **正交 2D GIS 地图模式 & A* 校园道路导航**：一键切换上北下南正交俯视平面图；支持任意两栋建筑间基于真实校园路网（含跨博雅桥高程）的最短步行路线规划、距离/时间测算与实时小地图雷达。
+## 本地运行
 
-## 2. 快速启动与停止
+本轮使用 Node.js 24、npm 和开启硬件加速的 Chrome。模型与程序材质都在本地，不需要地图密钥。首次安装后，启动 Vite 并打开[校园](http://localhost:5173/)。
 
-在终端或 VS Code 集成终端中执行：
-
-```bash
-# 一键启动（自动先清理旧进程，若未装依赖自动安装，并在终端输出可直接点击打开的网址）
-./bin/start.sh
-
-# 停止服务
-./bin/stop.sh
+```sh
+npm ci
+npm run dev -- --port 5173 --strictPort
 ```
 
-支持 URL 参数直达指定视角与天气环境，例如：
-- `http://localhost:5173/?preset=one-tower-lake-lib&time=dusk&weather=clear`
-- `http://localhost:5173/?focus=science-north&time=noon`
+也可使用原有的 `./bin/start.sh` 和 `./bin/stop.sh` 管理后台服务。前台启动时用 Ctrl+C 停止。生产构建使用 `npm run build`，随后用 `npm run preview` 检查终端打印的地址。部署 dist 目录即可，文档和对照照片保留在项目里。
 
-## 3. 工程模块化目录结构与后续维护说明
+| 入口 | 观察重点 |
+| --- | --- |
+| [一塔湖图](http://localhost:5173/?preset=one-tower-lake-lib&immersive=1) · [正面看图书馆](http://localhost:5173/?preset=south-entrance&immersive=1) | 塔冠、南入口、图书馆东翼与前场 |
+| [桥侧水面](http://localhost:5173/?preset=bridge-side&immersive=1) · [从桥东步行](http://localhost:5173/?walk=boya-bridge&immersive=1) | 桥面起伏、临水亭和树木倒影 |
+| [菊兰两岸](http://localhost:5173/?preset=juyuan-creek-lanyuan) · [菊苑院口](http://localhost:5173/?walk=juyuan-dorms&immersive=1) · [兰苑夜景](http://localhost:5173/?walk=lanyuan-dorms&time=night&immersive=1) | 溪流与饭堂的位置、外廊和楼梯间 |
+| [全校俯瞰](http://localhost:5173/?preset=full-panorama) · [低负载模式](http://localhost:5173/?quality=low) | 校园分区、环路和外围简化程度 |
+| [实拍与模型](http://localhost:5173/docs/comparison/index.html#photo/front) · [改造前后](http://localhost:5173/docs/comparison/index.html#scenic) | 9 组实拍及 33 组同机位工程截图。也可直接打开 [离线对照页](docs/comparison/index.html) |
 
-```text
-gzhu_3d/
-├── bin/                        # start.sh / stop.sh 进程管理脚本
-├── docs/
-│   ├── RESEARCH_SOURCES.md     # 真实校园资料来源与 1:1 经纬度溯源表
-│   ├── MODELING_PRECISION.md   # 五阶段建模精度维护清单（已验证/估算/待补充）
-│   └── VISUAL_COMPARISON.md    # 多视角渲染检查与实景比对修正报告
-├── public/
-│   ├── geo/gzhu_campus.geojson # 标准 WGS84 校园红线、水系与建筑轮廓 GeoJSON
-│   └── models/*.glb            # 6 个核心地标独立可编辑 glTF 2.0 二进制模型
-├── tools/
-│   ├── build_glb_assets.py     # 独立 .glb 建筑资产与 GeoJSON 自动化构建脚本
-│   └── render_inspection_views.py # 多视角 3D 离线光栅化视觉核验工具
-└── src/
-    ├── gis/                    # WGS84/GCJ-02/BD-09 转换、1:1 米制投影与真实太阳轨迹解算
-    ├── data/                   # 全校建筑结构化注册表与真实弯曲道路/A* 导航拓扑图
-    ├── materials/              # 多通道写实 PBR 材质库与雨天湿滑/夜间灯光动态响应
-    ├── buildings/              # GLB 异步 LOD 加载器、地标建筑、教学区、生活区独立建模模块
-    ├── environment/            # 扇形地形水系、亚热带植被（细叶榕/大王椰/紫荆）、7态天气系统
-    ├── navigation/             # 2.5D OBB 物理碰撞世界与 A* 校园道路寻路算法
-    ├── engine/TwinEngine.ts    # 核心渲染与多相机漫游引擎（含 FPS 自适应画质调节）
-    └── ui/TwinHud.ts           # 导览搜索、溯源详情卡、道路导航与环境控制中心
+## 操作
+
+- 航拍模式拖动旋转，滚轮缩放。WASD 平移，Q 降低，E 升高，左 Shift 加速。可切换巡航、正交地图和预设机位。
+- 点「校园导览」搜索建筑、筛选分区、选择起终点或查看小地图。点建筑、地名或搜索结果可打开资料卡，再点「第一人称前往」。地名开关和截图在底栏。
+- 步行模式用 WASD 或方向键，按住 Shift 跑，空格跳，拖动环顾。眼高 1.70 m，步速 1.75 m/s，跑速 5.2 m/s。手机导览有方向键。
+- 点「沉浸」、按 I 或双击场景，隐藏界面、路线和选中环。Esc 或再次双击退出。触屏沉浸步行时在左侧拖动移动，右侧拖动环顾。
+- 参数 `quality` 接受 low、medium、high、ultra、cinematic，默认 high。可组合 `time=dawn|noon|dusk|night` 和 `weather=clear|overcast|rain`。导航目标用 `focus` 或 `walk` 加[登记表](docs/ASSETS.md)中的英文 ID。航拍使用 `preset`，每次选择一种起始视角。
+
+## 维护与复测
+
+| 修改内容 | 入口与操作 |
+| --- | --- |
+| 位置、朝向、四苑单栋、落脚点、岸线、明暗水道 | [campusSurvey.ts](src/data/campusSurvey.ts) 使用东、南向局部米制。地名与体量在 [buildingRegistry.ts](src/data/buildingRegistry.ts)，道路在 [roadNetwork.ts](src/data/roadNetwork.ts)。改完执行 `npm run geo` 重建 public/geo 和模型台账。 |
+| 独立模型 | `python3 tools/build_glb_assets.py` 仅依赖标准库，生成 6 个 GLB。旧文件名 boya_bridge.glb 对应商中过街天桥。湖上的博雅桥由 [terrainAndRoads.ts](src/environment/terrainAndRoads.ts) 生成。 |
+| 建筑、材质和光照 | src/buildings 按区域组装。src/materials 生成材质，src/environment 负责地表、湖面、树木和天气。[画质参数](src/engine/quality.ts)及[批次合并](src/engine/batch.ts)在引擎目录。 |
+| 漫游与导航 | [碰撞与高程](src/navigation/collisionWorld.ts)、[路径搜索](src/navigation/pathfinder.ts)、[引擎](src/engine/TwinEngine.ts)和[导览界面](src/ui/TwinHud.ts)。改桥位时同步检查桥面、两端通路和碰撞。 |
+
+保持开发服务在 5173 端口，另开终端运行以下检查。脚本使用 playwright-core 和本机 Chrome，默认写入被 Git 忽略的 .run 目录。浏览器测试只在测试页面注入引擎访问入口。旧 tools/render_inspection_views.py 保留作存档，使用独立的旧坐标。
+
+```sh
+npm run build
+npm run inspect -- .run/review
+npm run verify -- .run/check
 ```
 
-### 后续独立编辑与精度升级流程
-1. **独立编辑单栋建筑模型**：可使用 Blender 直接打开 `public/models/` 下的任意 `.glb`（单位：米），精修细部后覆盖导出同名 `.glb`，或修改 `tools/build_glb_assets.py` 后运行 `python3 tools/build_glb_assets.py`。
-2. **校准估算建筑坐标**：待获取文渊楼、文济楼等2024新竣工楼宇的最新高清卫星正射底图后，仅需更新 `src/data/buildingRegistry.ts` 中对应条目的 `gcj02` 字段并将 `confidence` 升级为 `VERIFIED`，三维场景、碰撞体、小地图与道路导航将自动同步对齐。
+[审计与进度](docs/PROGRESS.md) · [实景参考库](docs/RESEARCH_SOURCES.md) · [精度和复核方法](docs/MODELING_PRECISION.md) · [逐项台账](docs/ASSETS.md) · [截图及遗留差异](docs/VISUAL_COMPARISON.md) · [性能报告](docs/PERFORMANCE.md) · [实拍署名和许可](docs/comparison/photos/CREDITS.md)

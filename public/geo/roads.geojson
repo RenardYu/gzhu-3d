@@ -1,471 +1,2018 @@
 {
   "type": "FeatureCollection",
-  "name": "GZHU_HEMC_Road_Network",
-  "crs": {
-    "type": "name",
-    "properties": {
-      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
-    }
-  },
+  "name": "roads",
   "features": [
     {
       "type": "Feature",
+      "id": "outer-ring-west",
       "properties": {
         "id": "outer-ring-west",
+        "confidence": "ESTIMATED",
         "name": "大学城外环西路",
-        "surface": "asphalt_arterial",
-        "width_m": 22.0,
-        "confidence": "VERIFIED"
+        "width": 22,
+        "kind": "municipal_ring"
       },
       "geometry": {
         "type": "LineString",
         "coordinates": [
           [
-            113.3606321,
-            23.0481421
+            113.3630961,
+            23.0489328
           ],
           [
-            113.3602331,
+            113.3623752,
+            23.0471466
+          ],
+          [
+            113.3607481,
+            23.0453254
+          ],
+          [
+            113.360378,
+            23.0441436
+          ],
+          [
+            113.3602319,
             23.0427899
           ],
           [
-            113.362162,
-            23.0396822
+            113.3603393,
+            23.0409124
           ],
           [
-            113.3650846,
-            23.0385953
+            113.3606706,
+            23.0395039
           ],
           [
-            113.3689136,
-            23.0387714
+            113.3611286,
+            23.0389798
           ],
           [
-            113.3738345,
-            23.0399127
+            113.3636522,
+            23.0386876
+          ],
+          [
+            113.3650847,
+            23.0385956
+          ],
+          [
+            113.3666731,
+            23.0385757
+          ],
+          [
+            113.3689146,
+            23.0387716
+          ],
+          [
+            113.3715461,
+            23.0392202
+          ],
+          [
+            113.3738367,
+            23.0399129
           ]
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "riverside-greenway",
+      "properties": {
+        "id": "riverside-greenway",
+        "confidence": "ESTIMATED",
+        "name": "外环滨江骑行绿道",
+        "width": 4.8,
+        "kind": "greenway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.36295,
+            23.048933
+          ],
+          [
+            113.3622485,
+            23.0472008
+          ],
+          [
+            113.3606313,
+            23.0453888
+          ],
+          [
+            113.3602416,
+            23.0441799
+          ],
+          [
+            113.3600955,
+            23.0427901
+          ],
+          [
+            113.3602029,
+            23.0409126
+          ],
+          [
+            113.3605342,
+            23.039504
+          ],
+          [
+            113.3609922,
+            23.0388807
+          ],
+          [
+            113.363584,
+            23.0385613
+          ],
+          [
+            113.3650847,
+            23.0384783
+          ],
+          [
+            113.3666731,
+            23.0384583
+          ],
+          [
+            113.3689438,
+            23.0386544
+          ],
+          [
+            113.3715753,
+            23.0391028
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "middle-ring-west",
       "properties": {
         "id": "middle-ring-west",
+        "confidence": "ESTIMATED",
         "name": "大学城中环西路",
-        "surface": "asphalt_arterial",
-        "width_m": 34.0,
-        "confidence": "VERIFIED"
+        "width": 34,
+        "kind": "municipal_arterial"
       },
       "geometry": {
         "type": "LineString",
         "coordinates": [
           [
-            113.36297,
-            23.048139
+            113.368378,
+            23.0475003
           ],
           [
-            113.364334,
-            23.045339
+            113.3671111,
+            23.0464638
           ],
           [
-            113.3658491,
-            23.0434308
+            113.3663803,
+            23.0452732
           ],
           [
-            113.3685528,
-            23.0427073
+            113.366049,
+            23.044362
           ],
           [
-            113.3722751,
-            23.0423785
+            113.3660393,
+            23.0436128
           ],
           [
-            113.3741267,
-            23.0422323
+            113.3662245,
+            23.0431613
+          ],
+          [
+            113.3668092,
+            23.042565
+          ],
+          [
+            113.3675402,
+            23.042194
+          ],
+          [
+            113.3688461,
+            23.0419488
+          ],
+          [
+            113.3707174,
+            23.0417663
+          ],
+          [
+            113.3729495,
+            23.0415565
+          ],
+          [
+            113.3746164,
+            23.0414015
           ]
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "inner-ring-west",
       "properties": {
         "id": "inner-ring-west",
-        "name": "大学城内环西路 / 星光下道",
-        "surface": "asphalt_arterial",
-        "width_m": 20.0,
-        "confidence": "VERIFIED"
+        "confidence": "ESTIMATED",
+        "name": "大学城内环西路（星光下道）",
+        "width": 20,
+        "kind": "municipal_ring"
       },
       "geometry": {
         "type": "LineString",
         "coordinates": [
           [
-            113.3676463,
-            23.0481333
+            113.3679686,
+            23.0484485
           ],
           [
-            113.3694002,
-            23.0470482
+            113.3698301,
+            23.046912
           ],
           [
-            113.3712517,
-            23.045936
+            113.3712532,
+            23.0459358
           ],
           [
-            113.3730058,
-            23.0447608
+            113.3730078,
+            23.0447606
           ],
           [
-            113.3741753,
-            23.0437939
+            113.3741776,
+            23.0437938
           ]
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "guangda-road",
       "properties": {
         "id": "guangda-road",
-        "name": "大学城广大路（原南五路 · 下敷合益围涌暗涵，外层完整展示路面）",
-        "surface": "asphalt_campus",
-        "width_m": 14.0,
-        "confidence": "VERIFIED"
+        "confidence": "ESTIMATED",
+        "name": "大学城广大路",
+        "width": 14,
+        "kind": "campus_main"
       },
       "geometry": {
         "type": "LineString",
         "coordinates": [
           [
-            113.3660195,
-            23.043631
+            113.3671696,
+            23.0459041
           ],
           [
-            113.3662923,
-            23.0441903
+            113.3675692,
+            23.0453982
           ],
           [
-            113.3669938,
-            23.0444332
+            113.3679006,
+            23.0450278
           ],
           [
-            113.3677537,
-            23.0446309
+            113.3685341,
+            23.0445577
           ],
           [
-            113.3682604,
-            23.0447025
+            113.3691481,
+            23.0440425
           ],
           [
-            113.368845,
-            23.0444221
+            113.3698791,
+            23.0436266
           ],
           [
-            113.3698388,
-            23.0444571
+            113.3708148,
+            23.0434722
           ],
           [
-            113.3707645,
-            23.0445283
+            113.3721989,
+            23.0434256
           ],
           [
-            113.3715441,
-            23.0447622
-          ],
-          [
-            113.3720313,
-            23.0453575
+            113.3728811,
+            23.0437318
           ]
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "hongmian-road",
       "properties": {
         "id": "hongmian-road",
+        "confidence": "ESTIMATED",
         "name": "红棉路（学4门 / 教4门主干道）",
-        "surface": "asphalt_campus",
-        "width_m": 13.0,
-        "confidence": "VERIFIED"
+        "width": 13,
+        "kind": "campus_main"
       },
       "geometry": {
         "type": "LineString",
         "coordinates": [
           [
-            113.3665065,
-            23.046573
+            113.3672085,
+            23.046211
           ],
           [
-            113.3665455,
-            23.0463654
+            113.3670429,
+            23.0459223
           ],
           [
-            113.366565,
-            23.0457877
+            113.3667603,
+            23.0454081
           ],
           [
-            113.3664676,
-            23.0449483
+            113.3665167,
+            23.0448939
           ],
           [
-            113.3662923,
-            23.0441903
+            113.3663511,
+            23.0443256
           ],
           [
-            113.3660195,
-            23.043631
+            113.3663316,
+            23.0435944
+          ],
+          [
+            113.3664681,
+            23.0432513
           ]
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "shangzhong-south-road",
+      "properties": {
+        "id": "shangzhong-south-road",
+        "confidence": "ESTIMATED",
+        "name": "商中南街（学3门—学2门沿街通道）",
+        "width": 11,
+        "kind": "campus_loop"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3664681,
+            23.0432513
+          ],
+          [
+            113.3670431,
+            23.0427993
+          ],
+          [
+            113.3677838,
+            23.0424916
+          ],
+          [
+            113.3679202,
+            23.042347
+          ],
+          [
+            113.3687194,
+            23.0422018
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "campus-ring-south",
+      "properties": {
+        "id": "campus-ring-south",
+        "confidence": "ESTIMATED",
+        "name": "环校南路",
+        "width": 12.5,
+        "kind": "campus_main"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3634573,
+            23.0401049
+          ],
+          [
+            113.3644317,
+            23.0393184
+          ],
+          [
+            113.3650847,
+            23.0392094
+          ],
+          [
+            113.365796,
+            23.03938
+          ],
+          [
+            113.3664781,
+            23.0400201
+          ],
+          [
+            113.3675988,
+            23.0400188
+          ],
+          [
+            113.3691776,
+            23.0395837
+          ],
+          [
+            113.3703473,
+            23.0393748
+          ],
+          [
+            113.3714778,
+            23.0400687
+          ],
+          [
+            113.3723257,
+            23.0410878
+          ],
+          [
+            113.3727253,
+            23.0418366
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "campus-ring-west",
+      "properties": {
+        "id": "campus-ring-west",
+        "confidence": "ESTIMATED",
+        "name": "环校西路",
+        "width": 12.5,
+        "kind": "campus_main"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3634573,
+            23.0401049
+          ],
+          [
+            113.3627653,
+            23.0415048
+          ],
+          [
+            113.3608946,
+            23.0416607
+          ],
+          [
+            113.3607679,
+            23.0427892
+          ],
+          [
+            113.3609139,
+            23.0442331
+          ],
+          [
+            113.3611672,
+            23.0449729
+          ],
+          [
+            113.3616153,
+            23.045929
+          ],
+          [
+            113.3625799,
+            23.0460542
+          ],
+          [
+            113.3634082,
+            23.0460261
+          ],
+          [
+            113.3639148,
+            23.0464225
+          ],
+          [
+            113.3649087,
+            23.0464213
+          ],
+          [
+            113.3658248,
+            23.0464202
+          ],
+          [
+            113.3665459,
+            23.0459409
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "sports-north-loop",
+      "properties": {
+        "id": "sports-north-loop",
+        "confidence": "ESTIMATED",
+        "name": "环校北路（体育场馆环线）",
+        "width": 10.5,
+        "kind": "campus_loop"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3639148,
+            23.0464225
+          ],
+          [
+            113.3638075,
+            23.0479299
+          ],
+          [
+            113.3639828,
+            23.0487781
+          ],
+          [
+            113.3648696,
+            23.0489667
+          ],
+          [
+            113.3661364,
+            23.0487575
+          ],
+          [
+            113.3669648,
+            23.0479984
+          ],
+          [
+            113.3671305,
+            23.0473032
+          ],
+          [
+            113.3668382,
+            23.0466536
+          ],
+          [
+            113.3665459,
+            23.0459409
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "campus-ring-east",
       "properties": {
         "id": "campus-ring-east",
+        "confidence": "ESTIMATED",
         "name": "环校东路（学1门 / 梅苑饭堂主干道）",
-        "surface": "asphalt_campus",
-        "width_m": 12.0,
-        "confidence": "VERIFIED"
+        "width": 12,
+        "kind": "campus_main"
       },
       "geometry": {
         "type": "LineString",
         "coordinates": [
           [
-            113.3727234,
-            23.0418365
+            113.3729495,
+            23.0415565
           ],
           [
-            113.372431,
-            23.0425589
+            113.3729104,
+            23.0425585
           ],
           [
-            113.3723335,
-            23.0433172
+            113.3728811,
+            23.0437318
           ],
           [
-            113.3722165,
-            23.0444547
+            113.3723547,
+            23.0446801
           ],
           [
-            113.3720313,
-            23.0453575
+            113.372033,
+            23.0453573
           ]
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "teaching-north-avenue",
+      "properties": {
+        "id": "teaching-north-avenue",
+        "confidence": "ESTIMATED",
+        "name": "至善北路（教学区横贯校道）",
+        "width": 11.5,
+        "kind": "campus_loop"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3608946,
+            23.0416607
+          ],
+          [
+            113.3619955,
+            23.0416593
+          ],
+          [
+            113.3630966,
+            23.0416217
+          ],
+          [
+            113.3648701,
+            23.0416195
+          ],
+          [
+            113.365903,
+            23.0416905
+          ],
+          [
+            113.3668288,
+            23.041879
+          ],
+          [
+            113.3678326,
+            23.0418507
+          ],
+          [
+            113.3688461,
+            23.0417142
+          ],
+          [
+            113.3704738,
+            23.041532
+          ],
+          [
+            113.3718384,
+            23.0414041
+          ],
+          [
+            113.3729593,
+            23.0412948
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "science-east-avenue",
+      "properties": {
+        "id": "science-east-avenue",
+        "confidence": "ESTIMATED",
+        "name": "格物路（理工科与至善湖西岸主校道）",
+        "width": 11.5,
+        "kind": "campus_loop"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3634573,
+            23.0401049
+          ],
+          [
+            113.3633208,
+            23.041098
+          ],
+          [
+            113.3630966,
+            23.0416217
+          ],
+          [
+            113.3630965,
+            23.0424251
+          ],
+          [
+            113.3630965,
+            23.0431742
+          ],
+          [
+            113.3631451,
+            23.0440858
+          ],
+          [
+            113.3632231,
+            23.0447626
+          ],
+          [
+            113.3629502,
+            23.045476
+          ],
+          [
+            113.3625799,
+            23.0460542
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "science-mid-cross",
+      "properties": {
+        "id": "science-mid-cross",
+        "confidence": "ESTIMATED",
+        "name": "理学实验横街",
+        "width": 9.8,
+        "kind": "campus_loop"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3609139,
+            23.0442331
+          ],
+          [
+            113.3619662,
+            23.0441505
+          ],
+          [
+            113.3628041,
+            23.0441043
+          ],
+          [
+            113.3631451,
+            23.0440858
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "science-north-cross",
+      "properties": {
+        "id": "science-north-cross",
+        "confidence": "ESTIMATED",
+        "name": "抗震与创新北街",
+        "width": 9.8,
+        "kind": "campus_loop"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3611672,
+            23.0449729
+          ],
+          [
+            113.3616154,
+            23.0445661
+          ],
+          [
+            113.3625994,
+            23.0445739
+          ],
+          [
+            113.3632231,
+            23.0447626
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "humanities-mid-avenue",
+      "properties": {
+        "id": "humanities-mid-avenue",
+        "confidence": "ESTIMATED",
+        "name": "博学中街（文科楼群内环道）",
+        "width": 10.8,
+        "kind": "campus_loop"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3661759,
+            23.0409139
+          ],
+          [
+            113.3669165,
+            23.0409583
+          ],
+          [
+            113.3681834,
+            23.0409026
+          ],
+          [
+            113.3691386,
+            23.0408203
+          ],
+          [
+            113.3700548,
+            23.0409548
+          ],
+          [
+            113.3704933,
+            23.0410896
+          ],
+          [
+            113.3720235,
+            23.0411693
+          ],
+          [
+            113.3723257,
+            23.0410878
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "living-north-avenue",
       "properties": {
         "id": "living-north-avenue",
-        "name": "菊兰北路（学4门—研究生宿舍区—北快递驿站—兰苑北）",
-        "surface": "asphalt_campus",
-        "width_m": 10.6,
-        "confidence": "CROSS_CHECKED"
+        "confidence": "ESTIMATED",
+        "name": "菊兰北路（学4门方向—北快递驿站—兰苑北校道）",
+        "width": 10.6,
+        "kind": "campus_loop"
       },
       "geometry": {
         "type": "LineString",
         "coordinates": [
           [
-            113.3665455,
-            23.0463654
+            113.3672085,
+            23.046211
           ],
           [
-            113.3673541,
-            23.0464457
+            113.3679297,
+            23.0467336
           ],
           [
-            113.3684941,
-            23.0464444
+            113.3683975,
+            23.0469317
           ],
           [
-            113.3692151,
-            23.046227
+            113.3692162,
+            23.0467864
           ],
           [
-            113.3701505,
-            23.0462079
+            113.3699081,
+            23.0464427
           ],
           [
-            113.3712517,
-            23.045936
+            113.3707951,
+            23.0459994
+          ],
+          [
+            113.3712532,
+            23.0459358
           ]
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "living-julan-cross",
+      "properties": {
+        "id": "living-julan-cross",
+        "confidence": "ESTIMATED",
+        "name": "菊兰中街（合益围涌东岸林荫车行道）",
+        "width": 9.6,
+        "kind": "campus_loop"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3699081,
+            23.0464427
+          ],
+          [
+            113.3703175,
+            23.0458465
+          ],
+          [
+            113.3707659,
+            23.0455391
+          ],
+          [
+            113.3709511,
+            23.0450876
+          ],
+          [
+            113.3707757,
+            23.0446455
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "living-zhumei-cross",
+      "properties": {
+        "id": "living-zhumei-cross",
+        "confidence": "ESTIMATED",
+        "name": "竹梅中街（竹苑—榕轩/梅苑分界车行道）",
+        "width": 10.2,
+        "kind": "campus_loop"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3698791,
+            23.0436266
+          ],
+          [
+            113.3698694,
+            23.0433467
+          ],
+          [
+            113.36985,
+            23.0425977
+          ],
+          [
+            113.3698013,
+            23.0418575
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "graduate-dorm-concrete",
       "properties": {
         "id": "graduate-dorm-concrete",
-        "name": "学4门研究生宿舍区（B21–B23）院落水泥内街",
-        "surface": "cement_concrete",
-        "width_m": 7.4,
-        "confidence": "CROSS_CHECKED"
+        "confidence": "ESTIMATED",
+        "name": "学4门宿舍区院落水泥内街",
+        "width": 7.4,
+        "kind": "concrete_lane"
       },
       "geometry": {
         "type": "LineString",
         "coordinates": [
           [
-            113.3669741,
-            23.0467801
+            113.3665459,
+            23.0459409
           ],
           [
-            113.3675197,
-            23.0468066
+            113.3668479,
+            23.0467348
           ],
           [
-            113.3683382,
-            23.0466973
+            113.3670818,
+            23.0471046
           ],
           [
-            113.3684941,
-            23.0464444
+            113.3679199,
+            23.0467426
           ]
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "juyuan-inner-concrete",
       "properties": {
         "id": "juyuan-inner-concrete",
+        "confidence": "ESTIMATED",
         "name": "菊苑1–5栋组团中央水泥内街",
-        "surface": "cement_concrete",
-        "width_m": 8.4,
-        "confidence": "CROSS_CHECKED"
+        "width": 8.4,
+        "kind": "concrete_lane"
       },
       "geometry": {
         "type": "LineString",
         "coordinates": [
           [
-            113.366565,
-            23.0457877
+            113.3670429,
+            23.0459223
           ],
           [
-            113.3672665,
-            23.0458139
+            113.367345,
+            23.0457595
           ],
           [
-            113.36789,
-            23.0458674
+            113.3678031,
+            23.045434
           ],
           [
-            113.3683577,
-            23.045903
+            113.3683587,
+            23.0449009
+          ],
+          [
+            113.3685341,
+            23.0445577
           ]
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "juyuan-canteen-front-concrete",
       "properties": {
-        "id": "juyuan-east-concrete",
-        "name": "菊二宿舍后方—菊苑饭堂临溪水泥支道",
-        "surface": "cement_concrete",
-        "width_m": 7.4,
-        "confidence": "CROSS_CHECKED"
+        "id": "juyuan-canteen-front-concrete",
+        "confidence": "ESTIMATED",
+        "name": "菊苑饭堂北侧—菊一/菊二生活水泥连道",
+        "width": 7.2,
+        "kind": "concrete_lane"
       },
       "geometry": {
         "type": "LineString",
         "coordinates": [
           [
-            113.3683577,
-            23.0464446
+            113.3675692,
+            23.0453982
           ],
           [
-            113.3683577,
-            23.0455419
+            113.3677738,
+            23.0451994
           ],
           [
-            113.3683188,
-            23.0451628
+            113.368154,
+            23.044856
           ],
           [
-            113.3682604,
-            23.0447025
+            113.3685341,
+            23.0445577
           ]
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "lanyuan-inner-concrete",
       "properties": {
         "id": "lanyuan-inner-concrete",
+        "confidence": "ESTIMATED",
         "name": "兰苑1–5栋组团中央水泥内街",
-        "surface": "cement_concrete",
-        "width_m": 8.4,
-        "confidence": "CROSS_CHECKED"
+        "width": 8.4,
+        "kind": "concrete_lane"
       },
       "geometry": {
         "type": "LineString",
         "coordinates": [
           [
-            113.3689034,
-            23.0455413
+            113.3689141,
+            23.0450356
           ],
           [
-            113.3695075,
-            23.0456309
+            113.3692942,
+            23.0447554
           ],
           [
-            113.3700921,
-            23.0456664
+            113.3696939,
+            23.0445293
           ],
           [
-            113.3708716,
-            23.0456295
+            113.3698693,
+            23.0444119
+          ],
+          [
+            113.3702396,
+            23.0441226
           ]
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "lanyuan-east-service-concrete",
       "properties": {
-        "id": "rongmei-divider-concrete",
-        "name": "榕梅内街（榕轩公寓—梅苑北分界水泥路）",
-        "surface": "cement_concrete",
-        "width_m": 7.8,
-        "confidence": "CROSS_CHECKED"
+        "id": "lanyuan-east-service-concrete",
+        "confidence": "ESTIMATED",
+        "name": "兰苑东侧—兰苑饭堂后勤水泥路",
+        "width": 7.2,
+        "kind": "concrete_lane"
       },
       "geometry": {
         "type": "LineString",
         "coordinates": [
           [
-            113.3698389,
-            23.0436989
+            113.3707951,
+            23.0459994
           ],
           [
-            113.3707354,
-            23.043716
+            113.3709511,
+            23.0450876
           ],
           [
-            113.3715539,
-            23.0436971
+            113.3707757,
+            23.0446455
           ],
           [
-            113.3722555,
-            23.0437325
+            113.3703273,
+            23.0441677
+          ],
+          [
+            113.370113,
+            23.0435902
           ]
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "zhuyuan-inner-concrete",
       "properties": {
         "id": "zhuyuan-inner-concrete",
+        "confidence": "ESTIMATED",
         "name": "竹苑1–5栋组团中央水泥内街",
-        "surface": "cement_concrete",
-        "width_m": 8.0,
-        "confidence": "CROSS_CHECKED"
+        "width": 8,
+        "kind": "concrete_lane"
       },
       "geometry": {
         "type": "LineString",
         "coordinates": [
           [
-            113.3680071,
-            23.0435564
+            113.3679104,
+            23.0429247
           ],
           [
-            113.3689132,
-            23.0435915
+            113.3684465,
+            23.042879
           ],
           [
-            113.3698389,
+            113.3686998,
+            23.0428245
+          ],
+          [
+            113.36985,
+            23.0425977
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "meiyuan-inner-concrete",
+      "properties": {
+        "id": "meiyuan-inner-concrete",
+        "confidence": "ESTIMATED",
+        "name": "梅苑1–10栋新老宿舍组团中央水泥内街",
+        "width": 8.2,
+        "kind": "concrete_lane"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3698694,
+            23.043049
+          ],
+          [
+            113.3702592,
+            23.0429854
+          ],
+          [
+            113.3710877,
+            23.0429212
+          ],
+          [
+            113.3722672,
+            23.042866
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "library-north-service-concrete",
+      "properties": {
+        "id": "library-north-service-concrete",
+        "confidence": "ESTIMATED",
+        "name": "图书馆北侧采编与设备后勤水泥道",
+        "width": 6.8,
+        "kind": "concrete_lane"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3640514,
+            23.043173
+          ],
+          [
+            113.3641391,
+            23.0433264
+          ],
+          [
+            113.364295,
+            23.0435067
+          ],
+          [
+            113.3645289,
+            23.0436418
+          ],
+          [
+            113.3648699,
+            23.0436955
+          ],
+          [
+            113.365211,
+            23.0436319
+          ],
+          [
+            113.3654351,
+            23.0435053
+          ],
+          [
+            113.3656105,
+            23.0433155
+          ],
+          [
+            113.3656788,
+            23.043171
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "engineering-yard-concrete",
+      "properties": {
+        "id": "engineering-yard-concrete",
+        "confidence": "ESTIMATED",
+        "name": "工程抗震实验大厅重载水泥通道",
+        "width": 8.8,
+        "kind": "concrete_lane"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3616153,
+            23.045929
+          ],
+          [
+            113.3626286,
+            23.0459006
+          ],
+          [
+            113.3629502,
+            23.045476
+          ],
+          [
+            113.3632231,
+            23.0447626
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "central-ceremonial-axis",
+      "properties": {
+        "id": "central-ceremonial-axis",
+        "confidence": "ESTIMATED",
+        "name": "图书馆中心广场礼仪中轴大道",
+        "width": 28,
+        "kind": "pedestrian_axis"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3650807,
+            23.0390289
+          ],
+          [
+            113.3650505,
+            23.0394711
+          ],
+          [
+            113.365031,
+            23.0398051
+          ],
+          [
+            113.3650017,
+            23.0401482
+          ],
+          [
+            113.3649676,
+            23.0406446
+          ],
+          [
+            113.3649383,
+            23.0412313
+          ],
+          [
+            113.3649041,
+            23.0419354
+          ],
+          [
+            113.3648798,
+            23.0426576
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "central-plaza-south-walk",
+      "properties": {
+        "id": "central-plaza-south-walk",
+        "confidence": "ESTIMATED",
+        "name": "图书馆中心广场南横步道",
+        "width": 8,
+        "kind": "campus_walkway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3633208,
+            23.0412243
+          ],
+          [
+            113.3645583,
+            23.0412228
+          ],
+          [
+            113.3649481,
+            23.0412223
+          ],
+          [
+            113.3661759,
+            23.0411757
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "red-culture-gallery-walk",
+      "properties": {
+        "id": "red-culture-gallery-walk",
+        "confidence": "ESTIMATED",
+        "name": "党建红色文化长廊步道",
+        "width": 8.6,
+        "kind": "warm_plaza_walk"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3661759,
+            23.0411757
+          ],
+          [
+            113.3660394,
+            23.0416181
+          ],
+          [
+            113.3657569,
+            23.0418802
+          ],
+          [
+            113.365445,
+            23.0418535
+          ],
+          [
+            113.3651137,
+            23.041899
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "tower-plaza-walk",
+      "properties": {
+        "id": "tower-plaza-walk",
+        "confidence": "ESTIMATED",
+        "name": "校训塔—图书馆西礼仪连道",
+        "width": 18,
+        "kind": "pedestrian_axis"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3642659,
+            23.0422973
+          ],
+          [
+            113.364529,
+            23.042351
+          ],
+          [
+            113.3648798,
+            23.0423597
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lake-east-walk",
+      "properties": {
+        "id": "lake-east-walk",
+        "confidence": "ESTIMATED",
+        "name": "至善湖东岸（图书馆西岸）书香滨水步道",
+        "width": 8.8,
+        "kind": "warm_plaza_walk"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3642659,
+            23.0422973
+          ],
+          [
+            113.364412,
+            23.0424685
+          ],
+          [
+            113.3644705,
+            23.04264
+          ],
+          [
+            113.364373,
+            23.0427483
+          ],
+          [
+            113.36411,
+            23.0427668
+          ],
+          [
+            113.3640514,
+            23.0429655
+          ],
+          [
+            113.3640514,
+            23.043173
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lake-north-overpass-walk",
+      "properties": {
+        "id": "lake-north-overpass-walk",
+        "confidence": "ESTIMATED",
+        "name": "图书馆东侧—商中天桥连接步道",
+        "width": 7.8,
+        "kind": "campus_walkway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3656788,
+            23.043171
+          ],
+          [
+            113.3658152,
+            23.043207
+          ],
+          [
+            113.3659614,
+            23.0431166
+          ],
+          [
+            113.3660102,
+            23.0430352
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lake-ring-west-walk",
+      "properties": {
+        "id": "lake-ring-west-walk",
+        "confidence": "ESTIMATED",
+        "name": "至善湖西岸（德馨亭—桃李园）环湖碧道",
+        "width": 6.4,
+        "kind": "campus_walkway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3632231,
+            23.0447626
+          ],
+          [
+            113.3637785,
+            23.0444551
+          ],
+          [
+            113.3636519,
+            23.0440129
+          ],
+          [
+            113.3635155,
+            23.0437965
+          ],
+          [
+            113.3634765,
+            23.0434445
+          ],
+          [
+            113.3632816,
+            23.0431739
+          ],
+          [
+            113.3633791,
+            23.042876
+          ],
+          [
+            113.3632914,
+            23.0425602
+          ],
+          [
+            113.3633499,
+            23.0421269
+          ],
+          [
+            113.3637299,
+            23.0417654
+          ],
+          [
+            113.3641587,
+            23.041819
+          ],
+          [
+            113.3646654,
+            23.0418364
+          ],
+          [
+            113.3646849,
+            23.0422426
+          ],
+          [
+            113.3644997,
+            23.0423962
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "boya-science-connector",
+      "properties": {
+        "id": "boya-science-connector",
+        "confidence": "ESTIMATED",
+        "name": "博雅桥西口—理科南北楼学术连通道",
+        "width": 9.2,
+        "kind": "warm_plaza_walk"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3633498,
+            23.0431739
+          ],
+          [
+            113.3630965,
+            23.0431742
+          ],
+          [
+            113.3628724,
+            23.0431023
+          ],
+          [
+            113.3628432,
+            23.0427865
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "heyiwei-west-greenway",
+      "properties": {
+        "id": "heyiwei-west-greenway",
+        "confidence": "ESTIMATED",
+        "name": "合益围涌（菊兰溪明涌段）西岸亲水碧道（菊二后方滨水步道）",
+        "width": 4.6,
+        "kind": "campus_walkway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3694598,
+            23.046434
+          ],
+          [
+            113.3691675,
+            23.0458928
+          ],
+          [
+            113.3689628,
+            23.0455591
+          ],
+          [
+            113.3686997,
+            23.0451803
+          ],
+          [
+            113.3684464,
+            23.0448556
+          ],
+          [
+            113.3683782,
+            23.0446662
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "heyiwei-east-greenway",
+      "properties": {
+        "id": "heyiwei-east-greenway",
+        "confidence": "ESTIMATED",
+        "name": "合益围涌（菊兰溪明涌段）东岸兰苑亲水碧道",
+        "width": 4.6,
+        "kind": "campus_walkway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3699082,
+            23.0461357
+          ],
+          [
+            113.3696547,
+            23.0460096
+          ],
+          [
+            113.3693722,
+            23.045658
+          ],
+          [
+            113.3691577,
+            23.0453603
+          ],
+          [
+            113.3689141,
+            23.0450356
+          ],
+          [
+            113.3687484,
+            23.044756
+          ],
+          [
+            113.3686608,
+            23.0444493
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "julan-footbridge-connector",
+      "properties": {
+        "id": "julan-footbridge-connector",
+        "confidence": "ESTIMATED",
+        "name": "菊兰跨溪步道（位置待核）",
+        "width": 6,
+        "kind": "warm_plaza_walk"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3686997,
+            23.0451803
+          ],
+          [
+            113.3688069,
+            23.045108
+          ],
+          [
+            113.3689141,
+            23.0450356
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "heyiwei-west-outfall-walk",
+      "properties": {
+        "id": "heyiwei-west-outfall-walk",
+        "confidence": "ESTIMATED",
+        "name": "教学区西北段溪畔步道",
+        "width": 4.6,
+        "kind": "campus_walkway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3638759,
+            23.0448611
+          ],
+          [
+            113.3635641,
+            23.0451864
+          ],
+          [
+            113.3633887,
+            23.0457462
+          ],
+          [
+            113.3631353,
+            23.0459902
+          ],
+          [
+            113.3627553,
+            23.0464872
+          ],
+          [
+            113.3622485,
+            23.0469571
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "library-east-annex-walk",
+      "properties": {
+        "id": "library-east-annex-walk",
+        "confidence": "ESTIMATED",
+        "name": "图书馆东翼—副楼校史馆—商中天桥东步道",
+        "width": 8.6,
+        "kind": "warm_plaza_walk"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.36487,
+            23.0423597
+          ],
+          [
+            113.3652695,
+            23.0423321
+          ],
+          [
+            113.3655814,
+            23.0423497
+          ],
+          [
+            113.3657178,
+            23.0423587
+          ],
+          [
+            113.36563,
+            23.0427559
+          ],
+          [
+            113.3656788,
+            23.043171
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "overpass-commercial-spine",
+      "properties": {
+        "id": "overpass-commercial-spine",
+        "confidence": "ESTIMATED",
+        "name": "天桥北口（学3门）—广大商业中心中央步行主街",
+        "width": 14,
+        "kind": "warm_plaza_walk"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3663999,
+            23.0432785
+          ],
+          [
+            113.3664681,
+            23.0432513
+          ],
+          [
+            113.3666338,
+            23.0433955
+          ],
+          [
+            113.3667604,
+            23.0435037
+          ],
+          [
+            113.3665167,
+            23.0448939
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "science-courtyard-axis",
+      "properties": {
+        "id": "science-courtyard-axis",
+        "confidence": "ESTIMATED",
+        "name": "理科南楼—理科北楼合院连廊步道",
+        "width": 10,
+        "kind": "campus_walkway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3608945,
+            23.042789
+          ],
+          [
+            113.3619565,
+            23.0427876
+          ],
+          [
+            113.3623365,
+            23.0427871
+          ],
+          [
+            113.3628432,
+            23.0427865
+          ],
+          [
+            113.3630965,
+            23.0427861
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "science-west-lab-walk",
+      "properties": {
+        "id": "science-west-lab-walk",
+        "confidence": "ESTIMATED",
+        "name": "理学实验楼—电信计算机楼科研连道",
+        "width": 8.2,
+        "kind": "campus_walkway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3620247,
+            23.0430312
+          ],
+          [
+            113.3620247,
+            23.0435998
+          ],
+          [
+            113.3621025,
+            23.0439969
+          ],
+          [
+            113.3625994,
+            23.0445739
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "humanities-west-lane",
+      "properties": {
+        "id": "humanities-west-lane",
+        "confidence": "ESTIMATED",
+        "name": "文清—文新庭院步道",
+        "width": 8.8,
+        "kind": "campus_walkway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3673453,
+            23.0410299
+          ],
+          [
+            113.3673453,
+            23.040714
+          ],
+          [
+            113.3673454,
+            23.0400191
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "humanities-east-lane",
+      "properties": {
+        "id": "humanities-east-lane",
+        "confidence": "ESTIMATED",
+        "name": "文新—文逸庭院步道",
+        "width": 8.8,
+        "kind": "campus_walkway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3678326,
+            23.0418507
+          ],
+          [
+            113.3678326,
+            23.0410655
+          ],
+          [
+            113.3685149,
+            23.0409023
+          ],
+          [
+            113.3685149,
+            23.0398552
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wenyuan-wenji-walk",
+      "properties": {
+        "id": "wenyuan-wenji-walk",
+        "confidence": "ESTIMATED",
+        "name": "文渊楼—文济楼—演艺中心学术步道",
+        "width": 9,
+        "kind": "warm_plaza_walk"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3702789,
+            23.0415412
+          ],
+          [
+            113.3703275,
+            23.0412433
+          ],
+          [
+            113.3702497,
+            23.0409546
+          ],
+          [
+            113.3702107,
+            23.0403047
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "east-bridge-south-walk",
+      "properties": {
+        "id": "east-bridge-south-walk",
+        "confidence": "ESTIMATED",
+        "name": "学2门天桥文俊楼接驳步道",
+        "width": 8.2,
+        "kind": "campus_walkway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3678326,
+            23.0418507
+          ],
+          [
+            113.3685927,
+            23.0417596
+          ],
+          [
+            113.3688267,
+            23.0417233
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "clinic-parcel-front-walk",
+      "properties": {
+        "id": "clinic-parcel-front-walk",
+        "confidence": "ESTIMATED",
+        "name": "校医室—中快递驿站—兰苑饭堂沿街连廊步道",
+        "width": 7.4,
+        "kind": "warm_plaza_walk"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3688849,
+            23.0442414
+          ],
+          [
+            113.3691481,
+            23.0440425
+          ],
+          [
+            113.3696354,
+            23.0437351
+          ],
+          [
+            113.3698791,
             23.0436266
           ]
         ]
@@ -473,160 +2020,252 @@
     },
     {
       "type": "Feature",
+      "id": "juyuan-west-garden-walk",
       "properties": {
-        "id": "meiyuan-inner-concrete",
-        "name": "梅苑1–10栋组团中央水泥内街",
-        "surface": "cement_concrete",
-        "width_m": 8.2,
-        "confidence": "CROSS_CHECKED"
+        "id": "juyuan-west-garden-walk",
+        "confidence": "ESTIMATED",
+        "name": "学4门—菊苑西花园球场—菊苑饭堂红砖步道",
+        "width": 6.2,
+        "kind": "campus_walkway"
       },
       "geometry": {
         "type": "LineString",
         "coordinates": [
           [
-            113.3698389,
-            23.0431212
+            113.3679297,
+            23.0467336
           ],
           [
-            113.3709888,
-            23.043138
+            113.367501,
+            23.0464001
           ],
           [
-            113.3723335,
-            23.0432269
+            113.3672085,
+            23.046211
+          ],
+          [
+            113.367345,
+            23.0457595
           ]
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "juyuan-east-alley-walk",
       "properties": {
-        "id": "heyiwei-west-greenway",
-        "name": "合益围涌（菊兰溪明涌段）西岸亲水碧道",
-        "surface": "brick_walkway",
-        "width_m": 4.6,
-        "confidence": "CROSS_CHECKED"
+        "id": "juyuan-east-alley-walk",
+        "confidence": "ESTIMATED",
+        "name": "菊苑中东院（菊一/菊三—菊二/菊五）南北红砖步街",
+        "width": 6.2,
+        "kind": "campus_walkway"
       },
       "geometry": {
         "type": "LineString",
         "coordinates": [
           [
-            113.3695659,
-            23.0466238
+            113.368992,
+            23.0468047
           ],
           [
-            113.3690982,
-            23.0462632
+            113.3687386,
+            23.0465522
           ],
           [
-            113.3687572,
-            23.0458845
+            113.3683488,
+            23.0461555
           ],
           [
-            113.3685331,
-            23.0455417
+            113.3679493,
+            23.0457949
           ],
           [
-            113.368426,
-            23.0451627
-          ],
-          [
-            113.3683383,
-            23.044892
+            113.3674912,
+            23.0454885
           ]
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "graduate-courtyard-walk",
       "properties": {
-        "id": "heyiwei-east-greenway",
-        "name": "合益围涌（菊兰溪明涌段）东岸兰苑亲水碧道",
-        "surface": "brick_walkway",
-        "width_m": 4.6,
-        "confidence": "CROSS_CHECKED"
+        "id": "graduate-courtyard-walk",
+        "confidence": "ESTIMATED",
+        "name": "学4门—宿舍区研途读书庭院步道",
+        "width": 6.4,
+        "kind": "warm_plaza_walk"
       },
       "geometry": {
         "type": "LineString",
         "coordinates": [
           [
-            113.3697997,
-            23.0464971
+            113.3672085,
+            23.046211
           ],
           [
-            113.369332,
-            23.0461727
+            113.3668479,
+            23.0467348
           ],
           [
-            113.3689813,
-            23.0458301
-          ],
-          [
-            113.368767,
-            23.0455414
-          ],
-          [
-            113.3686501,
-            23.0451444
-          ],
-          [
-            113.3685721,
-            23.0449098
+            113.3676958,
+            23.0473657
           ]
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "lanyuan-north-south-walk",
       "properties": {
-        "id": "zhishan-lakeside-loop",
-        "name": "至善湖360°环湖书香碧道",
-        "surface": "brick_walkway",
-        "width_m": 7.2,
-        "confidence": "VERIFIED"
+        "id": "lanyuan-north-south-walk",
+        "confidence": "ESTIMATED",
+        "name": "兰苑1–5栋组团—兰苑饭堂南北红砖步街",
+        "width": 6.6,
+        "kind": "campus_walkway"
       },
       "geometry": {
         "type": "LineString",
         "coordinates": [
           [
-            113.364266,
-            23.0426221
+            113.3704637,
+            23.0461713
           ],
           [
-            113.364227,
-            23.0432992
+            113.3700934,
+            23.0458557
           ],
           [
-            113.3643049,
-            23.0439761
+            113.3696548,
+            23.045414
           ],
           [
-            113.3637203,
-            23.0442476
+            113.3692942,
+            23.0447554
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "rongxuan-courtyard-walk",
+      "properties": {
+        "id": "rongxuan-courtyard-walk",
+        "confidence": "ESTIMATED",
+        "name": "兰苑饭堂过街—榕轩公寓区—梅苑中心步街",
+        "width": 6.8,
+        "kind": "campus_walkway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3708148,
+            23.0434722
           ],
           [
-            113.3633891,
-            23.043887
+            113.3710584,
+            23.0440857
           ],
           [
-            113.3635743,
-            23.0434264
+            113.3712825,
+            23.0444645
           ],
           [
-            113.3635938,
-            23.043318
+            113.3717309,
+            23.0447077
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "zhuyuan-courtyard-walk",
+      "properties": {
+        "id": "zhuyuan-courtyard-walk",
+        "confidence": "ESTIMATED",
+        "name": "竹苑1–5栋组团—学2门南北红砖步街",
+        "width": 7.2,
+        "kind": "campus_walkway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3691481,
+            23.0440425
           ],
           [
-            113.3636425,
-            23.0427673
+            113.3689435,
+            23.0436727
           ],
           [
-            113.3640127,
-            23.042821
+            113.3686998,
+            23.0428245
           ],
           [
-            113.364266,
-            23.0426221
+            113.3687194,
+            23.0422018
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "meiyuan-east-canteen-walk",
+      "properties": {
+        "id": "meiyuan-east-canteen-walk",
+        "confidence": "ESTIMATED",
+        "name": "梅苑8栋运动场—梅苑饭堂—学1门步街",
+        "width": 7.4,
+        "kind": "warm_plaza_walk"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3721989,
+            23.0434256
+          ],
+          [
+            113.3722672,
+            23.042866
+          ],
+          [
+            113.3722574,
+            23.0425049
+          ],
+          [
+            113.3729104,
+            23.0425585
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "sports-courts-east-walk",
+      "properties": {
+        "id": "sports-courts-east-walk",
+        "confidence": "ESTIMATED",
+        "name": "室外球场群—教4门/学4门—菊苑西连接步道",
+        "width": 7.2,
+        "kind": "campus_walkway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            113.3658248,
+            23.0464202
+          ],
+          [
+            113.3662048,
+            23.0467266
+          ],
+          [
+            113.3668089,
+            23.0467349
           ]
         ]
       }

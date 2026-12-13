@@ -1,12 +1,12 @@
 /**
- * 广州大学（大学城校区）1:1 地理信息坐标系统 (GIS Coordinate System)
+ * 广州大学（大学城校区）地理信息坐标系统 (GIS Coordinate System)
  *
  * 坐标基准说明：
  * - 国内公开地图服务（高德地图 Amap、Google Maps 中国大陆瓦片）返回坐标为 GCJ-02（火星坐标系）。
  * - 国际卫星影像、OpenStreetMap 与天文太阳位置计算采用 WGS84 坐标系。
  * - 百度地图采用 BD-09 坐标系。
- * - 本模块提供严格的 WGS84 <-> GCJ-02 <-> BD-09 双向转换，并以【广州大学图书馆主楼中心】为局部切平面原点 (0, 0, 0)，
- *   建立 1:1 真实米制东-北-天 / Three.js 右手系坐标（+X = 正东 East [m], -Z = 正北 North [m], +Z = 正南 South [m], +Y = 海拔高程 Up [m]）。
+ * - 本模块提供近似的 WGS84 <-> GCJ-02 <-> BD-09 双向转换，并以【广州大学图书馆主楼中心】为局部切平面原点 (0, 0, 0)，
+ *   建立 真实米制东-北-天 / Three.js 右手系坐标（+X = 正东 East [m], -Z = 正北 North [m], +Z = 正南 South [m], +Y = 海拔高程 Up [m]）。
  */
 
 export interface GeoCoord {
@@ -26,7 +26,7 @@ const EARTH_A = 6378245.0;
 const EARTH_EE = 0.00669342162296594323;
 
 /**
- * 原点锚点：广州大学图书馆主楼（已由 Google Maps 与高德地图交叉验证）
+ * 原点锚点：广州大学图书馆主楼（沿用项目初始 POI，未测量）
  * GCJ-02: 113.3703693°E, 23.0405750°N
  */
 export const CAMPUS_ORIGIN_GCJ02: GeoCoord = {
@@ -106,7 +106,7 @@ export const METERS_PER_DEG_LNG =
   111412.84 * Math.cos(LAT0_RAD) - 93.5 * Math.cos(3 * LAT0_RAD); // ≈ 102,516.8 m/deg
 
 /**
- * 将 GCJ-02 经纬度投影到 1:1 真实米制 Three.js 世界坐标
+ * 将 GCJ-02 经纬度投影到 真实米制 Three.js 世界坐标
  */
 export function gcj02ToMeters(coord: GeoCoord, elevation = 0): WorldMeterPos {
   const x = (coord.lng - CAMPUS_ORIGIN_GCJ02.lng) * METERS_PER_DEG_LNG;
@@ -119,7 +119,7 @@ export function gcj02ToMeters(coord: GeoCoord, elevation = 0): WorldMeterPos {
 }
 
 /**
- * 将 WGS84 经纬度先统一对齐到校园基准再转 1:1 米制坐标，彻底消除不同地图源之间的百米级偏移
+ * 将 WGS84 经纬度先统一对齐到校园基准再转 米制坐标，误差依赖源坐标及近似转换
  */
 export function wgs84ToMeters(coord: GeoCoord, elevation = 0): WorldMeterPos {
   return gcj02ToMeters(wgs84ToGcj02(coord), elevation);

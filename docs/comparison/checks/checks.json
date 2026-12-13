@@ -1,0 +1,359 @@
+{
+  "bad": [],
+  "spawns": [],
+  "routes": [
+    [
+      "library-annex",
+      91,
+      false
+    ],
+    [
+      "zhishan-lake",
+      162,
+      false
+    ],
+    [
+      "dexin-pavilion",
+      221,
+      true
+    ],
+    [
+      "admin-west",
+      236,
+      false
+    ],
+    [
+      "admin-east",
+      190,
+      false
+    ],
+    [
+      "motto-tower",
+      76,
+      false
+    ],
+    [
+      "main-gate",
+      665,
+      false
+    ],
+    [
+      "performing-arts",
+      777,
+      false
+    ],
+    [
+      "gymnasium",
+      541,
+      false
+    ],
+    [
+      "wenqing",
+      637,
+      false
+    ],
+    [
+      "wenxin",
+      636,
+      false
+    ],
+    [
+      "wenjun-west",
+      484,
+      false
+    ],
+    [
+      "wenjun-east",
+      472,
+      false
+    ],
+    [
+      "wenyi",
+      682,
+      false
+    ],
+    [
+      "arts-music",
+      790,
+      false
+    ],
+    [
+      "wenyuan",
+      229,
+      false
+    ],
+    [
+      "wenji",
+      596,
+      false
+    ],
+    [
+      "science-south",
+      387,
+      false
+    ],
+    [
+      "science-north",
+      521,
+      true
+    ],
+    [
+      "science-lab",
+      423,
+      false
+    ],
+    [
+      "electronic-info",
+      441,
+      false
+    ],
+    [
+      "innovation-bldg",
+      311,
+      true
+    ],
+    [
+      "engineering-complex",
+      513,
+      true
+    ],
+    [
+      "north-stadium",
+      860,
+      true
+    ],
+    [
+      "sports-courts",
+      707,
+      false
+    ],
+    [
+      "boya-bridge",
+      161,
+      false
+    ],
+    [
+      "zhonghuan-overpass",
+      208,
+      false
+    ],
+    [
+      "east-zhonghuan-overpass",
+      452,
+      false
+    ],
+    [
+      "heyiwei-stream",
+      920,
+      false
+    ],
+    [
+      "julan-bridge",
+      907,
+      false
+    ],
+    [
+      "xue4-gate",
+      639,
+      false
+    ],
+    [
+      "west-gate",
+      579,
+      false
+    ],
+    [
+      "south1-gate",
+      945,
+      false
+    ],
+    [
+      "commercial-center",
+      323,
+      false
+    ],
+    [
+      "juyuan-dorms",
+      764,
+      false
+    ],
+    [
+      "graduate-dorms",
+      653,
+      false
+    ],
+    [
+      "juyuan-canteen",
+      860,
+      false
+    ],
+    [
+      "zhuyuan-dorms",
+      636,
+      false
+    ],
+    [
+      "lanyuan-dorms",
+      974,
+      false
+    ],
+    [
+      "rongxuan-apartments",
+      891,
+      false
+    ],
+    [
+      "lanyuan-canteen",
+      950,
+      false
+    ],
+    [
+      "meiyuan-dorms",
+      826,
+      false
+    ],
+    [
+      "meiyuan-canteen",
+      992,
+      false
+    ],
+    [
+      "campus-clinic",
+      786,
+      false
+    ],
+    [
+      "parcel-stations",
+      895,
+      false
+    ],
+    [
+      "central-parcel-station",
+      790,
+      false
+    ]
+  ],
+  "heights": {
+    "boya": [
+      2.48,
+      0.135,
+      0
+    ],
+    "pavilion": [
+      1.08,
+      0.29,
+      0
+    ],
+    "julan": [
+      1.64,
+      0.131,
+      0
+    ],
+    "steps": [
+      4.82,
+      0.12,
+      0
+    ],
+    "zhonghuan-overpass": [
+      6.45,
+      0.107,
+      0
+    ],
+    "east-zhonghuan-overpass": [
+      6.45,
+      0.087,
+      0
+    ]
+  },
+  "examples": [
+    [
+      "juyuan-dorms",
+      "lanyuan-dorms",
+      182,
+      false,
+      2
+    ],
+    [
+      "commercial-center",
+      "library-main",
+      323,
+      false,
+      6.7
+    ],
+    [
+      "science-north",
+      "library-main",
+      521,
+      true,
+      2.8399999999999994
+    ]
+  ],
+  "performanceByQuality": {
+    "low": {
+      "fps": 46.83,
+      "calls": 578.55,
+      "triangles": 1074844.57,
+      "gpuMs": 13.71,
+      "gpuSamples": 61,
+      "reflection": 16,
+      "shadow": 512,
+      "size": [
+        1024,
+        576
+      ]
+    },
+    "medium": {
+      "fps": 32.27,
+      "calls": 797.02,
+      "triangles": 1214165.18,
+      "gpuMs": 20.9,
+      "gpuSamples": 61,
+      "reflection": 16,
+      "shadow": 1024,
+      "size": [
+        1280,
+        720
+      ]
+    },
+    "high": {
+      "fps": 26.3,
+      "calls": 1468.22,
+      "triangles": 1711856.6,
+      "gpuMs": 26.59,
+      "gpuSamples": 61,
+      "reflection": 512,
+      "shadow": 2048,
+      "size": [
+        1280,
+        720
+      ]
+    },
+    "ultra": {
+      "fps": 24.46,
+      "calls": 1493.71,
+      "triangles": 1886764.65,
+      "gpuMs": 28.49,
+      "gpuSamples": 61,
+      "reflection": 768,
+      "shadow": 3072,
+      "size": [
+        1280,
+        720
+      ]
+    },
+    "cinematic": {
+      "fps": 15.3,
+      "calls": 2654.92,
+      "triangles": 4122000.15,
+      "gpuMs": 49.17,
+      "gpuSamples": 62,
+      "reflection": 1280,
+      "shadow": 4096,
+      "size": [
+        1280,
+        720
+      ]
+    }
+  },
+  "errors": []
+}

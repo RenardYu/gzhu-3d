@@ -88,6 +88,30 @@ export class CampusWeatherSystem {
 
     this.sky = new Sky();
     this.sky.scale.setScalar(6500);
+    // Thin, broken cloud cover projected on the upper sky hemisphere.
+    const sky=this.sky.material;
+    sky.uniforms.clearNoon={value:1};
+    sky.fragmentShader=sky.fragmentShader.replace('void main()', `
+      uniform float clearNoon;
+      float skyHash(vec2 p) {
+        vec3 q=fract(p.xyx*.1031);
+        q+=dot(q,q.yzx+33.33);
+        return fract((q.x+q.y)*q.z);
+      }
+      float mist(vec2 p){
+        vec2 i=floor(p),f=fract(p);
+        f=f*f*(3.-2.*f);
+        return mix(mix(skyHash(i),skyHash(i+vec2(1.,0.)),f.x),
+                   mix(skyHash(i+vec2(0.,1.)),skyHash(i+1.),f.x),f.y);
+      }
+      void main()`).replace('gl_FragColor = vec4( retColor, 1.0 );',`
+        vec2 p=direction.xz*1.35/(max(direction.y,0.)+.095);
+        float clouds=mist(p)*.51+mist(2.5*p)*.26+mist(5.*p)*.13+mist(13.*p)*.07+mist(36.*p)*.03;
+        float a=smoothstep(-.02,.19,direction.y);
+        vec3 air=mix(vec3(.58,.81,1.),vec3(.15,.42,.82),smoothstep(-.04,.36,direction.y));
+        vec3 sky=mix(air,vec3(1.23,1.29,1.36),smoothstep(.5,.76,clouds)*a);
+        gl_FragColor=vec4(mix(retColor,sky,clearNoon*.83),1.);
+      `);
     scene.add(this.sky);
 
     this.hemiLight = new THREE.HemisphereLight(0xd8e8f8, 0x3b4836, 0.48);
@@ -143,7 +167,7 @@ export class CampusWeatherSystem {
     return this.lastSolar;
   }
 
-  public setShadowQuality(mapSize: 1024 | 2048) {
+  public setShadowQuality(mapSize: number) {
     if (this.sunLight.shadow.mapSize.x === mapSize) return;
     this.sunLight.shadow.mapSize.set(mapSize, mapSize);
     if (this.sunLight.shadow.map) {
@@ -168,6 +192,7 @@ export class CampusWeatherSystem {
     const rayleigh = isRain || isOvercast ? 0.55 : time === 'dusk' || time === 'dawn' ? 2.3 : 1.55;
 
     const u = this.sky.material.uniforms;
+    u.clearNoon.value=time==='noon'?1:0;
     u['turbidity'].value = turbidity;
     u['rayleigh'].value = rayleigh;
     u['mieCoefficient'].value = isRain ? 0.02 : 0.0035;
@@ -208,9 +233,9 @@ export class CampusWeatherSystem {
       this.sunLight.color.setHex(0x88b0f0);
       this.sunLight.intensity = 0.36;
       this.sunLight.position.set(-280, 460, -240);
-      this.hemiLight.color.setHex(0x1e3252);
-      this.hemiLight.groundColor.setHex(0x0e141d);
-      this.hemiLight.intensity = 0.48;
+      this.hemiLight.color.setHex(0x607698);
+      this.hemiLight.groundColor.setHex(0x474846);
+      this.hemiLight.intensity = .67;
       this.renderer.toneMappingExposure = 1.02;
     } else {
       const sunDist = 850;
@@ -255,13 +280,13 @@ export class CampusWeatherSystem {
       } else {
         // 广州晴朗日间：极低雾气浓度（避免高空俯瞰湖水与深灰马路被灰白雾冲淡！），清晰阳面/阴面建筑体块对比
         this.scene.background = null;
-        this.scene.fog = new THREE.FogExp2(0xbad4ec, 0.00012);
+        this.scene.fog = new THREE.FogExp2(0xc3d9e6, 0.00076);
         this.sunLight.color.setHex(0xfff4e2);
-        this.sunLight.intensity = 1.92;
+        this.sunLight.intensity = 2.18;
         this.hemiLight.color.setHex(0xc8dff6);
-        this.hemiLight.groundColor.setHex(0x33402e);
-        this.hemiLight.intensity = 0.46;
-        this.renderer.toneMappingExposure = 0.89;
+        this.hemiLight.groundColor.setHex(0xb4b49c);
+        this.hemiLight.intensity = .96;
+        this.renderer.toneMappingExposure = 1.03;
       }
     }
 
@@ -274,17 +299,17 @@ export class CampusWeatherSystem {
     this.rainPoints.visible = isRain;
   }
 
-  public update(dt: number, cameraPos: THREE.Vector3) {
-    this.sunLight.target.position.set(
-      THREE.MathUtils.clamp(cameraPos.x, -420, 780),
-      0,
-      THREE.MathUtils.clamp(cameraPos.z, -480, 450)
-    );
-    const offset = this.lastSolar.direction.clone().multiplyScalar(850);
-    if (this.currentTime !== 'night') {
-      this.sunLight.position.copy(this.sunLight.target.position).add(offset);
-    }
+  public frameShadows(center:THREE.Vector3,extent:number) {
+    const cam=this.sunLight.shadow.camera;
+    Object.assign(cam,{left:-extent,right:extent,top:extent,bottom:-extent});
+    cam.updateProjectionMatrix();
+    this.sunLight.target.position.set(center.x,0,center.z);
+    const offset=this.currentTime==='night'?new THREE.Vector3(-280,460,-240):
+      this.lastSolar.direction.clone().multiplyScalar(850);
+    this.sunLight.position.copy(this.sunLight.target.position).add(offset);
+  }
 
+  public update(dt: number, cameraPos: THREE.Vector3) {
     if (this.rainPoints.visible) {
       this.rainPoints.position.set(cameraPos.x, 0, cameraPos.z);
       const pos = this.rainGeo.attributes.position as THREE.BufferAttribute;

@@ -1,265 +1,1179 @@
 {
   "type": "FeatureCollection",
-  "name": "GZHU_HEMC_Landmarks",
-  "crs": {
-    "type": "name",
-    "properties": {
-      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
-    }
-  },
+  "name": "landmarks",
   "features": [
     {
       "type": "Feature",
+      "id": "library-main-poi",
       "properties": {
-        "id": "dexin-pavilion",
-        "name": "德馨亭（至善湖西岸博雅桥畔重檐六角亭）",
-        "landmark_type": "pavilion",
-        "confidence": "VERIFIED",
-        "sources": [
-          "SRC-OFF-ZSJY",
-          "SRC-OFF-BAS",
-          "SRC-WIKI-2025"
-        ]
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          113.363584,
-          23.0434336
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "motto-tower",
-        "name": "广场校训塔（报时塔 / 钟楼）",
-        "landmark_type": "clock_tower",
-        "confidence": "VERIFIED",
-        "sources": [
-          "SRC-WIKI-2025",
-          "SRC-STUDENT-01"
-        ]
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          113.3640127,
-          23.0425827
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "library-namestone",
-        "name": "图书馆南广场黄锈石校名巨石",
-        "landmark_type": "namestone",
-        "confidence": "VERIFIED",
-        "sources": [
-          "SRC-WIKI-2025"
-        ]
+        "id": "library-main-poi",
+        "confidence": "ESTIMATED",
+        "name": "广州大学图书馆（主馆）",
+        "height": 26,
+        "floors": 5,
+        "rotationY": 0,
+        "zone": "central_landmark",
+        "site": "library-main",
+        "originalGcj02": {
+          "lng": 113.3703693,
+          "lat": 23.040575
+        }
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
           113.36487,
-          23.0426169
+          23.0431269
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "library-annex-poi",
       "properties": {
-        "id": "confucius-statue",
-        "name": "至善湖西南岸孔子圣像",
-        "landmark_type": "statue",
-        "confidence": "VERIFIED",
-        "sources": [
-          "SRC-WIKI-2025"
-        ]
+        "id": "library-annex-poi",
+        "confidence": "ESTIMATED",
+        "name": "图书馆副楼（报告厅 / 校史展览厅）",
+        "height": 21.5,
+        "floors": 5,
+        "rotationY": 0,
+        "zone": "central_landmark",
+        "site": "library-annex",
+        "originalGcj02": {
+          "lng": 113.37082,
+          "lat": 23.04012
+        }
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          113.3636425,
-          23.0427493
+          113.3657275,
+          23.0425572
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "zhishan-lake-poi",
       "properties": {
-        "id": "red-ribbon-sculpture",
-        "name": "《地球上的红飘带》主题雕塑",
-        "landmark_type": "sculpture",
-        "confidence": "VERIFIED",
-        "sources": [
-          "SRC-OFF-BAS",
-          "SRC-WIKI-2025"
-        ]
+        "id": "zhishan-lake-poi",
+        "confidence": "ESTIMATED",
+        "name": "至善湖（图书馆湖区）",
+        "height": 0.3,
+        "floors": 1,
+        "rotationY": 0,
+        "zone": "central_landmark",
+        "site": "zhishan-lake",
+        "originalGcj02": {
+          "lng": 113.369305,
+          "lat": 23.040908
+        }
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          113.3658638,
-          23.0408871
+          113.3638078,
+          23.0434621
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "dexin-pavilion-poi",
       "properties": {
-        "id": "red-culture-gallery",
-        "name": "广州大学党建红色文化长廊",
-        "landmark_type": "cultural_gallery",
-        "confidence": "VERIFIED",
-        "sources": [
-          "SRC-OFF-BAS",
-          "SRC-WIKI-2025"
-        ]
+        "id": "dexin-pavilion-poi",
+        "confidence": "ESTIMATED",
+        "name": "德馨亭（至善湖西岸博雅桥畔重檐六角景亭）",
+        "height": 10,
+        "floors": 1,
+        "rotationY": 0,
+        "zone": "central_landmark",
+        "site": "dexin-pavilion",
+        "originalGcj02": {
+          "lng": 113.369082,
+          "lat": 23.040882
+        }
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          113.3657079,
-          23.0416816
+          113.3634766,
+          23.043282
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "admin-west-poi",
       "properties": {
-        "id": "main-gate",
-        "name": "广州大学南礼仪正门（外环西路230号）",
-        "landmark_type": "campus_gate",
-        "confidence": "VERIFIED",
-        "sources": [
-          "SRC-OFF-SCENERY",
-          "SRC-WIKI-2025"
+        "id": "admin-west-poi",
+        "confidence": "ESTIMATED",
+        "name": "行政西楼（前座 / 后座）",
+        "height": 24.6,
+        "floors": 6,
+        "rotationY": 0,
+        "zone": "central_landmark",
+        "site": "admin-west",
+        "originalGcj02": {
+          "lng": 113.3696558,
+          "lat": 23.0382159
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3639834,
+          23.0408715
         ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin-east-poi",
+      "properties": {
+        "id": "admin-east-poi",
+        "confidence": "ESTIMATED",
+        "name": "行政东楼（前座 / 后座）",
+        "height": 24.6,
+        "floors": 6,
+        "rotationY": 0,
+        "zone": "central_landmark",
+        "site": "admin-east",
+        "originalGcj02": {
+          "lng": 113.371342,
+          "lat": 23.0378331
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3657861,
+          23.0408693
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "motto-tower-poi",
+      "properties": {
+        "id": "motto-tower-poi",
+        "confidence": "ESTIMATED",
+        "name": "广场校训塔（报时塔 / 广场钟楼）",
+        "height": 42,
+        "floors": 1,
+        "rotationY": 0,
+        "zone": "central_landmark",
+        "site": "motto-tower",
+        "originalGcj02": {
+          "lng": 113.36951,
+          "lat": 23.04003
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3640905,
+          23.0422975
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "main-gate-poi",
+      "properties": {
+        "id": "main-gate-poi",
+        "confidence": "ESTIMATED",
+        "name": "广州大学正门（南礼仪校门）",
+        "height": 8.5,
+        "floors": 1,
+        "rotationY": 0.046,
+        "zone": "gate_infrastructure",
+        "site": "main-gate",
+        "originalGcj02": {
+          "lng": 113.37058,
+          "lat": 23.03635
+        }
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
           113.3650807,
-          23.038904
+          23.0389034
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "performing-arts-poi",
       "properties": {
-        "id": "west-gate",
-        "name": "广州大学西门",
-        "landmark_type": "campus_gate",
-        "confidence": "VERIFIED",
-        "sources": [
-          "SRC-AMAP-01",
-          "SRC-WIKI-2025"
-        ]
+        "id": "performing-arts-poi",
+        "confidence": "ESTIMATED",
+        "name": "广州大学演艺中心",
+        "height": 23.5,
+        "floors": 3,
+        "rotationY": -0.18,
+        "zone": "central_landmark",
+        "site": "performing-arts",
+        "originalGcj02": {
+          "lng": 113.375729,
+          "lat": 23.037455
+        }
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          113.3605945,
-          23.042784
+          113.3702236,
+          23.0400021
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "gymnasium-poi",
       "properties": {
-        "id": "south1-gate",
-        "name": "广州大学南1门（环校东路门）",
-        "landmark_type": "campus_gate",
-        "confidence": "VERIFIED",
-        "sources": [
-          "SRC-MAP-01"
-        ]
+        "id": "gymnasium-poi",
+        "confidence": "ESTIMATED",
+        "name": "何世杰体育馆（广州大学体育馆）",
+        "height": 24.2,
+        "floors": 3,
+        "rotationY": 0,
+        "zone": "sports_venue",
+        "site": "gymnasium",
+        "originalGcj02": {
+          "lng": 113.3719759,
+          "lat": 23.044638
+        }
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          113.3730206,
-          23.0418407
+          113.3648698,
+          23.0457264
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "wenqing-poi",
       "properties": {
-        "id": "xue4-gate",
-        "name": "生活区学4门（红棉东门 · 邻菊苑与研究生宿舍区 / 公交广大站）",
-        "landmark_type": "campus_gate",
-        "confidence": "VERIFIED",
-        "sources": [
-          "SRC-OFF-GATES"
-        ]
+        "id": "wenqing-poi",
+        "confidence": "ESTIMATED",
+        "name": "文清楼",
+        "height": 20.8,
+        "floors": 5,
+        "rotationY": 0,
+        "zone": "teaching_humanities",
+        "site": "wenqing",
+        "originalGcj02": {
+          "lng": 113.371828,
+          "lat": 23.038006
+        }
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          113.366638,
-          23.046368
+          113.3668288,
+          23.0405521
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "wenxin-poi",
       "properties": {
-        "id": "xue3-gate",
-        "name": "生活区学3门（商中门 · 邻广大商业中心 / 公交广大生活区站）",
-        "landmark_type": "campus_gate",
-        "confidence": "VERIFIED",
-        "sources": [
-          "SRC-OFF-GATES"
-        ]
+        "id": "wenxin-poi",
+        "confidence": "ESTIMATED",
+        "name": "文新楼",
+        "height": 20.8,
+        "floors": 5,
+        "rotationY": 0,
+        "zone": "teaching_humanities",
+        "site": "wenxin",
+        "originalGcj02": {
+          "lng": 113.373016,
+          "lat": 23.038007
+        }
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          113.3661949,
-          23.0434863
+          113.3679398,
+          23.0405509
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "wenjun-west-poi",
       "properties": {
-        "id": "xue2-gate",
-        "name": "生活区学2门（工行门 · 邻竹苑与梅苑）",
-        "landmark_type": "campus_gate",
-        "confidence": "VERIFIED",
-        "sources": [
-          "SRC-OFF-GATES",
-          "SRC-OFF-ECE"
-        ]
+        "id": "wenjun-west-poi",
+        "confidence": "ESTIMATED",
+        "name": "文俊西楼",
+        "height": 20.8,
+        "floors": 5,
+        "rotationY": 0,
+        "zone": "teaching_humanities",
+        "site": "wenjun-west",
+        "originalGcj02": {
+          "lng": 113.37318,
+          "lat": 23.03878
+        }
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          113.3683969,
-          23.0429422
+          113.3673161,
+          23.0413729
         ]
       }
     },
     {
       "type": "Feature",
+      "id": "wenjun-east-poi",
       "properties": {
-        "id": "xue1-gate",
-        "name": "生活区学1门（梅苑东门 · 邻梅苑饭堂 / 公交广大公寓站）",
-        "landmark_type": "campus_gate",
-        "confidence": "VERIFIED",
-        "sources": [
-          "SRC-OFF-GATES"
-        ]
+        "id": "wenjun-east-poi",
+        "confidence": "ESTIMATED",
+        "name": "文俊东楼",
+        "height": 20.8,
+        "floors": 5,
+        "rotationY": 0,
+        "zone": "teaching_humanities",
+        "site": "wenjun-east",
+        "originalGcj02": {
+          "lng": 113.3741819,
+          "lat": 23.0386952
+        }
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          113.3722946,
-          23.042559
+          113.3682711,
+          23.0413718
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wenyi-poi",
+      "properties": {
+        "id": "wenyi-poi",
+        "confidence": "ESTIMATED",
+        "name": "文逸楼",
+        "height": 24.5,
+        "floors": 6,
+        "rotationY": -0.18,
+        "zone": "teaching_humanities",
+        "site": "wenyi",
+        "originalGcj02": {
+          "lng": 113.374704,
+          "lat": 23.037534
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3691998,
+          23.0400822
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "arts-music-poi",
+      "properties": {
+        "id": "arts-music-poi",
+        "confidence": "ESTIMATED",
+        "name": "音乐舞蹈与美术艺术楼",
+        "height": 21.2,
+        "floors": 5,
+        "rotationY": 0,
+        "zone": "teaching_humanities",
+        "site": "arts-music",
+        "originalGcj02": {
+          "lng": 113.376123,
+          "lat": 23.037999
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.37139,
+          23.0407998
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wenyuan-poi",
+      "properties": {
+        "id": "wenyuan-poi",
+        "confidence": "ESTIMATED",
+        "name": "文渊楼（2024新建智慧教学大楼）",
+        "height": 29.5,
+        "floors": 7,
+        "rotationY": 0,
+        "zone": "teaching_humanities",
+        "site": "wenyuan",
+        "originalGcj02": {
+          "lng": 113.37525,
+          "lat": 23.03915
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3664487,
+          23.04141
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wenji-poi",
+      "properties": {
+        "id": "wenji-poi",
+        "confidence": "ESTIMATED",
+        "name": "文济楼（2024新建文科创新实验大楼）",
+        "height": 29.5,
+        "floors": 7,
+        "rotationY": 0,
+        "zone": "teaching_humanities",
+        "site": "wenji",
+        "originalGcj02": {
+          "lng": 113.37665,
+          "lat": 23.03895
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3695772,
+          23.0412982
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "science-south-poi",
+      "properties": {
+        "id": "science-south-poi",
+        "confidence": "ESTIMATED",
+        "name": "理科南楼（理工科教学南楼）",
+        "height": 24.4,
+        "floors": 6,
+        "rotationY": 0,
+        "zone": "teaching_science",
+        "site": "science-south",
+        "originalGcj02": {
+          "lng": 113.36842,
+          "lat": 23.03928
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3614986,
+          23.0421564
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "science-north-poi",
+      "properties": {
+        "id": "science-north-poi",
+        "confidence": "ESTIMATED",
+        "name": "理科北楼（含楼顶天文台）",
+        "height": 25,
+        "floors": 6,
+        "rotationY": 0,
+        "zone": "teaching_science",
+        "site": "science-north",
+        "originalGcj02": {
+          "lng": 113.36825,
+          "lat": 23.04028
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3614985,
+          23.0434381
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "science-lab-poi",
+      "properties": {
+        "id": "science-lab-poi",
+        "confidence": "ESTIMATED",
+        "name": "理学实验楼 & 建筑规划馆",
+        "height": 28.6,
+        "floors": 7,
+        "rotationY": 0,
+        "zone": "teaching_science",
+        "site": "science-lab",
+        "originalGcj02": {
+          "lng": 113.367171,
+          "lat": 23.040697
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3628629,
+          23.0403133
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "electronic-info-poi",
+      "properties": {
+        "id": "electronic-info-poi",
+        "confidence": "ESTIMATED",
+        "name": "电子信息楼 & 计算机楼",
+        "height": 24.6,
+        "floors": 6,
+        "rotationY": 0,
+        "zone": "teaching_science",
+        "site": "electronic-info",
+        "originalGcj02": {
+          "lng": 113.36805,
+          "lat": 23.04145
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3614792,
+          23.040983
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "innovation-bldg-poi",
+      "properties": {
+        "id": "innovation-bldg-poi",
+        "confidence": "ESTIMATED",
+        "name": "创新大楼",
+        "height": 34.8,
+        "floors": 8,
+        "rotationY": 0,
+        "zone": "teaching_science",
+        "site": "innovation-bldg",
+        "originalGcj02": {
+          "lng": 113.36885,
+          "lat": 23.04225
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3623365,
+          23.0427871
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "engineering-complex-poi",
+      "properties": {
+        "id": "engineering-complex-poi",
+        "confidence": "ESTIMATED",
+        "name": "工程北楼 / 工程南楼 / 工程抗震研究中心",
+        "height": 24.5,
+        "floors": 6,
+        "rotationY": -0.5,
+        "zone": "teaching_science",
+        "site": "engineering-complex",
+        "originalGcj02": {
+          "lng": 113.36815,
+          "lat": 23.04325
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3620928,
+          23.0453147
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "north-stadium-poi",
+      "properties": {
+        "id": "north-stadium-poi",
+        "confidence": "ESTIMATED",
+        "name": "北区田径场",
+        "height": 18.5,
+        "floors": 1,
+        "rotationY": 0,
+        "zone": "sports_venue",
+        "site": "north-stadium",
+        "originalGcj02": {
+          "lng": 113.37035,
+          "lat": 23.04465
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3648697,
+          23.0476669
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "sports-courts-poi",
+      "properties": {
+        "id": "sports-courts-poi",
+        "confidence": "ESTIMATED",
+        "name": "北区连片篮球场与网球场群",
+        "height": 10.5,
+        "floors": 1,
+        "rotationY": 0,
+        "zone": "sports_venue",
+        "site": "sports-courts",
+        "originalGcj02": {
+          "lng": 113.37125,
+          "lat": 23.04345
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3662242,
+          23.0474396
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "boya-bridge-poi",
+      "properties": {
+        "id": "boya-bridge-poi",
+        "confidence": "ESTIMATED",
+        "name": "博雅桥（跨至善湖东西两岸核心景观桥）",
+        "height": 3.6,
+        "floors": 1,
+        "rotationY": 0,
+        "zone": "central_landmark",
+        "site": "boya-bridge",
+        "originalGcj02": {
+          "lng": 113.369382,
+          "lat": 23.040762
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3636812,
+          23.0431734
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "zhonghuan-overpass-poi",
+      "properties": {
+        "id": "zhonghuan-overpass-poi",
+        "confidence": "ESTIMATED",
+        "name": "中环西路人行天桥（图书馆—广大商中过街天桥）",
+        "height": 10,
+        "floors": 1,
+        "rotationY": -1.17,
+        "zone": "gate_infrastructure",
+        "site": "zhonghuan-overpass",
+        "originalGcj02": {
+          "lng": 113.37135,
+          "lat": 23.04088
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3662245,
+          23.0431613
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "east-zhonghuan-overpass-poi",
+      "properties": {
+        "id": "east-zhonghuan-overpass-poi",
+        "confidence": "ESTIMATED",
+        "name": "中环西路东侧人行天桥（文俊楼—竹苑学2门钢桁架天桥）",
+        "height": 9.6,
+        "floors": 1,
+        "rotationY": -0.09,
+        "zone": "gate_infrastructure",
+        "site": "east-zhonghuan-overpass",
+        "originalGcj02": {
+          "lng": 113.37406,
+          "lat": 23.04016
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3688461,
+          23.0419488
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "heyiwei-stream-poi",
+      "properties": {
+        "id": "heyiwei-stream-poi",
+        "confidence": "ESTIMATED",
+        "name": "合益围涌（菊兰段及推定水系）",
+        "height": 2.5,
+        "floors": 1,
+        "rotationY": 0,
+        "zone": "central_landmark",
+        "site": "heyiwei-stream",
+        "originalGcj02": {
+          "lng": 113.37412,
+          "lat": 23.04303
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3688069,
+          23.045108
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "julan-bridge-poi",
+      "properties": {
+        "id": "julan-bridge-poi",
+        "confidence": "ESTIMATED",
+        "name": "菊兰跨溪通道（待核）",
+        "height": 3.4,
+        "floors": 1,
+        "rotationY": -0.65,
+        "zone": "gate_infrastructure",
+        "site": "julan-bridge",
+        "originalGcj02": {
+          "lng": 113.374154,
+          "lat": 23.042995
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3688069,
+          23.045108
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "xue4-gate-poi",
+      "properties": {
+        "id": "xue4-gate-poi",
+        "confidence": "ESTIMATED",
+        "name": "学4门 / 学四门（邻菊苑）",
+        "height": 6.2,
+        "floors": 1,
+        "rotationY": -0.85,
+        "zone": "gate_infrastructure",
+        "site": "xue4-gate",
+        "originalGcj02": {
+          "lng": 113.37214,
+          "lat": 23.04382
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3672085,
+          23.046211
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "west-gate-poi",
+      "properties": {
+        "id": "west-gate-poi",
+        "confidence": "ESTIMATED",
+        "name": "广州大学西门（外环西路门）",
+        "height": 6.8,
+        "floors": 1,
+        "rotationY": 0.15,
+        "zone": "gate_infrastructure",
+        "site": "west-gate",
+        "originalGcj02": {
+          "lng": 113.366088,
+          "lat": 23.040226
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3605944,
+          23.0427835
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south1-gate-poi",
+      "properties": {
+        "id": "south1-gate-poi",
+        "confidence": "ESTIMATED",
+        "name": "南1门 / 东侧校门（环校东路门）",
+        "height": 6.5,
+        "floors": 1,
+        "rotationY": -0.45,
+        "zone": "gate_infrastructure",
+        "site": "south1-gate",
+        "originalGcj02": {
+          "lng": 113.378529,
+          "lat": 23.039297
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3730207,
+          23.0418405
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "commercial-center-poi",
+      "properties": {
+        "id": "commercial-center-poi",
+        "confidence": "ESTIMATED",
+        "name": "广大商业中心（广大商中 · 邻学3门）",
+        "height": 16.5,
+        "floors": 3,
+        "rotationY": -1.32,
+        "zone": "commerce_service",
+        "site": "commercial-center",
+        "originalGcj02": {
+          "lng": 113.37262,
+          "lat": 23.04138
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3672087,
+          23.0438823
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "juyuan-dorms-poi",
+      "properties": {
+        "id": "juyuan-dorms-poi",
+        "confidence": "ESTIMATED",
+        "name": "菊苑学生宿舍区",
+        "height": 24.9,
+        "floors": 7,
+        "rotationY": 0,
+        "zone": "living_dorm",
+        "site": "juyuan-dorms",
+        "originalGcj02": {
+          "lng": 113.37306,
+          "lat": 23.04326
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3683293,
+          23.045975
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "graduate-dorms-poi",
+      "properties": {
+        "id": "graduate-dorms-poi",
+        "confidence": "ESTIMATED",
+        "name": "学4门周边宿舍线索（用途待核）",
+        "height": 26.8,
+        "floors": 8,
+        "rotationY": 0,
+        "zone": "living_dorm",
+        "site": "graduate-dorms",
+        "originalGcj02": {
+          "lng": 113.37315,
+          "lat": 23.04435
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3665069,
+          23.0472136
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "juyuan-canteen-poi",
+      "properties": {
+        "id": "juyuan-canteen-poi",
+        "confidence": "ESTIMATED",
+        "name": "菊苑饭堂",
+        "height": 15.2,
+        "floors": 3,
+        "rotationY": -0.85,
+        "zone": "living_canteen",
+        "site": "juyuan-canteen",
+        "originalGcj02": {
+          "lng": 113.3735633,
+          "lat": 23.0426048
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3681052,
+          23.0450365
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "zhuyuan-dorms-poi",
+      "properties": {
+        "id": "zhuyuan-dorms-poi",
+        "confidence": "ESTIMATED",
+        "name": "竹苑学生宿舍区",
+        "height": 24.9,
+        "floors": 7,
+        "rotationY": 0,
+        "zone": "living_dorm",
+        "site": "zhuyuan-dorms",
+        "originalGcj02": {
+          "lng": 113.37442,
+          "lat": 23.04104
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3687096,
+          23.04296
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lanyuan-dorms-poi",
+      "properties": {
+        "id": "lanyuan-dorms-poi",
+        "confidence": "ESTIMATED",
+        "name": "兰苑学生宿舍区",
+        "height": 24.9,
+        "floors": 7,
+        "rotationY": 0,
+        "zone": "living_dorm",
+        "site": "lanyuan-dorms",
+        "originalGcj02": {
+          "lng": 113.37552,
+          "lat": 23.04306
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3696451,
+          23.0450258
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "rongxuan-apartments-poi",
+      "properties": {
+        "id": "rongxuan-apartments-poi",
+        "confidence": "ESTIMATED",
+        "name": "榕轩公寓区",
+        "height": 21.6,
+        "floors": 6,
+        "rotationY": 0,
+        "zone": "living_dorm",
+        "site": "rongxuan-apartments",
+        "originalGcj02": {
+          "lng": 113.37623,
+          "lat": 23.041539
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3710682,
+          23.0439502
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lanyuan-canteen-poi",
+      "properties": {
+        "id": "lanyuan-canteen-poi",
+        "confidence": "ESTIMATED",
+        "name": "兰苑饭堂",
+        "height": 16.4,
+        "floors": 3,
+        "rotationY": -0.68,
+        "zone": "living_canteen",
+        "site": "lanyuan-canteen",
+        "originalGcj02": {
+          "lng": 113.37605,
+          "lat": 23.042379
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.370532,
+          23.0449888
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "meiyuan-dorms-poi",
+      "properties": {
+        "id": "meiyuan-dorms-poi",
+        "confidence": "ESTIMATED",
+        "name": "梅苑学生宿舍区",
+        "height": 24.9,
+        "floors": 7,
+        "rotationY": 0,
+        "zone": "living_dorm",
+        "site": "meiyuan-dorms",
+        "originalGcj02": {
+          "lng": 113.37658,
+          "lat": 23.04058
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3712534,
+          23.0426684
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "meiyuan-canteen-poi",
+      "properties": {
+        "id": "meiyuan-canteen-poi",
+        "confidence": "ESTIMATED",
+        "name": "梅苑饭堂",
+        "height": 15.2,
+        "floors": 3,
+        "rotationY": 0,
+        "zone": "living_canteen",
+        "site": "meiyuan-canteen",
+        "originalGcj02": {
+          "lng": 113.3783501,
+          "lat": 23.0407639
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3725303,
+          23.0428386
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "campus-clinic-poi",
+      "properties": {
+        "id": "campus-clinic-poi",
+        "confidence": "ESTIMATED",
+        "name": "广州大学门诊部（校医室）",
+        "height": 17.5,
+        "floors": 4,
+        "rotationY": -0.32,
+        "zone": "commerce_service",
+        "site": "campus-clinic",
+        "originalGcj02": {
+          "lng": 113.37466,
+          "lat": 23.04224
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3694113,
+          23.0435639
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "parcel-stations-poi",
+      "properties": {
+        "id": "parcel-stations-poi",
+        "confidence": "ESTIMATED",
+        "name": "生活区北快递驿站（待核）",
+        "height": 6.2,
+        "floors": 1,
+        "rotationY": -0.45,
+        "zone": "commerce_service",
+        "site": "parcel-stations",
+        "originalGcj02": {
+          "lng": 113.37402,
+          "lat": 23.04408
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3692648,
+          23.0466509
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "central-parcel-station-poi",
+      "properties": {
+        "id": "central-parcel-station-poi",
+        "confidence": "ESTIMATED",
+        "name": "生活区中快递驿站（待核）",
+        "height": 6,
+        "floors": 1,
+        "rotationY": -0.28,
+        "zone": "commerce_service",
+        "site": "central-parcel-station",
+        "originalGcj02": {
+          "lng": 113.37516,
+          "lat": 23.04222
+        }
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3698694,
+          23.0437349
         ]
       }
     }
