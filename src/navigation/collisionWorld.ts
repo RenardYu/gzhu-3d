@@ -1,3 +1,4 @@
+import { galleryDeck, gallerySurface, galleryDistance, galleryEnds, stairRun } from '../data/cultureGallery';
 import {upstream,outfall,inLake,boya,bridgeHeight,placements} from '../data/campusSurvey';
 
 export interface OrientedCollider {
@@ -121,7 +122,27 @@ export class CollisionWorld {
     if (rz > 488) rz = 488;
 
     // Walk across the same profiles used for the mesh and route line.
-    const deck = surfaceY(rx,rz);
+    // The upper deck does not attract pedestrians walking underneath it.
+    // Keep the player inside the rails even when rounding a bend.
+    const high = feetY >= galleryDeck-1;
+    if (high && gallerySurface(prevX,prevZ,feetY) === galleryDeck &&
+        galleryDistance(rx,rz,4) > 2.74 && galleryDistance(rx,rz,4) > galleryDistance(prevX,prevZ,4)) {
+      const leaving = galleryEnds.some(([ex,ez])=>rx>=ex && Math.abs(rz-ez)<2.4);
+      if (!leaving) {rx=prevX;rz=prevZ;}
+    }
+    for(const [ex,ez] of galleryEnds){
+      if(rx<ex || rx>ex+stairRun || Math.abs(rz-ez)>3.2)continue;
+      if(prevX<=ex && high && Math.abs(rz-ez)>2.35){
+        rx=prevX;rz=prevZ;
+        continue;
+      }
+      if(Math.abs(prevZ-ez)<2.65 && prevX>ex && prevX<ex+stairRun) {
+        rz = ez + Math.min(2.35,Math.max(-2.35,rz-ez));
+      } else if(rx<ex+stairRun-.5 && (Math.abs(prevZ-ez)>=2.65 || (prevX<=ex && !high))) {
+        rx=prevX;rz=prevZ;
+      }
+    }
+    const deck = surfaceY(rx,rz,feetY);
     if (deck !== null) groundY = Math.max(groundY, deck);
     else if (!onWalkableBridge && waterAt(rx,rz)) {
       rx=prevX;
@@ -152,7 +173,9 @@ export function waterAt(x:number,z:number) {
   return inLake(x,z) || distToPolyline(x,z,upstream)<5.5 || distToPolyline(x,z,outfall)<4.6;
 }
 
-export function surfaceY(x:number,z:number) {
+export function surfaceY(x:number,z:number,feetY=0) {
+  const gallery=gallerySurface(x,z,feetY);
+  if(gallery!==null)return gallery;
   if (Math.abs(z-boya.z)<2.3 && x>=boya.west-3.1 && x<=boya.east+3.1){
     const run=Math.max(boya.west-x,x-boya.east,0);
     if(run>0)return .76-.135*Math.min(4,Math.floor(run/.62));

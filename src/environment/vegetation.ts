@@ -1,3 +1,4 @@
+import { galleryDistance, galleryPoint, galleryBays } from '../data/cultureGallery';
 import { shore, islet, inLake, inside, island, dormPlans } from '../data/campusSurvey';
 import { foliageLayer } from './foliage';
 import * as THREE from 'three';
@@ -255,13 +256,16 @@ export function buildSubtropicalVegetationAndFurniture(
   };
 
   const isInsideBuilding = (x: number, z: number, pad = 5.5): boolean => {
-    if (isInWaterOrPlaza(x, z)) return true;
+    const clearance = pad >= 3.5 ? 12.5 : 5 + pad;
+    if (isInWaterOrPlaza(x,z) || galleryDistance(x,z,clearance)<clearance) return true;
+    if (Math.abs(x+86) < 30+pad && Math.abs(z+286)<31+pad) return true;
     for (const b of BUILDING_REGISTRY) {
       if (dormPlans[b.id]) {
         if(dormPlans[b.id].some(([,cx,cz,r])=> Math.abs((x-cx)*Math.cos(r)-(z-cz)*Math.sin(r))<33+pad &&
           Math.abs((x-cx)*Math.sin(r)+(z-cz)*Math.cos(r))<23+pad))return true;
         continue;
       }
+      if (b.id === 'culture-gallery') continue;
       if (b.id === 'zhishan-lake' || b.id === 'heyiwei-stream') continue;
       const dx = x - b.meterPos.x;
       const dz = z - b.meterPos.z;
@@ -310,7 +314,7 @@ export function buildSubtropicalVegetationAndFurniture(
 
   // 1. 沿全校 29 条三级校道两侧精准布设 4 类差异化乔木、树池、修剪绿篱带、路灯、长椅与分类垃圾桶
   for (const road of CAMPUS_ROADS) {
-    if (road.type === 'greenway') continue;
+    if (road.type === 'greenway' || road.id === 'culture-gallery-walk') continue;
 
     const vecs = road.points.map(([x, z]) => new THREE.Vector3(x, 0, z));
     const curve = new THREE.CatmullRomCurve3(
@@ -493,6 +497,21 @@ export function buildSubtropicalVegetationAndFurniture(
         if (k % 3 === 1) bauhiniaPts.push([tx, tz]);
         else banyanPts.push([tx, tz]);
       }
+    }
+  }
+
+  // Keep the canopy clear of the railings and preserve openings at paths.
+  // Grouped shade trees and shrub beds are inferred, not surveyed tree IDs.
+  for (let i=1;i<galleryBays;i++) {
+    for (const side of [-1,1]) {
+      const [x,z]=galleryPoint(i/galleryBays,side*(13+1.5*Math.cos(i*3)));
+      if (i%3===0 && !isInsideBuilding(x,z,4) && !isOnAnyCarriageway(x,z,3) &&
+          !banyanPts.some(([a,b])=>Math.hypot(x-a,z-b)<7)) banyanPts.push([x,z]);
+      const [a,b]=galleryPoint(i/galleryBays,side*5.35);
+      if (i%4!==1 || isInsideBuilding(a,b,0) || isOnAnyCarriageway(a,b,5) ||
+          Math.abs(b-38)<14 || Math.abs(b+110)<16) continue;
+      const [c,d]=galleryPoint((i+.3)/galleryBays,side*5.35);
+      hedgeSegPts.push([a,b,Math.atan2(c-a,d-b)]);
     }
   }
 

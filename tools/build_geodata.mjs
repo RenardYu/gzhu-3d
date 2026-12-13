@@ -36,13 +36,13 @@ try {
    poly('east-bay',{name:'东侧水湾（暂称）'},lagoon),
    ...[upstream,inlet,outfall,culvert].map((path,i)=>line('channel-'+i,{segment:['菊兰段','入湖段','西北段','地下走向假设'][i],covered:i===3},path))
  ]
- const roads=CAMPUS_ROADS.map(r=>line(r.id,{name:r.name,width:r.width,kind:r.type},r.points))
+ const roads=CAMPUS_ROADS.map(r=>line(r.id,{name:r.name,width:r.width,kind:r.type,...(r.id==='culture-gallery-walk'?{site:'culture-gallery',levels:2}:{})},r.points))
  const buildings=[],landuse=[],landmarks=[]
  for(const b of sites){
    const {x,z}=b.meterPos,{length,width,height,floors}=b.dimensions
    const props={name:b.name,height,floors,rotationY:b.rotationY,zone:b.zone}
    landmarks.push(feature(b.id+'-poi',{...props,site:b.id,originalGcj02:b.originalPoi},'Point',lonlat([x,z])))
-   if(bridges.some(f=>f.id===b.id)||['heyiwei-stream','zhishan-lake'].includes(b.id))continue
+   if(b.id==='culture-gallery'||bridges.some(f=>f.id===b.id)||['heyiwei-stream','zhishan-lake'].includes(b.id))continue
    if(dormPlans[b.id]){
      for(const [number,cx,cz,r,shape] of dormPlans[b.id]){
        const outline=shape==='bar'?rect(54,15):[[-21,-26.84],[21,-26.84],[21,26.84],[8.7,26.84],[8.7,-11.78],[-8.7,-11.78],[-8.7,26.84],[-21,26.84]]

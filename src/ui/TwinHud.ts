@@ -52,6 +52,7 @@ export class TwinHud {
   private infoSourcesEl = document.getElementById('info-sources')!;
   private btnDroneFocus = document.getElementById('btn-orbit-focus')!;
   private btnWalkHere = document.getElementById('btn-walk-here')!;
+  private btnGalleryUpper = document.getElementById('btn-gallery-upper')!;
 
   // 遥测状态栏与环境控制栏
   private telemetryCoordsEl = document.getElementById('telemetry-coords')!;
@@ -177,6 +178,10 @@ export class TwinHud {
     this.infoCoordsEl.textContent = `WGS84: ${b.wgs84.lat.toFixed(6)}°N, ${b.wgs84.lng.toFixed(6)}°E | 局部米制: (${b.meterPos.x}m, ${b.meterPos.z}m)`;
     this.infoSpecsEl.textContent = `模型约 ${b.dimensions.length}m × ${b.dimensions.width}m · 高度约 ${b.dimensions.height}m (地上${b.dimensions.floors}层) · ${b.architecture.facadeMaterial}`;
     if(['zhishan-lake','heyiwei-stream'].includes(b.id))this.infoSpecsEl.textContent=b.architecture.footprintType;
+    const gallery = b.id === 'culture-gallery';
+    this.btnGalleryUpper.hidden = !gallery;
+    this.btnWalkHere.textContent = gallery ? '首层步行' : '1.7m 第一人称前往';
+    if (gallery) this.infoSpecsEl.textContent = '双层廊道 · 理北段定位点 · 波形顶棚与红色展柱';
     this.infoDescEl.textContent = b.description + (b.estimationNotes ? ` [注: ${b.estimationNotes}]` : '');
 
     this.infoFeaturesEl.innerHTML = b.architecture.signatureFeatures
@@ -248,13 +253,15 @@ export class TwinHud {
       }
     });
 
-    this.btnWalkHere.addEventListener('click', () => {
+    const walkHere = (upper: boolean) => {
       if (this.currentBuilding) {
-        this.engine.teleportFirstPersonTo(this.currentBuilding.id);
+        this.engine.teleportFirstPersonTo(this.currentBuilding.id, upper);
         this.infoCardEl.classList.add('hidden');
         this.syncModeButtons();
       }
-    });
+    };
+    this.btnWalkHere.addEventListener('click', () => walkHere(false));
+    this.btnGalleryUpper.addEventListener('click', () => walkHere(true));
 
     this.btnModeDrone.addEventListener('click', () => {
       this.engine.setViewMode('drone');

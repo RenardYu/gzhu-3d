@@ -1,0 +1,55 @@
+{
+  "gpuMs": 21.561097163934424,
+  "gpuSamples": 61,
+  "meanCalls": 1812.7230769230769,
+  "meanTriangles": 1148564.2307692308,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "timer": true,
+  "start": 10776.199999988079,
+  "load": 7291.5,
+  "bytes": 4597557,
+  "models": [
+    [
+      "library_main.glb",
+      4022.199999988079
+    ],
+    [
+      "motto_tower.glb",
+      4010.899999976158
+    ],
+    [
+      "gymnasium.glb",
+      4013.399999976158
+    ],
+    [
+      "performing_arts.glb",
+      4008.5
+    ],
+    [
+      "boya_bridge.glb",
+      4007.900000035763
+    ],
+    [
+      "main_gate.glb",
+      4006.599999964237
+    ]
+  ],
+  "meshes": 2393,
+  "instances": 19036,
+  "memory": {
+    "geometries": 1722,
+    "textures": 204
+  },
+  "render": {
+    "frame": 207,
+    "calls": 1699,
+    "triangles": 1084035,
+    "points": 0,
+    "lines": 450
+  },
+  "fps": 29.09090909090909,
+  "size": [
+    1280,
+    720
+  ]
+}

@@ -1,3 +1,4 @@
+import { galleryAnchor, galleryLength, galleryHalf } from './cultureGallery';
 import { placements, dormPlans, bRanges } from './campusSurvey';
 import { gcj02ToMeters, metersToGcj02, gcj02ToWgs84, GeoCoord, WorldMeterPos } from '../gis/coordinates';
 
@@ -345,7 +346,7 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
       facadeColors: ['#dcd7cd', '#9b5748', '#c8c2b6'],
       windowPattern: '5层大开间教室采光玻璃窗，外挂岭南水平遮阳百叶',
       roofStructure: '挑檐平屋顶 + 局部屋顶绿化',
-      signatureFeatures: ['一楼架空层通透采光', '4楼设教务处学籍科/考试中心', '二层文化长廊东连文新楼']
+      signatureFeatures: ['一楼架空层通透采光', '4楼设教务处学籍科/考试中心', '与文新楼间连廊待核']
     },
     description: "行政东楼以东的文科教学楼，楼层及连廊范围待核。",
     priority: 1,
@@ -369,9 +370,9 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
       facadeColors: ['#dcd7cd', '#9b5748', '#334452'],
       windowPattern: '5层连续多媒体教室玻璃窗列',
       roofStructure: '平屋顶 + 阶梯教室局部拔高屋面',
-      signatureFeatures: ['与文清楼、文俊楼通过架空文化长廊风雨无阻连通', '新闻传播与公共课核心教学楼']
+      signatureFeatures: ['与文清楼、文俊楼间连廊待核', '新闻传播与公共课核心教学楼']
     },
-    description: '紧邻文清楼东侧，地上5层，与文清楼、文俊西楼通过岭南特色二层风雨连廊紧密相连。',
+    description: '在文清楼东侧。与文清楼、文俊西楼间的连廊位置和连接楼层待核。',
     priority: 1,
     cameraViewOffset: { x: 68, y: 48, z: 78 },
     walkAnchorOffset: { x: 0, z: 36 }
@@ -641,6 +642,30 @@ const RAW_BUILDINGS: RawBuildingDef[] = [
     priority: 1,
     cameraViewOffset: { x: 85, y: 58, z: 88 },
     walkAnchorOffset: { x: 42, z: 24 }
+  },
+  {
+    id: 'culture-gallery',
+    code: 'GAL',
+    name: '文化长廊（党建红色文化长廊）',
+    shortName: '文化长廊',
+    englishName: 'Culture Gallery',
+    zone: 'central_landmark',
+    zoneLabel: '核心地标',
+    gcj02: metersToGcj02(...galleryAnchor),
+    rotationY: 0,
+    dimensions: {length: Math.round(galleryLength), width: galleryHalf*2, height: 9.2, floors: 2},
+    architecture: {
+      footprintType: '行政西楼一侧弯向理科楼群，沿球场、泳池延至体育馆北侧',
+      facadeMaterial: '浅色框架、红色展柱、金属栏杆',
+      facadeColors: ['#d9d5ca','#a32232','#ca3555'],
+      windowPattern: '首层开敞展廊，二层临空栏杆',
+      roofStructure: '连续起伏的红色透光顶棚，创新楼段衔接待核',
+      signatureFeatures: ['风雨长廊','信息文化长廊','红色长廊','双层步道','波浪形顶棚']
+    },
+    description: '沿理科北楼东侧的柱廊向北走，可往球场和泳池方向。两端设上层楼梯。走向、梯位与创新楼通道按模型估算，展陈作示意。',
+    priority: 1,
+    cameraViewOffset: { x: 82, y: 40, z: -94 },
+    walkAnchorOffset: { x: 0, z: 5 }
   },
   {
     id: 'engineering-complex',
@@ -1241,6 +1266,11 @@ export const BUILDING_REGISTRY: BuildingRecord[] = RAW_BUILDINGS.map((b) => {
       '本项目参考库按区域列出照片、地图和未核细节。'],
     confidence: 'ESTIMATED'
   };
+  if (b.id === 'culture-gallery') {
+    // The point is a model reference along the walk, not an original POI.
+    delete record.originalPoi;
+    record.sources = ['后勤处主校园图、校方《文化长廊》、本科招生网理科群楼照片、地理学院与电信学院活动照片。'];
+  }
   if (dormPlans[b.id]) {
     const name = b.shortName.slice(0,2);
     record.name = name + '学生宿舍区';
@@ -1314,6 +1344,16 @@ export const AERIAL_PRESETS: AerialPreset[] = [
     subtitle: '跨越中环西路，俯瞰广大商中、广大路、梅兰竹菊四苑、榕轩公寓及南北双驿站',
     camPos: { x: 465, y: 215, z: 165 },
     target: { x: 495, y: 12, z: -165 }
+  },
+  {
+    id: 'culture-gallery', name: '文化长廊 · 理科楼段',
+    subtitle: '从西区望向理科北楼、文化长廊和图书馆',
+    camPos: { x: -505, y: 109, z: -196 }, target: { x: -234, y: 4, z: -108 }
+  },
+  {
+    id: 'gallery-pool', name: '长廊 · 泳池段',
+    subtitle: '沿红色波形顶棚向南望理科楼群',
+    camPos: { x: -30, y: 34, z: -379 }, target: { x: -197, y: 5, z: -198 }
   },
   {
     id: 'science-observatory',

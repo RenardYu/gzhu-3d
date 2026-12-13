@@ -295,12 +295,28 @@ function buildNorthStadiumComplex(pbr: PbrMaterialLibrary): THREE.Group {
     box(g, 4.2, 2.0, 0.7, lx, 24.4, lz, pbr.streetLampEmissive);
   }
 
-  // 北区 50m × 25m 标准室外游泳池 + 蓝色遮阳看台棚 + 更衣淋浴楼
-  const poolX = -89;
-  box(g,38,.32,66,poolX,.16,212,pbr.granitePlaza);
-  const water=new THREE.Mesh(new THREE.PlaneGeometry(25,50),pbr.swimmingPoolWater);
-  water.rotation.x=-Math.PI/2;water.position.set(poolX,.35,217);g.add(water);
-  box(g,29,4.8,10,poolX,2.5,183,pbr.facadeScience);
+  // North pools. Two basins appear beside the gallery in the 2019 aerial
+  // and Wayback. Sizes and lane markings remain illustrative.
+  box(g,48,.32,61,-88,.16,217,pbr.granitePlaza);
+  const lane = new THREE.MeshStandardMaterial({color:0x316880,roughness:.42});
+  for(const [x,z,w,d,n] of [[-81,217,25,50,8],[-102,207,12,24,4]]){
+    const water=new THREE.Mesh(new THREE.PlaneGeometry(w,d),pbr.swimmingPoolWater);
+    water.rotation.x=-Math.PI/2;
+    water.position.set(x,.35,z);
+    g.add(water);
+    for(const side of [-1,1]){
+      box(g,w+.7,.15,.32,x,.37,z+side*(d+.32)/2,pbr.graniteLight);
+      box(g,.32,.15,d,x+side*(w+.32)/2,.37,z,pbr.graniteLight);
+    }
+    for(let i=0;i<n;i++){
+      const u=x+w*((i+.5)/n-.5);
+      box(g,.11,.012,d-2,u,.36,z,lane);
+      for(const side of [-1,1])box(g,.76,.012,.13,u,.36,z+side*(d/2-1),lane);
+    }
+  }
+  // The long service wing is on the gym side, clear of the curved walkway.
+  box(g,7,4.4,56,-60,2.2,217,pbr.facadeScience);
+  box(g,8,.32,57,-60,4.54,217,pbr.graniteLight);
   return g;
 }
 
@@ -585,7 +601,9 @@ export function buildLandmarksAndSports(
   // 4. 北区 400米标准田径场 & 连片室外球场
   place('north-stadium', buildNorthStadiumComplex(pbr), 0, 0);
   collisions.addBoxCollider(-56,-503,21,115,0,15);
-  collisions.addBoxCollider(-89,-286,26,50,0,.5);
+  collisions.addBoxCollider(-81,-286,25.5,50.5,0,.5);
+  collisions.addBoxCollider(-102,-296,12.5,24.5,0,.5);
+  collisions.addBoxCollider(-60,-286,7,56,0,4.7);
   place('sports-courts', buildOutdoorCourts(pbr));
   // Separate groups marked on the school map, west of the lake and east of the gym.
   for (const [x,z,scale,rot] of [[-133,-133,.59,Math.PI/2],[83,-290,.6,Math.PI/2],[670,351,.96,.04]]){

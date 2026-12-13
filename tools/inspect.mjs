@@ -3,6 +3,12 @@ import fs from 'node:fs/promises'
 
 const output = process.argv[2] || '.run/review'
 const views = {
+  galleryWest: [-505,109,-196,-234,4,-108],
+  galleryPool: [-30,34,-379,-197,5,-198],
+  galleryBend: [-137,24,209,-246,3,157],
+  galleryWalk: [-246,2.06,-42,-246,2,-89],
+  galleryUpper: [-246,6.36,-78,-245,6,-100],
+  galleryPassage: [-246,2.06,88,-246,2,36],
   court: [365.95,2.2,-261.5,381.3,9,-275.82],
   atrium: [181.9,3,-69.1,240,7,-84],
   southGate: [22,3.2,508,22,3,468],

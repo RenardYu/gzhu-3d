@@ -1,7 +1,9 @@
+import { galleryAnchor, galleryEntry, galleryAim } from './cultureGallery';
 // Approximate, hand-modelled local metres, +Z south. See docs/RESEARCH_SOURCES.md.
 // The original POI is retained separately. Feature centres are not entrances.
 export type XZ = [number, number];
 export const placements: Record<string, [number, number, number]> = {
+  'culture-gallery': [...galleryAnchor,0],
   'library-main': [0,0,0], 'library-annex': [88,63,0],
   'zhishan-lake': [-109,-37,0], 'dexin-pavilion': [-143,-17,0],
   'boya-bridge': [-122,-5,0], 'motto-tower': [-80,92,0],
@@ -26,6 +28,7 @@ export const placements: Record<string, [number, number, number]> = {
   'wenyuan': [162,190,0], 'wenji': [483,202,0], 'arts-music': [669,257,0]
 };
 export const entries: Record<string, XZ> = {
+  'culture-gallery': galleryEntry,
   'main-gate':[38,481], 'electronic-info':[-295,258], 'engineering-complex':[-246,-183],
   'library-main':[0,99], 'library-annex':[83,89], 'zhishan-lake':[-85,-5],
   'motto-tower':[-62,92], 'dexin-pavilion':[-143,-11], 'boya-bridge':[-84,-5],
@@ -62,7 +65,7 @@ export const dormPlans: Record<string, Block[]> = {
 
 // A group centroid can face a service wall or an empty lawn. Start at
 // the open end of a courtyard, looking toward its central stair instead.
-export const walkTargets: Record<string, XZ> = {};
+export const walkTargets: Record<string, XZ> = { 'culture-gallery': galleryAim };
 for (const [id, blockNumber] of Object.entries({
   'juyuan-dorms':2, 'lanyuan-dorms':4, 'zhuyuan-dorms':3, 'meiyuan-dorms':2
 })) {

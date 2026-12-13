@@ -53,3 +53,19 @@
 ## 复测
 
 开发服务运行时执行 `npm run inspect -- .run/review` 和 `npm run verify -- .run/check`。另起旧版服务可使用 `BASELINE=1 URL=http://localhost:5184/ npm run inspect -- .run/old-review`。两次先比 cameras.json，再比统计和影像。测试脚本默认使用本机 Chrome。
+
+## 文化长廊增量复测
+
+2026-12-13，以 `3f89bfe` 为本次改前基线，使用本机 Apple M1、Chrome 无头模式、1280 × 720、DPR 1、High，固定鸟瞰机位和原统计口径。两组均使用 Vite 开发服务。[改前数据](comparison/culture/before/stats.json) · [改后数据](comparison/culture/after/stats.json) · [改后五档与回归](comparison/culture/checks.json)。
+
+| 固定鸟瞰指标 | 加入前 | 加入后 |
+| --- | ---: | ---: |
+| 帧率 FPS | 29.09 | 28.87 |
+| GPU 时间 ms | 21.56 | 22.19 |
+| 每帧绘制调用 | 1,813 | 1,858 |
+| 每帧三角形 | 1,148,564 | 1,182,457 |
+| Mesh / 实例数 | 2,393 / 19,036 | 2,435 / 18,991 |
+| 子资源传输量（字节） | 4,597,557 | 4,664,714 |
+| load 事件结束（秒） | 7.29 | 6.63 |
+
+增加廊体、双池和展陈，并调整植被避让后，固定机位平均多约 45 次绘制，GPU 耗时增加约 0.63 ms。单轮短测的加载时间波动不作为优化结论。近湖 Low / Medium / High / Ultra / Cinematic 依次为 45.72、30.72、25.77、24.31、14.60 FPS。生产构建的 Three.js 分包为 564.58 kB，仍有体积警告。

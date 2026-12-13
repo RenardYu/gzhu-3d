@@ -1,0 +1,419 @@
+{
+  "bad": [],
+  "spawns": [],
+  "routes": [
+    [
+      "library-annex",
+      91,
+      false
+    ],
+    [
+      "zhishan-lake",
+      162,
+      false
+    ],
+    [
+      "dexin-pavilion",
+      221,
+      true
+    ],
+    [
+      "admin-west",
+      236,
+      false
+    ],
+    [
+      "admin-east",
+      190,
+      false
+    ],
+    [
+      "motto-tower",
+      76,
+      false
+    ],
+    [
+      "main-gate",
+      685,
+      false
+    ],
+    [
+      "performing-arts",
+      777,
+      false
+    ],
+    [
+      "gymnasium",
+      541,
+      false
+    ],
+    [
+      "wenqing",
+      637,
+      false
+    ],
+    [
+      "wenxin",
+      636,
+      false
+    ],
+    [
+      "wenjun-west",
+      484,
+      false
+    ],
+    [
+      "wenjun-east",
+      472,
+      false
+    ],
+    [
+      "wenyi",
+      682,
+      false
+    ],
+    [
+      "arts-music",
+      790,
+      false
+    ],
+    [
+      "wenyuan",
+      229,
+      false
+    ],
+    [
+      "wenji",
+      596,
+      false
+    ],
+    [
+      "science-south",
+      386,
+      false
+    ],
+    [
+      "science-north",
+      521,
+      true
+    ],
+    [
+      "science-lab",
+      437,
+      false
+    ],
+    [
+      "electronic-info",
+      403,
+      false
+    ],
+    [
+      "innovation-bldg",
+      311,
+      true
+    ],
+    [
+      "culture-gallery",
+      473,
+      true
+    ],
+    [
+      "engineering-complex",
+      498,
+      true
+    ],
+    [
+      "north-stadium",
+      776,
+      true
+    ],
+    [
+      "sports-courts",
+      707,
+      false
+    ],
+    [
+      "boya-bridge",
+      161,
+      false
+    ],
+    [
+      "zhonghuan-overpass",
+      208,
+      false
+    ],
+    [
+      "east-zhonghuan-overpass",
+      452,
+      false
+    ],
+    [
+      "heyiwei-stream",
+      920,
+      false
+    ],
+    [
+      "julan-bridge",
+      907,
+      false
+    ],
+    [
+      "xue4-gate",
+      639,
+      false
+    ],
+    [
+      "west-gate",
+      579,
+      false
+    ],
+    [
+      "south1-gate",
+      945,
+      false
+    ],
+    [
+      "commercial-center",
+      323,
+      false
+    ],
+    [
+      "juyuan-dorms",
+      764,
+      false
+    ],
+    [
+      "graduate-dorms",
+      653,
+      false
+    ],
+    [
+      "juyuan-canteen",
+      860,
+      false
+    ],
+    [
+      "zhuyuan-dorms",
+      636,
+      false
+    ],
+    [
+      "lanyuan-dorms",
+      974,
+      false
+    ],
+    [
+      "rongxuan-apartments",
+      891,
+      false
+    ],
+    [
+      "lanyuan-canteen",
+      950,
+      false
+    ],
+    [
+      "meiyuan-dorms",
+      826,
+      false
+    ],
+    [
+      "meiyuan-canteen",
+      992,
+      false
+    ],
+    [
+      "campus-clinic",
+      786,
+      false
+    ],
+    [
+      "parcel-stations",
+      895,
+      false
+    ],
+    [
+      "central-parcel-station",
+      790,
+      false
+    ]
+  ],
+  "heights": {
+    "boya": [
+      2.48,
+      0.135,
+      0
+    ],
+    "pavilion": [
+      1.08,
+      0.29,
+      0
+    ],
+    "julan": [
+      1.64,
+      0.131,
+      0
+    ],
+    "steps": [
+      4.82,
+      0.12,
+      0
+    ],
+    "zhonghuan-overpass": [
+      6.45,
+      0.107,
+      0
+    ],
+    "east-zhonghuan-overpass": [
+      6.45,
+      0.087,
+      0
+    ]
+  },
+  "examples": [
+    [
+      "juyuan-dorms",
+      "lanyuan-dorms",
+      182,
+      false,
+      2
+    ],
+    [
+      "commercial-center",
+      "library-main",
+      323,
+      false,
+      6.7
+    ],
+    [
+      "science-north",
+      "library-main",
+      521,
+      true,
+      2.8399999999999994
+    ],
+    [
+      "culture-gallery",
+      "science-north",
+      168,
+      false,
+      0.72
+    ],
+    [
+      "culture-gallery",
+      "gymnasium",
+      594,
+      false,
+      0.72
+    ],
+    [
+      "culture-gallery",
+      "library-main",
+      473,
+      true,
+      2.8399999999999994
+    ]
+  ],
+  "gallery": [
+    {
+      "reverse": false,
+      "upper": false,
+      "maxError": 9.117401315537742e-12,
+      "maxStep": 0,
+      "wrongLevel": 0,
+      "endHeight": 0.36
+    },
+    {
+      "reverse": false,
+      "upper": true,
+      "maxError": 9.088827630198294e-12,
+      "maxStep": 0.08366185897535203,
+      "wrongLevel": 0,
+      "endHeight": 0.1
+    },
+    {
+      "reverse": true,
+      "upper": false,
+      "maxError": 8.823418872613104e-12,
+      "maxStep": 0,
+      "wrongLevel": 0,
+      "endHeight": 0.36
+    },
+    {
+      "reverse": true,
+      "upper": true,
+      "maxError": 8.368781873595019e-12,
+      "maxStep": 0.08366185897436082,
+      "wrongLevel": 0,
+      "endHeight": 0.1
+    }
+  ],
+  "performanceByQuality": {
+    "low": {
+      "fps": 45.72,
+      "calls": 614.49,
+      "triangles": 1109850.38,
+      "gpuMs": 14.48,
+      "gpuSamples": 61,
+      "reflection": 16,
+      "shadow": 512,
+      "size": [
+        1024,
+        576
+      ]
+    },
+    "medium": {
+      "fps": 30.72,
+      "calls": 837.75,
+      "triangles": 1246296.57,
+      "gpuMs": 22.26,
+      "gpuSamples": 61,
+      "reflection": 16,
+      "shadow": 1024,
+      "size": [
+        1280,
+        720
+      ]
+    },
+    "high": {
+      "fps": 25.77,
+      "calls": 1514.05,
+      "triangles": 1748312.23,
+      "gpuMs": 26.81,
+      "gpuSamples": 61,
+      "reflection": 512,
+      "shadow": 2048,
+      "size": [
+        1280,
+        720
+      ]
+    },
+    "ultra": {
+      "fps": 24.31,
+      "calls": 1540,
+      "triangles": 1922855.91,
+      "gpuMs": 28.94,
+      "gpuSamples": 61,
+      "reflection": 768,
+      "shadow": 3072,
+      "size": [
+        1280,
+        720
+      ]
+    },
+    "cinematic": {
+      "fps": 14.6,
+      "calls": 2732.46,
+      "triangles": 4184387.85,
+      "gpuMs": 52.34,
+      "gpuSamples": 62,
+      "reflection": 1280,
+      "shadow": 4096,
+      "size": [
+        1280,
+        720
+      ]
+    }
+  },
+  "errors": []
+}

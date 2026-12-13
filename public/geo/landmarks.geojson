@@ -579,6 +579,27 @@
     },
     {
       "type": "Feature",
+      "id": "culture-gallery-poi",
+      "properties": {
+        "id": "culture-gallery-poi",
+        "confidence": "ESTIMATED",
+        "name": "文化长廊（党建红色文化长廊）",
+        "height": 9.2,
+        "floors": 2,
+        "rotationY": 0,
+        "zone": "central_landmark",
+        "site": "culture-gallery"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.3624729,
+          23.0435541
+        ]
+      }
+    },
+    {
+      "type": "Feature",
       "id": "engineering-complex-poi",
       "properties": {
         "id": "engineering-complex-poi",

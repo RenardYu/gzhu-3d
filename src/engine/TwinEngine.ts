@@ -1,3 +1,4 @@
+import {galleryDeck} from '../data/cultureGallery';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { profiles, Quality, qualityFor } from './quality';
 import { batchCampus } from './batch';
@@ -265,7 +266,7 @@ export class TwinEngine {
       this.focusBuilding(building, true);
     }
     const walk=params.get('walk');
-    if(walk && BUILDING_MAP.has(walk))this.teleportFirstPersonTo(walk);
+    if(walk && BUILDING_MAP.has(walk))this.teleportFirstPersonTo(walk,params.get('level')==='2');
     this.setImmersive(params.get('immersive')==='1');
     const preset = params.get('preset');
     if (preset) {
@@ -442,7 +443,7 @@ export class TwinEngine {
     this.selectedBuildingId = id;
     this.labelEls.forEach((el, key) => el.classList.toggle('active', key === id));
 
-    const radiusScale = Math.max(rec.dimensions.length, rec.dimensions.width) / 48;
+    const radiusScale = id === 'culture-gallery' ? .6 : Math.max(rec.dimensions.length, rec.dimensions.width) / 48;
     this.selectionRing.position.set(rec.meterPos.x, 0.45, rec.meterPos.z);
     this.selectionRing.scale.setScalar(THREE.MathUtils.clamp(radiusScale, 0.5, 2.6));
     this.selectionRing.visible = !this.immersive;
@@ -468,13 +469,14 @@ export class TwinEngine {
     this.onSelectBuilding?.(rec);
   }
 
-  public teleportFirstPersonTo(buildingId: string) {
+  public teleportFirstPersonTo(buildingId: string, upper = false) {
     const rec = BUILDING_MAP.get(buildingId);
     const entry = getBuildingEntryPoint(buildingId);
     if (!rec || !entry) return;
 
     this.setViewMode('firstPerson');
-    this.fpFeetY = this.collisions.resolvePlayerMovement(entry.x,entry.z,entry.x,entry.z,0).groundY;
+    const level = upper && buildingId === 'culture-gallery' ? galleryDeck : 0;
+    this.fpFeetY = this.collisions.resolvePlayerMovement(entry.x,entry.z,entry.x,entry.z,level).groundY;
     this.velocity.setScalar(0);
     this.fpVelY = 0;
     this.perspCamera.position.set(entry.x, this.fpFeetY+EYE_HEIGHT_METERS, entry.z);
@@ -482,7 +484,7 @@ export class TwinEngine {
     const dx = (target?.[0] ?? rec.meterPos.x) - entry.x;
     const dz = (target?.[1] ?? rec.meterPos.z) - entry.z;
     this.fpYaw = Math.atan2(-dx, -dz);
-    this.fpPitch = target ? 0.24 : 0.06;
+    this.fpPitch = buildingId==='culture-gallery' ? .025 : target ? 0.24 : 0.06;
   }
 
   public flyToAerialPreset(presetId: string) {

@@ -15,9 +15,10 @@ export function assetNotes(sites,entry) {
    const uncertain=['graduate-dorms','julan-bridge','parcel-stations','central-parcel-station'].includes(id)
    const second=['main-gate','innovation-bldg','meiyuan-canteen','commercial-center','science-north'].includes(id)
    const form=['north-stadium','gymnasium','heyiwei-stream','zhishan-lake','zhonghuan-overpass','rongxuan-apartments'].includes(id)
-   const ratings=core.includes(id)?'中 / 中 / 中 / 可对照':uncertain?'低 / 低 / 低 / 示意':
+   const ratings=id==='culture-gallery'?'中 / 中 / 中 / 可对照':core.includes(id)?'中 / 中 / 中 / 可对照':uncertain?'低 / 低 / 低 / 示意':
      second?'中 / 中 / 中 / 示意':blocks.includes(id)||form?'中 / 中 / 低 / 示意':'中 / 低 / 低 / 待拍'
    const evidence={
+     'culture-gallery':'M / W / 校园风景《文化长廊》及招生网 2019 航拍，详见文化长廊专项记录',
      'julan-bridge':'校园记忆，W 仅供查看水系', 'xue4-gate':'M / 校友会交通图文',
      'graduate-dorms':'P / 校方开工新闻，具体用途待核', 'zhonghuan-overpass':'M / V / D',
      'commercial-center':'M / D / W','rongxuan-apartments':'M / W',
@@ -28,7 +29,7 @@ export function assetNotes(sites,entry) {
      '约 '+dim.length+' × '+dim.width+' m，高 '+dim.height+' m，'+dim.floors+' 层'
    lines.push('## '+b.shortName+' · '+id,'',
      '- '+b.name+'。参考 '+evidence+'。评级 '+ratings+'。',
-     '- 模型中心 ('+b.meterPos.x+', '+b.meterPos.z+')，导览落点 ('+at.x.toFixed(1)+', '+at.z.toFixed(1)+')，绕 Y 轴 '+b.rotationY.toFixed(2)+' rad。'+type+'。',
+     (id==='culture-gallery'?'- 理北段索引点 (':'- 模型中心 (')+b.meterPos.x+', '+b.meterPos.z+')，导览落点 ('+at.x.toFixed(1)+', '+at.z.toFixed(1)+')，绕 Y 轴 '+b.rotationY.toFixed(2)+' rad。'+type+'。',
      '- 轮廓与屋顶按模型记录为'+arch.footprintType+'、'+arch.roofStructure+'。',
      '- 立面设定为'+arch.facadeMaterial+'。参考色 '+arch.facadeColors.join(' / ')+'。开窗设定为'+arch.windowPattern+'。',
      '- '+b.description,'')

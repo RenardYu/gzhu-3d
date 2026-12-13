@@ -1,3 +1,4 @@
+import { galleryDistance } from '../data/cultureGallery';
 import { createLake } from './lake';
 import { shore, lagoon, islet, island, upstream, culvert, inlet, outfall, boya, bridgeHeight } from '../data/campusSurvey';
 import * as THREE from 'three';
@@ -753,54 +754,6 @@ function buildSurfaceParkingLot(
   return g;
 }
 
-function buildRedCultureGallery(pbr: PbrMaterialLibrary): THREE.Group {
-  const g = new THREE.Group();
-  const galleryPts: Array<[number, number, number]> = [
-    [94, 212, -0.22],
-    [90, 186, -0.18],
-    [86, 160, -0.14],
-    [82, 134, -0.12],
-    [79, 110, -0.08]
-  ];
-  for (const [gx, gz, rot] of galleryPts) {
-    const bay = new THREE.Group();
-    bay.position.set(gx, 0.12, gz);
-    bay.rotation.y = rot;
-
-    const plinth = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.18, 16.5), pbr.graniteWarm);
-    plinth.position.y = 0.09;
-    plinth.receiveShadow = true;
-    bay.add(plinth);
-
-    for (const pz of [-6.8, -2.3, 2.3, 6.8]) {
-      for (const px of [-1.1, 1.1]) {
-        const col = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.1, 0.22), pbr.crimsonCorridor);
-        col.position.set(px, 1.65, pz);
-        col.castShadow = true;
-        bay.add(col);
-      }
-      const beam = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.22, 0.24), pbr.crimsonCorridor);
-      beam.position.set(0, 3.22, pz);
-      bay.add(beam);
-    }
-    const topLouver = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.14, 15.8), pbr.crimsonCorridor);
-    topLouver.position.y = 3.38;
-    topLouver.castShadow = true;
-    bay.add(topLouver);
-
-    const board = new THREE.Mesh(
-      new THREE.BoxGeometry(0.16, 1.48, 11.2),
-      getArchitecturalPlaqueMaterial('党建红色文化长廊', '百年校史 · 博学笃行 · 立德树人', '#7c1d21', '#f7dfa0')
-    );
-    board.position.set(0.95, 1.78, 0);
-    board.castShadow = true;
-    bay.add(board);
-
-    g.add(bay);
-  }
-  return g;
-}
-
 /**
  * 跨湖步桥采用分段曲线，桥西端北侧预留通往亭子的开口。
  */
@@ -1178,6 +1131,7 @@ function buildHeyiweiCompleteWaterwaySystem(
           const rz = pt.z + nz * side * (waterW * 0.5 + 0.95);
 
           const nearBridgeOrRoad =
+            galleryDistance(rx,rz,11) < 11 ||
             Math.hypot(rx - 404, rz + 220) < 9.0 ||
             Math.hypot(rx - 368, rz + 202) < 7.5 ||
             isUnderAnyRoadSurface(rx, rz, carriageways, 4.8);
@@ -1226,7 +1180,7 @@ function buildHeyiweiCompleteWaterwaySystem(
     const plantSteps = Math.floor(cLen / 24);
     for (let k = 1; k < plantSteps; k++) {
       const pt = waterCurve.getPoint(k / plantSteps);
-      if (isUnderAnyRoadSurface(pt.x, pt.z, carriageways, 5.5)) continue;
+      if (galleryDistance(pt.x,pt.z,6) < 6 || isUnderAnyRoadSurface(pt.x, pt.z, carriageways, 5.5)) continue;
       const tan = waterCurve.getTangent(k / plantSteps).setY(0).normalize();
       const side = k % 2 === 0 ? 1 : -1;
       const px = pt.x - tan.z * side * (waterW * 0.41);
@@ -1393,7 +1347,7 @@ export function buildTerrainWaterAndRoads(
   confuciusGroup.add(confHead);
   root.add(confuciusGroup);
 
-  // 3.3 中轴礼仪广场群 + 党建红色文化长廊 + 正门升旗广场
+  // 3.3 中轴礼仪广场群 + 正门升旗广场
   const centralSquareGroup = new THREE.Group();
   centralSquareGroup.position.set(4, 0, 249);
   centralSquareGroup.rotation.y = TEACHING_AXIS_ANGLE;
@@ -1404,8 +1358,6 @@ export function buildTerrainWaterAndRoads(
     }
   }
   root.add(centralSquareGroup);
-
-  root.add(buildRedCultureGallery(pbr));
 
   addTiledPavingZone(root, 11, 276, 248, 92, TEACHING_AXIS_ANGLE, 0.078, pbr.plazaInlayGranite, pbr.curbGranite, 14);
   addCurbedGreenBed(root, -42, 314, 24, 12, TEACHING_AXIS_ANGLE, pbr, true);
@@ -1476,6 +1428,7 @@ export function buildTerrainWaterAndRoads(
 
   const roadConfigs: Array<{ road: RoadPolyline; yRoad: number }> = [];
   for (const road of CAMPUS_ROADS) {
+    if (road.id === 'culture-gallery-walk') continue; // Integrated tiled floor.
     const isSmooth = road.isCurveSmooth !== false;
     const mat =
       road.type === 'pedestrian_axis'
@@ -1649,6 +1602,7 @@ export function buildTerrainWaterAndRoads(
   // =========================================================================
   const skipApronIds = new Set([
     'library-main',
+    'culture-gallery',
     'zhishan-lake',
     'heyiwei-stream',
     'dexin-pavilion',

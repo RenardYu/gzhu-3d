@@ -1,3 +1,4 @@
+import { buildCultureGallery } from './cultureGallery';
 import * as THREE from 'three';
 import { BUILDING_MAP, BuildingRecord } from '../data/buildingRegistry';
 import {
@@ -203,9 +204,15 @@ function buildModern2024Complex(
     const blade=new THREE.MeshStandardMaterial({color:0xeee5d7,roughness:.74});
     const glazing=new THREE.MeshStandardMaterial({color:0x556c76,roughness:.24,metalness:.23});
     for(const side of [-1,1]){
-      box(g,L,H,14,0,H/2,side*(W/2-7),pbr.facadeScience);
+      // The roof alignment is visible either side of the hub. Keep the two
+      // lower levels open on this line, without claiming a surveyed interior.
+      const zWing=side*(W/2-7)
+      box(g,L,H-9.5,14,0,(H+9.5)/2,zWing,pbr.facadeScience);
+      for (const [x,width] of [[-13,44],[27,16]]) {
+        box(g,width,9.5,14,x,4.75,zWing,pbr.facadeScience)
+      }
       box(g,L+.6,.48,14.7,0,H,side*(W/2-7),blade);
-      for(let u=-30;u<=30;u+=7.5)box(g,.65,5.8,.65,u,2.9,side*(W/2-15),blade);
+      for(let u=-30;u<=30;u+=7.5)if(Math.abs(u-14)>5)box(g,.65,5.8,.65,u,2.9,side*(W/2-15),blade);
       // Slightly folded screen above the through passage on the east-west axis.
       for(let i=-10;i<=10;i++){
         const z=i*2.05;
@@ -406,7 +413,8 @@ export function buildAcademicZone(
     if(id==='innovation-bldg'){
       const {x,z}=rec.meterPos;
       for(const sign of [-1,1]){
-        collisions.addBoxCollider(x,z+sign*28,70,14);
+        collisions.addBoxCollider(x-13,z+sign*28,44,14);
+        collisions.addBoxCollider(x+27,z+sign*28,16,14);
         for(const side of [-1,1])collisions.addBoxCollider(x+side*27,z+sign*15,14,14);
       }
       return;
@@ -426,14 +434,14 @@ export function buildAcademicZone(
     mount(hid, buildHumanitiesBuilding(hid, BUILDING_MAP.get(hid)!, pbr));
   }
 
-  // 2. 文科区真实二层架空岭南文化长廊 & 党建红色文化长廊
-  const corridorLinks: Array<[[number, number], [number, number], boolean]> = [
-    [[119, 177], [166, 259], true],
-    [[239, 285], [274, 285], false],
-    [[290, 258], [277, 212], false],
-    [[286, 198], [313, 197], false]
+  // 2. 文科楼间短连廊与西区文化长廊分开建模。
+  buildCultureGallery(root,collisions,pickables);
+  const corridorLinks: Array<[[number, number], [number, number]]> = [
+    [[239, 285], [274, 285]],
+    [[290, 258], [277, 212]],
+    [[286, 198], [313, 197]]
   ];
-  for (const [[x1, z1], [x2, z2], isCrimson] of corridorLinks) {
+  for (const [[x1, z1], [x2, z2]] of corridorLinks) {
     const dx = x2 - x1;
     const dz = z2 - z1;
     const len = Math.hypot(dx, dz);
@@ -441,20 +449,16 @@ export function buildAcademicZone(
     const cg = new THREE.Group();
     cg.position.set((x1 + x2) * 0.5, 0, (z1 + z2) * 0.5);
     cg.rotation.y = angle;
-    const roofMat = isCrimson ? pbr.crimsonCorridor : pbr.graniteLight;
-    const colMat = isCrimson ? pbr.crimsonCorridor : pbr.graniteWarm;
+    const roofMat = pbr.graniteLight;
+    const colMat = pbr.graniteWarm;
     box(cg, 4.8, 0.16, len, 0, 0.08, 0, pbr.brickWalkway);
     box(cg, 4.4, 0.42, len, 0, 4.3, 0, roofMat);
-    box(cg, 5.2, 0.24, len + 0.6, 0, 4.65, 0, isCrimson ? pbr.structuralSteelDark : pbr.terracottaCladding);
+    box(cg, 5.2, 0.24, len + 0.6, 0, 4.65, 0, pbr.terracottaCladding);
     const steps = Math.max(2, Math.floor(len / 8));
     for (let i = 0; i <= steps; i++) {
       const pz = -len * 0.46 + (i / steps) * len * 0.92;
       box(cg, 0.42, 4.2, 0.42, -1.85, 2.1, pz, colMat);
       box(cg, 0.42, 4.2, 0.42, 1.85, 2.1, pz, colMat);
-      if (isCrimson && i < steps && i % 2 === 0) {
-        box(cg, 0.14, 1.45, 3.6, -1.85, 1.9, pz + (len * 0.46) / steps, pbr.crimsonCorridor);
-        box(cg, 0.18, 1.15, 3.2, -1.85, 1.9, pz + (len * 0.46) / steps, pbr.shopfrontLit);
-      }
     }
     root.add(cg);
   }

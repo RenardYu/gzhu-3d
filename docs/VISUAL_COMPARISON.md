@@ -42,6 +42,10 @@
 | [性能测试机位](https://www.gzhu.edu.cn/info/1025/1045.htm) | ![旧版性能测试机位](comparison/before/baseline.jpg) | ![新版性能测试机位](comparison/after/baseline.jpg) | 保留旧工程启动相机用于重复测试。核对中心区、环路和生活区纵深，外围仍较空。 |
 | [全校南向鸟瞰](https://commons.wikimedia.org/wiki/File:Aerial_View,_University_Town_Campus,_Guangzhou_University_20230124-A.jpg) | ![旧版全校南向鸟瞰](comparison/before/panorama.jpg) | ![新版全校南向鸟瞰](comparison/after/panorama.jpg) | 检查教学区、校园湖、环路与生活区的纵深。相邻地块、立交、河对岸和地形尚缺细节。 |
 
+## 文化长廊补建
+
+[西区六组新增机位与实拍来源](CULTURE_GALLERY.md)单列保存，改前版本为 `3f89bfe`。从理科楼西侧、泳池上方、行政西楼附近检查红顶弧线，再从首层、二层和创新楼南面确认通行空间。旧对照页的 33 组历史机位保留原有版本。
+
 ## 实拍与新版并列
 
 实拍只作外观对照，未做几何配准。[原图来源、署名和许可](comparison/photos/CREDITS.md)。点击照片名可访问 Wikimedia Commons 文件页。

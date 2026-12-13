@@ -1,3 +1,4 @@
+import {galleryEnds,stairRun} from '../data/cultureGallery';
 import * as THREE from 'three';
 import { CAMPUS_ROADS, getBuildingEntryPoint } from '../data/roadNetwork';
 import { placements, XZ, shore, lagoon, islet, upstream, outfall } from '../data/campusSurvey';
@@ -55,6 +56,12 @@ function buildGrid(world:CollisionWorld) {
       const dx=x-c.cx,dz=z-c.cz;
       if(Math.abs(dx*co-dz*si)<c.halfW+.8 && Math.abs(dx*si+dz*co)<c.halfD+.8)
         cost[n]=c.isWalkableDeck?1:0;
+    });
+  }
+  // Route guidance stays on the ground floor, clear of the staircase backs.
+  for(const [x,z] of galleryEnds){
+    scan([[x,z],[x+stairRun,z]],3.3, (n,px)=>{
+      if(px>=x-.5 && px<=x+stairRun)cost[n]=0;
     });
   }
   for(const id of overpasses){

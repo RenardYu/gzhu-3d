@@ -23,6 +23,7 @@ try{
    const {getBuildingEntryPoint}=await import('/src/data/roadNetwork.ts')
    const {waterAt,surfaceY}=await import('/src/navigation/collisionWorld.ts')
    const {placements}=await import('/src/data/campusSurvey.ts')
+   const {galleryPath, galleryEnds, galleryFloor, galleryDeck, stairRun}=await import('/src/data/cultureGallery.ts')
    const world=e.collisions
    const routes=[],bad=[],spawns=[]
    for(const rec of BUILDING_REGISTRY){
@@ -60,14 +61,37 @@ try{
      walk(id,[[4.5,23],[4.5,9],[0,9],[0,-9],[-4.5,-9],[-4.5,-23]].map(([u,v])=>
        [x+u*Math.cos(r)+v*Math.sin(r),z+v*Math.cos(r)-u*Math.sin(r)]))
    }
-   const pairs=[['juyuan-dorms','lanyuan-dorms'],['commercial-center','library-main'],['science-north','library-main']]
+   // Trace both storeys in both directions, including the innovation building
+   // and both flights. A successful route alone would not catch a floor swap.
+   const gallery=[]
+   for(const reverse of [false,true]) for(const upper of [false,true]){
+     const [a,b]=galleryEnds.map(([x,z])=>[x+stairRun+.3,z])
+     const path=upper?[a,...galleryPath,b]:galleryPath.slice(1,-1)
+     if(reverse)path.reverse()
+     let [x,z]=path[0],y=upper ? .1 : galleryFloor,maxError=0,maxStep=0,wrongLevel=0
+     for(let j=1;j<path.length;j++){
+       const [u,v]=path[j-1],[p,q]=path[j],n=Math.ceil(Math.hypot(p-u,q-v)/.15)
+       for(let k=1;k<=n;k++){
+         const m=world.resolvePlayerMovement(x,z,x+(p-u)/n,z+(q-v)/n,y)
+         maxError=Math.max(maxError,Math.hypot(m.x-u-(p-u)*k/n,m.z-v-(q-v)*k/n))
+         maxStep=Math.max(maxStep,Math.abs(m.groundY-y))
+         x=m.x;z=m.z;y=m.groundY
+         if((!upper || j>1 && j<path.length-1) && Math.abs(y-(upper?galleryDeck:galleryFloor))>.05)
+           wrongLevel++
+       }
+     }
+     gallery.push({reverse,upper,maxError,maxStep,wrongLevel,endHeight:y})
+   }
+   const pairs=[['juyuan-dorms','lanyuan-dorms'],['commercial-center','library-main'],['science-north','library-main'],
+     ['culture-gallery','science-north'],['culture-gallery','gymnasium'],['culture-gallery','library-main']]
    const examples=pairs.map(([a,b])=>{
      const s=computeCampusRoute(a,b,world)
      return [a,b,s?.distanceMeters,s?.passesBoyaBridge,Math.max(...s?.points.map(p=>p.y)??[])]
    })
-   return {bad,spawns,routes,heights,examples}
+   return {bad,spawns,routes,heights,examples,gallery}
  })
  console.log(data.bad,data.spawns,data.heights,data.examples)
+ console.log(data.gallery)
  await page.click('#toggle-drawer-btn')
  await page.click('#nav-go-btn')
  assert.match(await page.innerText('#nav-result'),/米/)
@@ -81,6 +105,17 @@ try{
  const z0=await page.evaluate(()=>window.campus.perspCamera.position.z)
  await page.keyboard.down('w');await page.waitForTimeout(950);await page.keyboard.up('w')
  assert.ok(await page.evaluate(()=>window.campus.perspCamera.position.z)<z0)
+ // Reach the upper storey via the public guide and exit back to the map.
+ await page.click('#toggle-drawer-btn')
+ await page.fill('#landmark-search','文化长廊')
+ const entry = page.locator('.landmark-item').filter({hasText:'文化长廊'})
+ await entry.first().waitFor()
+ assert.equal(await entry.count(),1)
+ await entry.click()
+ await page.click('#btn-gallery-upper')
+ await page.waitForFunction(()=>window.campus.perspCamera.position.y>6 && window.campus.viewMode==='firstPerson')
+ await page.fill('#landmark-search','')
+ await page.click('#toggle-drawer-btn')
  await page.click('#btn-mode-ortho')
  await page.waitForTimeout(450)
  await page.screenshot({path:out+'/map.jpg',quality:85})
@@ -155,6 +190,11 @@ try{
  assert.deepEqual(errors,[])
  assert.deepEqual(data.bad,[])
  assert.deepEqual(data.spawns,[])
+ for(const trial of data.gallery){
+   assert.ok(trial.maxError<.1 && trial.maxStep<.35 && trial.wrongLevel===0,JSON.stringify(trial))
+   if(trial.upper)assert.ok(trial.endHeight<.2)
+ }
+ for(const [from,to,distance] of data.examples)assert.ok(distance>0,from+' → '+to)
  for (const [name,[peak,gap,error]] of Object.entries(data.heights)) {
    assert.ok(peak>1 && gap<.8 && error<.1,name)
  }

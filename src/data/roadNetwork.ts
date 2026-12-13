@@ -1,3 +1,4 @@
+import { galleryPath, galleryHalf } from './cultureGallery';
 import { entries } from './campusSurvey';
 import { BUILDING_MAP } from './buildingRegistry';
 
@@ -389,9 +390,18 @@ export const CAMPUS_ROADS: RoadPolyline[] = [
     points: [[-159,211], [-32,211], [8,211], [134,216]]
   },
   {
-    id: 'red-culture-gallery-walk',
-    name: '党建红色文化长廊步道',
-    enName: 'Red Culture Gallery Promenade',
+    id: 'culture-gallery-walk',
+    name: '文化长廊首层步道（走向估算）',
+    enName: 'Culture Gallery Walk',
+    type: 'campus_walkway',
+    width: galleryHalf*2,
+    isCurveSmooth: false,
+    points: galleryPath
+  },
+  {
+    id: 'east-plaza-walk',
+    name: '中轴广场东侧步道',
+    enName: 'East Plaza Walk',
     type: 'warm_plaza_walk',
     width: 8.6,
     hasCurb: true,

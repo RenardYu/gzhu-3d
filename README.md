@@ -1,6 +1,6 @@
 # GZHU 3D Campus · 广州大学大学城校区
 
-在浏览器里沿湖走过博雅桥，或从菊苑的内院出发，穿过生活区到图书馆。项目使用 TypeScript、Three.js、WebGL 2 和 Vite。校园位置、轮廓和立面依据公开资料近似重建，全部 47 个导览点保留估算标记。距离和路线用于模型内漫游。
+在浏览器里沿湖走过博雅桥，或从菊苑的内院出发，穿过生活区到图书馆。项目使用 TypeScript、Three.js、WebGL 2 和 Vite。校园位置、轮廓和立面依据公开资料近似重建，全部 48 个导览点保留估算标记。距离和路线用于模型内漫游。
 
 ![图书馆、湖湾和校训塔](docs/comparison/after/scenic.jpg)
 
@@ -17,6 +17,7 @@ npm run dev -- --port 5173 --strictPort
 
 | 入口 | 观察重点 |
 | --- | --- |
+| [文化长廊西侧](http://localhost:5173/?preset=culture-gallery&immersive=1) · [泳池转弯](http://localhost:5173/?preset=gallery-pool&immersive=1) · [首层](http://localhost:5173/?walk=culture-gallery&immersive=1) · [二层](http://localhost:5173/?walk=culture-gallery&level=2&immersive=1) | [长廊专项复拍与依据](docs/CULTURE_GALLERY.md)。搜索“文化长廊”可选择上下层，导航按首层生成。 |
 | [一塔湖图](http://localhost:5173/?preset=one-tower-lake-lib&immersive=1) · [正面看图书馆](http://localhost:5173/?preset=south-entrance&immersive=1) | 塔冠、南入口、图书馆东翼与前场 |
 | [桥侧水面](http://localhost:5173/?preset=bridge-side&immersive=1) · [从桥东步行](http://localhost:5173/?walk=boya-bridge&immersive=1) | 桥面起伏、临水亭和树木倒影 |
 | [菊兰两岸](http://localhost:5173/?preset=juyuan-creek-lanyuan) · [菊苑院口](http://localhost:5173/?walk=juyuan-dorms&immersive=1) · [兰苑夜景](http://localhost:5173/?walk=lanyuan-dorms&time=night&immersive=1) | 溪流与饭堂的位置、外廊和楼梯间 |
@@ -37,7 +38,7 @@ npm run dev -- --port 5173 --strictPort
 
 | 修改内容 | 入口与操作 |
 | --- | --- |
-| 位置、朝向、四苑单栋、落脚点、岸线、明暗水道 | [campusSurvey.ts](src/data/campusSurvey.ts) 使用东、南向局部米制。地名与体量在 [buildingRegistry.ts](src/data/buildingRegistry.ts)，道路在 [roadNetwork.ts](src/data/roadNetwork.ts)。改完执行 `npm run geo` 重建 public/geo 和模型台账。 |
+| 位置、朝向、四苑单栋、落脚点、岸线、明暗水道 | [campusSurvey.ts](src/data/campusSurvey.ts) 使用东、南向局部米制。文化长廊中心线和上下层在 [cultureGallery.ts](src/data/cultureGallery.ts)。地名与体量在 [buildingRegistry.ts](src/data/buildingRegistry.ts)，道路在 [roadNetwork.ts](src/data/roadNetwork.ts)。改完执行 `npm run geo` 重建 public/geo 和模型台账。 |
 | 独立模型 | `python3 tools/build_glb_assets.py` 仅依赖标准库，生成 6 个 GLB。旧文件名 boya_bridge.glb 对应商中过街天桥。湖上的博雅桥由 [terrainAndRoads.ts](src/environment/terrainAndRoads.ts) 生成。 |
 | 建筑、材质和光照 | src/buildings 按区域组装。src/materials 生成材质，src/environment 负责地表、湖面、树木和天气。[画质参数](src/engine/quality.ts)及[批次合并](src/engine/batch.ts)在引擎目录。 |
 | 漫游与导航 | [碰撞与高程](src/navigation/collisionWorld.ts)、[路径搜索](src/navigation/pathfinder.ts)、[引擎](src/engine/TwinEngine.ts)和[导览界面](src/ui/TwinHud.ts)。改桥位时同步检查桥面、两端通路和碰撞。 |
